@@ -78,7 +78,7 @@ async def access(req, handler):
 async def google_config(req):
     client = req.app['google_client']
     if not client:
-        return reply({'client':None})
+        return reply({'client':None,'sharing':req.app['sharing']})
     nonce = secrets.token_urlsafe(32)
     result = reply({'client':client,'nonce':nonce})
     result.set_cookie('pasal_nonce',nonce,httponly=True,secure=bool(HOST),
@@ -131,7 +131,7 @@ async def auth(req):
         elif mode == 'recover':
             user = await asyncio.to_thread(accounts.recover,form)
         elif mode in ('claim','register'):
-            if HOST and mode == 'claim':
+            if req.app['sharing'] or (HOST and mode == 'claim'):
                 raise web.HTTPForbidden()
             if (mode == 'claim' or HOST) and not secrets.compare_digest(
                     str(form.get('code','')).encode(),req.app['code'].encode()):
@@ -222,7 +222,7 @@ async def workspace(req):
     return reply(cashier_view(result) if cashier else result)
 
 
-def application(shop):
+def application(shop, *, sharing=False):
     a = web.Application(middlewares=[pico.local,access], client_max_size=16*1024**2)
     a['accounts'] = Accounts(shop)
     a['google_client'] = (os.getenv('GOOGLE_CLIENT_ID') or
@@ -230,7 +230,10 @@ def application(shop):
     a['sessions'] = {}
     a['attempts'] = deque()
     a['hash_slots'] = asyncio.Semaphore(2)
-    a['code'] = os.environ['PASAL_INVITE'] if HOST else secrets.token_hex(8)
+    a['sharing'] = sharing
+    if sharing:
+        a['google_client'] = None
+    a['code'] = os.environ['PASAL_INVITE'] if HOST and not sharing else secrets.token_hex(8)
     if HOST and len(a['code']) < 16:
         raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()

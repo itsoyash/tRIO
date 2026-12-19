@@ -6,6 +6,14 @@ For local backup, preview and restore, see [Encrypted shop backups](../LOCAL-HAN
 
 Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:8766 for the multi-user pilot. The original HTML and port 8765 still use independent browser storage and have no account system.
 
+### Temporary phone access
+
+First create your login on this computer. With PostgreSQL running, use **Start Sharing.cmd**. This requires cloudflared on PATH or the local copy in work. Optional QR support uses the Python qrcode package. The launcher prints a new temporary HTTPS link and stores it in the current Windows user's .pasal-sathi/sharing/url.txt. If available, the QR is phone.png in the same directory. Keep the link private and use an existing shop username and password. Other devices do not need to be on the same Wi-Fi.
+
+Anyone with the URL can see the login page. Registration and initial setup are disabled over this link. Google sign-in is unavailable on the temporary domain. Use individual cashier logins for staff. The shared process uses its own sessions and connects to the same local database. Do not expose the database port.
+
+Use **Stop Sharing.cmd** when finished. The local shop keeps running. The link also expires if the tunnel stops. This is a development preview with no uptime guarantee. See [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+
 ### First sign-in
 
 - **Set up my existing shop** links the first owner login to the shop already configured on this computer. Enter the setup code from the current launcher window and choose a name, username and password. This preserves existing PostgreSQL stock and receipts. A second claim is rejected.
