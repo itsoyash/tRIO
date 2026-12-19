@@ -6,7 +6,7 @@ from argon2.exceptions import VerifyMismatchError
 from workspace import Workspace
 
 hasher = PasswordHasher()
-identity = "id::text,store_id::text,username,display_name,role,credential_version"
+identity = "id::text,store_id::text,username,display_name,role,credential_version,(google_subject IS NOT NULL) AS google_linked"
 
 
 def label(value):
@@ -69,6 +69,26 @@ class Accounts:
             raise PermissionError from None
         return row
 
+    def google_login(self, subject):
+        with self.home.connection() as conn:
+            user = conn.execute(f"""SELECT {identity} FROM shop_accounts
+                WHERE google_subject=%s AND enabled""",(subject,)).fetchone()
+        if not user:
+            raise PermissionError
+        return user
+
+    def set_google(self, user, password, subject):
+        verified = self.authenticate(dict(username=user['username'],password=password))
+        if verified != user:
+            raise PermissionError
+        with self.home.connection() as conn:
+            changed = conn.execute("""UPDATE shop_accounts SET google_subject=%s,
+                credential_version=credential_version+1
+                WHERE id=%s AND enabled AND credential_version=%s""",
+                (subject,user['id'],user['credential_version']))
+            if not changed.rowcount:
+                raise PermissionError
+
     def issue_recovery(self, user, password):
         verified = self.authenticate(dict(username=user['username'],password=password))
         if verified != user:
@@ -98,7 +118,7 @@ class Accounts:
             except VerifyMismatchError:
                 raise PermissionError from None
             changed = conn.execute(f"""UPDATE shop_accounts SET password_hash=%s,
-                recovery_hash=NULL,credential_version=credential_version+1
+                recovery_hash=NULL,google_subject=NULL,credential_version=credential_version+1
                 WHERE username=%s AND enabled AND recovery_hash=%s RETURNING {identity}""",
                 (hasher.hash(password),username,row['recovery_hash'])).fetchone()
             if not changed:

@@ -9,6 +9,10 @@ from collections import deque
 
 from aiohttp import web
 import psycopg
+from dotenv import dotenv_values
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport.requests import Request
+from google.oauth2.id_token import verify_oauth2_token
 
 import pico
 from accounts import Accounts
@@ -17,7 +21,7 @@ from workspace import Workspace, Conflict
 pico.PORT = 8766
 HOST = os.getenv("WEBSITE_HOSTNAME")
 pico.ORIGIN = "https://" + HOST if HOST else f"http://127.0.0.1:{pico.PORT}"
-HEADERS = {'Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'}
+HEADERS = {'Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'}
 COOKIE = 'pasal_session'
 
 
@@ -35,7 +39,7 @@ async def access(req, handler):
         if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
             raise web.HTTPForbidden()
     try:
-        if req.path == '/api/auth':
+        if req.path in ('/api/auth','/api/google/config'):
             return await handler(req)
         token = req.cookies.get(COOKIE)
         sessions = req.app['sessions']
@@ -53,7 +57,7 @@ async def access(req, handler):
             if context != entry['context']:
                 raise web.HTTPUnauthorized()
         if user['role'] != 'owner' and req.path not in (
-                '/', '/account','/api/session','/api/logout','/api/recovery','/api/workspace','/api/register'):
+                '/', '/account','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
             raise web.HTTPForbidden()
         req['user'] = user
         req['context'] = entry['context']
@@ -71,6 +75,42 @@ async def access(req, handler):
         raise web.HTTPServiceUnavailable()
 
 
+async def google_config(req):
+    client = req.app['google_client']
+    if not client:
+        return reply({'client':None})
+    nonce = secrets.token_urlsafe(32)
+    result = reply({'client':client,'nonce':nonce})
+    result.set_cookie('pasal_nonce',nonce,httponly=True,secure=bool(HOST),
+                      samesite='Strict',max_age=600)
+    return result
+
+
+async def google_subject(req, form):
+    client = req.app['google_client']
+    nonce = req.cookies.get('pasal_nonce')
+    token = form.get('credential')
+    if not client or not nonce or not isinstance(token,str) or not 1 <= len(token) <= 8192:
+        raise PermissionError
+    try:
+        claims = await asyncio.wait_for(asyncio.to_thread(
+            verify_oauth2_token, token, Request(), client),timeout=10)
+    except (GoogleAuthError,ValueError,TimeoutError):
+        raise PermissionError from None
+    sub = claims.get('sub')
+    if not isinstance(sub,str) or not sub or claims.get('nonce') != nonce:
+        raise PermissionError
+    return sub
+
+
+async def link_google(req):
+    form = await req.json()
+    async with req.app['hash_slots']:
+        subject = None if form.get('unlink') is True else await google_subject(req,form)
+        await asyncio.to_thread(req.app['accounts'].set_google,req['user'],form['password'],subject)
+    return await logout(req)
+
+
 async def auth(req):
     form = await req.json()
     mode = form['mode']
@@ -85,6 +125,9 @@ async def auth(req):
     async with req.app['hash_slots']:
         if mode == 'login':
             user = await asyncio.to_thread(accounts.authenticate,form)
+        elif mode == 'google':
+            subject = await google_subject(req,form)
+            user = await asyncio.to_thread(accounts.google_login,subject)
         elif mode == 'recover':
             user = await asyncio.to_thread(accounts.recover,form)
         elif mode in ('claim','register'):
@@ -103,6 +146,7 @@ async def auth(req):
     token = secrets.token_urlsafe(32)
     sessions[token] = dict(id=user['id'],version=user['credential_version'],context=secrets.token_hex(16),expires=now+8*3600)
     result = reply({'ok':True})
+    result.del_cookie('pasal_nonce')
     result.set_cookie(COOKIE,token,httponly=True,secure=bool(HOST),samesite='Strict',max_age=8*3600)
     return result
 
@@ -122,6 +166,7 @@ async def session(req):
 async def logout(req):
     req.app['sessions'].pop(req.cookies.get(COOKIE),None)
     result = reply({'ok':True})
+    result.del_cookie('pasal_nonce')
     result.del_cookie(COOKIE)
     return result
 
@@ -180,6 +225,8 @@ async def workspace(req):
 def application(shop):
     a = web.Application(middlewares=[pico.local,access], client_max_size=16*1024**2)
     a['accounts'] = Accounts(shop)
+    a['google_client'] = (os.getenv('GOOGLE_CLIENT_ID') or
+        dotenv_values(pico.ROOT/'.env',encoding='utf-8-sig',interpolate=False).get('GOOGLE_CLIENT_ID'))
     a['sessions'] = {}
     a['attempts'] = deque()
     a['hash_slots'] = asyncio.Semaphore(2)
@@ -188,6 +235,7 @@ def application(shop):
         raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()
     a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
+                  web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),
                   web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),
                   web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),
                   web.post('/api/register',workspace),web.get('/api/workspace',workspace),
