@@ -9,11 +9,12 @@ From the repository root with Node 22 or newer, run
 Set CHROME_PATH to an existing Chromium executable to skip the browser download.
 Tests use a fresh browser profile and in-memory PostgreSQL via PGlite. They do not call Gemini.
 
-## Database pilot
+## PostgreSQL pilot
 
-The SQL file creates an empty catalog. The HTML application still uses browser storage.
-The test provisions a separate, read-only database role. A future trusted API must derive
-the principal from verified sign-in, use a non-owner role without BYPASSRLS, and set
-pasal.principal and pasal.store inside each transaction as shown in catalog.test.cjs.
-Keep SQL access on the server. Pico should only receive the lookup results.
-No shop data is migrated by these tests.
+Install outputs/requirements.txt. Set PASAL_TEST_DSN to a disposable empty database with role creation privileges. Run these in order with port 8766 free.
+
+    python tests/workspace_test.py
+    python tests/live_lookup.py
+    python tests/pilot_browser.py
+
+The first command runs the migrations. Use a disposable cluster because the tests provision PostgreSQL roles. The browser uses a fresh profile. The live test simulates model requests with the SDK and does not connect to Gemini.

@@ -1,6 +1,20 @@
 # Pasal Sathi with Pico Live
 
-## Run on Windows
+## PostgreSQL pilot on Windows
+
+Open **Start PostgreSQL.cmd**, keep the terminal open and enter its sign-in code in the browser at http://127.0.0.1:8766. The tab title includes PostgreSQL. The launcher on the configured pilot computer starts the private local cluster if necessary. This mode requires the ignored local configuration. Keep the work/postgres directory backed up and private.
+
+The pilot starts with a separate empty shop. Use the Excel catalog transfer below to copy inventory after checking the preview. Existing sales, requests, photos and settings stay in the original browser. New saves in the pilot store the workspace in PostgreSQL. Every save uses a revision check. After a conflict or uncertain network result, verify the bill list before retrying a sale.
+
+Local Pico questions refresh the workspace. In **Pico & API**, opt into catalog sharing to let Gemini Live request up to five matching products at a time. Only product names, SKU, price, unit, stock, shelf and best-before fields are returned. Changes to sharing take effect on a new call.
+
+### Provision another pilot
+
+1. Install Python dependencies with `python -m pip install -r requirements.txt`. Prepare an empty, dedicated PostgreSQL database. Run the numbered SQL files in ../db in ascending order as an administrator.
+2. Supply the admin connection string through the temporary PASAL_ADMIN_DSN environment variable in a private shell. Run `python create_store.py` once, then clear that variable. Provisioning needs permission to create a login. Keep the generated .env.pg private. The runtime uses the newly created role.
+3. Start the pilot. Only the configured owner is supported. Keep the server on loopback. The browser submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Do not write to that projection separately. Shared hosting needs authenticated accounts, server-side sale validation, incremental writes and separate media storage.
+
+## Browser storage mode on Windows
 
 Use Python 3.11 or newer. On a new computer, open PowerShell in this folder and run `python -m pip install -r requirements.txt`. Double-click **Start Pico.cmd** and open [the local app](http://127.0.0.1:8765). The launcher reopens an existing service if one is already running. Otherwise, leave the launcher window open while you work. Press Ctrl+C in the server window to stop it.
 
@@ -26,7 +40,7 @@ Pico replies in spoken Nepali by default, even when the interface or question is
 
 - **My profile** saves your display name, optional email, photo, cashier preference and interface language in this browser. It is a local profile without account login.
 - **Pico → Start Nepali voice** asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
-- Enable catalog sharing in **Pico & API** to share a snapshot of product names, codes, prices, units, quantities, shelves and best-before dates at the beginning of a session. Start a new session after changing inventory. The automatic snapshot excludes profile information, bills, customer data and product photos. Very large catalogs may exceed the service limit.
+- In browser storage mode, enable catalog sharing in **Pico & API** to share a snapshot of product names, codes, prices, units, quantities, shelves and best-before dates at the beginning of a session. Start a new session after changing inventory. The automatic snapshot excludes profile information, bills, customer data and product photos. Very large catalogs may exceed the service limit.
 - **End** stops media capture and closes the session. Closing Pico or hiding the page also ends the session. Sessions are limited to 15 minutes, and the provider may end them sooner. Reconnect as needed. The app clears live transcript text when a session ends. Gemini’s own data policies apply to information sent to the service.
 - Confirm detected items, prices and quantities before billing. Live responses cannot modify stock or complete sales.
 
