@@ -1,0 +1,30 @@
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
+const {PGlite} = require('@electric-sql/pglite')
+const {readFileSync} = require('node:fs')
+
+test('catalog lookup uses current store, membership and latest committed stock', async t => {
+  const db = new PGlite()
+  t.after(() => db.close())
+  await db.exec(readFileSync(require.resolve('../db/001_catalog.sql'),'utf8'))
+  const {rows:[a,b]} = await db.query("INSERT INTO stores(name) VALUES ('East'),('West') RETURNING id")
+  await db.query("INSERT INTO memberships VALUES ($1,'user1','owner'),($2,'user2','cashier')",[a.id,b.id])
+  const add = (id,sku,stock) => db.query(
+    "INSERT INTO products(store_id,sku,name,unit,price_paisa,stock) VALUES ($1,$2,'Rice','kg',9000,$3)",[id,sku,stock])
+  await add(a.id,'A',3)
+  await add(b.id,'A',9)
+  await assert.rejects(add(a.id,' a ',1),{code:'23505'})
+  await assert.rejects(add(a.id,'B',-1),{code:'23514'})
+  await db.exec('CREATE ROLE catalog_reader; GRANT SELECT ON stores,memberships,products TO catalog_reader')
+  const lookup = (store,user) => db.transaction(async tx => {
+    await tx.exec('SET LOCAL ROLE catalog_reader')
+    if (store) await tx.query("SELECT set_config('pasal.store',$1,true),set_config('pasal.principal',$2,true)",[store,user])
+    return (await tx.query("SELECT stock FROM products WHERE sku='A'")).rows
+  })
+  assert.deepEqual(await lookup(a.id,'user1'),[{stock:3}])
+  assert.deepEqual(await lookup(b.id,'user1'),[])
+  assert.deepEqual(await lookup(b.id,'user2'),[{stock:9}])
+  assert.deepEqual(await lookup(),[])
+  await db.query("UPDATE products SET stock=2 WHERE store_id=$1",[a.id])
+  assert.deepEqual(await lookup(a.id,'user1'),[{stock:2}])
+})
