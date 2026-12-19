@@ -103,6 +103,44 @@ footer{padding-block:4px max(7px,env(safe-area-inset-bottom))}
  body[data-bill="yes"] .ticket .cartOverview b{font-size:18px}
 }
 .backProducts{display:none}
+#phoneBar,.compactHome,.regtools .morePos{display:none}
+#rail .picoRail{background:#ffffff0d;border-radius:13px;gap:9px;padding:6px 9px;font-size:16px;font-weight:650;color:#fff}#rail .picoRail:hover{background:#ffffff1c}.picoRail svg:first-child,.phead svg:first-child{width:39px;height:39px}.picoRail svg:last-child{margin-left:auto;width:17px}
+#pico{width:min(480px,95vw);padding:24px;border-radius:22px;max-height:88dvh}#pico::backdrop{background:#092d3055;backdrop-filter:blur(4px)}.phead{display:flex;align-items:center;gap:13px}.phead>svg{width:48px!important;height:48px!important}.phead>button{margin-left:auto}.phead>div{min-width:0}.phead>div small{overflow-wrap:anywhere}.phead h2{line-height:1.2;letter-spacing:-.4px}#pico #assistant{display:flex;align-items:center;gap:5px;padding:6px;background:#f2f6f3;border:1px solid #cfdfd7;border-radius:14px;margin:22px 0 14px}#pico #assistant input{width:100%;flex:1;font-size:16px;background:transparent;border:0;padding:5px 8px}#pico #assistant button{width:42px;padding:0;flex:none}#pico #talk.listening{background:#a34735;color:white}#pico #answer{display:block;max-height:37dvh;background:#edf6ef;padding:16px;color:var(--ink);border-radius:14px}#pico #answer button{color:var(--leaf);border-color:#bcd7ca;padding:10px;min-height:42px}#pico #answer .row{margin:8px 0}#pico #answer strong{font-size:21px}#pico .picoTitle{font-weight:650;font-size:17px;margin-bottom:9px}.pResult{display:flex;align-items:center;gap:12px;margin-bottom:15px}.picoTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.picoTools button{display:grid;grid-template-columns:auto 1fr auto;text-align:left;padding:13px 11px;gap:7px;font-size:14px;font-weight:550;min-height:58px}.picoTools button svg:first-child{color:var(--leaf)}.picoTools button svg:last-child{color:#77928b;width:14px}.picoHint{color:var(--muted);font-size:13px;margin-top:17px}.picoRow{display:grid;grid-template-columns:auto 1fr auto;width:100%;margin:7px 0;gap:9px;text-align:left}.picoRow span{overflow-wrap:anywhere}.picoRow b{font-size:13px}
+.unitArea{position:relative;min-width:0;align-self:end}.unitArea input{padding-right:42px}.unitArea input::-webkit-calendar-picker-indicator{display:none!important}.unitArea button{position:absolute;bottom:5px;right:2px;height:38px;width:38px;min-height:36px;border:0;padding:0}#units{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#f0f6f2;border-radius:12px}#units button{font-size:14px;padding:8px 10px}.dateNotice{margin:0 0 16px;width:100%;justify-content:start;background:#fff3df;border:1px solid #f2dcbb;color:#80470e;text-align:left;padding:14px}.dateNotice b{margin-left:auto;font-size:14px}.dateNotice:hover{background:#ffe9c3}.dateBadge{display:flex;gap:4px;align-items:center;font-size:12px;line-height:1.4;color:#915415;font-weight:600}.dateBadge svg{width:14px;height:14px}.dateBadge.past{color:#9c392c}.foodDate svg{width:16px}.foodDate input{min-height:43px}
+@media screen and (min-width:721px){.ticket{max-height:calc(100dvh - 196px)}main{padding-bottom:30px}}
+@media screen and (min-width:721px) and (max-width:930px){aside .foot{display:contents}aside .foot small,aside .foot .hills{display:none}aside .foot .picoRail{width:auto}aside .picoRail svg:first-child{height:22px;width:22px}aside .picoRail svg:last-child{display:none}}
+@media screen and (max-width:720px){
+:root{--pad:16px;--paper:#f5f7f4}
+body{height:100dvh}main{padding-top:16px;padding-bottom:24px}header{margin:0 0 20px!important}header h1{font-size:23px;letter-spacing:-.65px}.phoneNav{background:none;border:0;padding:0;width:31px;color:var(--pine);justify-content:start}.phoneNav svg{width:24px;height:24px}.langwrap{background:transparent;border:none;margin-left:auto}.langwrap #language{background:#fff;border:1px solid var(--line);padding:6px 10px;font-size:13px;min-height:38px;max-width:130px}header>div:first-child{flex:1;min-width:0}html:lang(ne) header h1{font-size:21px}
+#phoneBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;background:white;position:relative;z-index:5;gap:1px;padding:7px 5px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}#phoneBar button{flex-direction:column;gap:4px;padding:6px 1px;min-height:54px;color:#5e726d;line-height:1.3;border:none;font-size:12px;border-radius:12px;font-weight:550;background:transparent}#phoneBar button.current{color:#075c4c;background:#e3f3e9;font-weight:700}#phoneBar svg{width:22px;height:22px}#phoneBar button:last-child svg{width:25px;height:25px}#phoneBar button:last-child{color:var(--pine);gap:2px}html:lang(ne) #phoneBar button{font-size:13px}
+body[data-page="0"] #toolbar,body[data-page="0"] #recent,.bigHome{display:none!important}.compactHome{display:flex;flex-direction:column;gap:16px}.balance{border-radius:21px;background:var(--pine);color:#e3f5ec;padding:21px}.balance strong{display:block;margin:9px 0 20px;color:#fff;font-size:clamp(25px,7.8vw,38px);letter-spacing:-.5px;overflow-wrap:anywhere}.balance .row:first-child{font-size:16px}.balance .row:first-child svg{color:#b1e2ca;width:23px;height:23px}.balance button{background:#c2f1d1;color:#143c32;border:0;padding:10px 14px}.homeShort{display:grid;grid-template-columns:1fr 1fr;gap:11px}.homeShort button{min-height:55px;padding:9px 6px;border-radius:14px;color:#164f46;font-size:14px}.homeList{padding:0 15px}.summaryLink{width:100%;border:none;border-radius:0;padding:16px 0;display:flex;justify-content:start;gap:14px;text-align:left;min-height:74px}.summaryLink+.summaryLink{border-top:1px solid var(--line)}.summaryLink>svg:first-child{background:#ecf5ef;padding:9px;width:40px;height:40px;border-radius:13px;color:#257561}.summaryLink:nth-child(2)>svg:first-child{background:#fff2de;color:#af6b23}.summaryLink:nth-child(3)>svg:first-child{background:#edeeff;color:#6564a1}.summaryLink div{flex:1;min-width:0}.summaryLink b,.summaryLink small{display:block;overflow-wrap:anywhere}.summaryLink b{font-size:16px;margin-top:3px}.summaryLink svg:last-child{color:#829a90;width:16px}.compactHome .dateNotice,.compactHome .wide{margin:0}
+#toolbar{gap:9px}.search{border-radius:14px}.search input{font-size:16px}body[data-page="5"] #toolbar{margin:0 0 17px}body[data-page="5"] .search{padding:4px 6px 4px 13px;gap:7px}body[data-page="5"] #photoSearch{display:none}body[data-page="5"] #actions{gap:7px}body[data-page="5"] #actions button{width:46px;height:48px;border-radius:13px}body[data-page="5"] #actions button svg{width:22px;height:22px}body[data-page="5"] #actions button:last-child{display:none}body[data-page="5"] .regtools{margin:0!important;display:contents}body[data-page="5"] .regtools>*{display:none}body[data-page="5"] .regtools .morePos{display:none}body[data-page="5"] #actions .extraButton{display:flex}
+.regMore{display:inline-flex;width:38px;padding:0;background:white}.regMore svg{width:22px}.optionlist{display:grid;gap:10px;margin-top:12px}.optionlist button{justify-content:start;min-height:51px}.register .chips{margin:0 0 15px;gap:9px}.register .chips button{font-size:14px;padding:7px 15px;min-height:39px}.products{display:flex;flex-direction:column;gap:0;background:white;border:1px solid var(--line);padding:0 13px;border-radius:17px}
+.products .tile{border:0;background:none;box-shadow:none;display:flex;flex-direction:row;align-items:center;border-radius:0;gap:10px;padding:15px 0;min-height:91px}.products .tile:not(:last-child){border-bottom:1px solid #e5ece8}.tile .product,.tile .product:hover{display:grid;grid-template-columns:59px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:2px;align-items:center;flex:1;min-width:0;background:transparent}
+.tile .product .visual{grid-area:1/1/5/2;width:59px;height:59px;margin:0;border-radius:13px;align-self:center}.tile .visual .heroPic{font-size:24px;object-fit:contain}.tile .product>b{font-size:16px;line-height:1.4;font-weight:620;grid-column:2}.tile .product>small[data-user],.tile .visual small,.tile .qtyBadge{display:none}.tile .product .row{grid-column:2;display:block;border:none;margin:0;padding:0;line-height:1.5;color:#194f45;font-weight:600;font-size:14px}.tile .product .row small{font-size:12px;display:inline}.tile .product .dateBadge{grid-column:2;display:flex;font-size:12px}.tile .product .remaining{display:block;grid-column:2;font-size:12px;color:#576c67;font-weight:450}.tile .product .remaining.warn{color:#a45821}.tile .addline{font-size:0;gap:0;min-height:44px;width:44px;padding:0;background:#e7f4ec;border:1px solid #d2e9db}.tile .addline svg{height:22px;width:22px}.tile .addline:disabled{display:none}.tile .quantity{width:auto;flex:none;gap:0;min-width:102px;background:#e4f4eb;color:var(--pine);border:1px solid #bee4d2;min-height:45px;border-radius:13px}.tile .quantity button{color:var(--pine);padding:0;width:37px;font-weight:500;font-size:21px}.tile .quantity b{font-size:16px;min-width:26px}.tile .quantity b span{display:none}
+body[data-page="5"]:not([data-bill="yes"]) .mobileBill:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:9px;bottom:0;min-height:57px;background:#076853;color:#fff;border-radius:15px;padding:11px 16px;font-size:16px;margin-top:15px;box-shadow:0 9px 0 8px var(--paper)}.mobileBill b{display:inline-flex;align-items:center;gap:8px}.mobileBill span{flex:1;text-align:left}body[data-page="5"] main{padding-bottom:10px;scroll-padding-bottom:75px}
+body[data-bill="yes"] .ticket{padding:15px}body[data-bill="yes"] .ticket>.row:first-child{margin-bottom:12px}body[data-bill="yes"] .ticket .cartOverview{padding:12px}body[data-bill="yes"] .ticket .cartlines{max-height:none;overflow:visible;margin:10px 0}body[data-bill="yes"] .ticket .entry{padding:12px 0}body[data-bill="yes"] .ticket .entry .row:first-child{margin-bottom:9px}body[data-bill="yes"] .ticket .modes{margin:12px 0}body[data-bill="yes"] .ticket .modes button{min-height:45px}body[data-bill="yes"] .ticket #summary{margin:10px 0}body[data-bill="yes"] .ticket #charge{min-height:51px;bottom:0}body[data-bill="yes"] .ticket .stepper button{min-height:42px}body[data-bill="yes"] .ticket .stepper input{min-height:42px}body[data-bill="yes"] header h1{font-size:0}body[data-bill="yes"] .regMore{display:none}
+#pico{padding:18px 16px max(env(safe-area-inset-bottom),21px);width:100%;max-width:100vw;margin:auto 0 0;border-radius:25px 25px 0 0;max-height:94dvh}.picoTools{grid-template-columns:1fr;gap:0}.picoTools button{border-radius:0;border:none;border-bottom:1px solid #e5ede8;padding:13px 5px;gap:13px;font-size:15px}.picoTools button:last-child{border:none}#pico #assistant{margin:18px 0 8px}#pico #assistant input{padding:3px 2px}#pico #assistant button{width:38px}.picoHint{margin-top:8px}.picoRow{padding:9px 4px!important}.picoRow .thumb{height:37px;width:37px}
+.metrics{gap:12px}.metrics section{padding:15px 12px}.metrics section>div{font-size:14px}.metrics strong{font-size:19px}.logfilters{gap:7px}.logfilters select{min-width:100px}.grid{gap:16px}.inventory td:first-child button{gap:10px}.inventory tr{padding:15px 0}.inventory td:nth-child(4){grid-area:2/2;margin-right:49px;word-break:break-word}.inventory td:nth-child(5){width:44px;justify-self:end}.inventory td:first-child button>div{overflow-wrap:anywhere}#item input,#shopForm input,.ticket input,#q{font-size:16px}#item .fields,#shopForm .fields{gap:10px}#modal:has(#item),#modal:has(#shopForm){padding-inline:17px}
+}
+@media(min-width:721px){.remaining,.regMore{display:none}}
+@media(max-width:375px){:root{--pad:12px}.products{padding-inline:10px}.tile .product,.tile .product:hover{grid-template-columns:45px minmax(0,1fr);column-gap:9px}.tile .product .visual{height:45px;width:45px}.tile .quantity{min-width:94px}.tile .quantity button{width:34px}.products .tile{gap:6px}.tile .product>b{font-size:15px}.tile .product .row{font-size:13px}.tile .product .row small{font-size:11px}.mobileBill{font-size:14px!important}.langwrap #language{max-width:102px}.metrics section>div{font-size:13px}.metrics section{padding:12px 9px}.metrics strong{font-size:17px}}
+@media print{#phoneBar,#pico{display:none!important}}
+
+
+#checkoutDock{display:none}
+@media screen and (max-width:720px){
+#checkoutDock:not(:empty):not(:has([hidden])){display:block;flex:none;padding:8px var(--pad) 10px;background:var(--paper)}
+body[data-page="5"] #checkoutDock .mobileBill,body[data-page="5"] #checkoutDock #charge{position:static;margin:0;box-shadow:none;min-height:52px;font-weight:650;font-size:16px;border-radius:14px}
+#checkoutDock button{width:100%}
+body[data-page="5"] main{scroll-padding-bottom:12px}
+body[data-page="5"][data-bill="yes"] .ticket #summary .payable{display:flex}
+body[data-page="5"][data-bill="yes"] .ticket #summary{margin-bottom:0}
+body[data-page="5"][data-bill="yes"] .cartOverview{display:none}
+body[data-page="5"][data-bill="yes"] .cartOverview small{display:none}
+body[data-page="5"][data-bill="yes"] .ticket>.row:first-child{margin-bottom:4px}
+body[data-page="5"][data-bill="yes"] .ticket #summary .payable{font-size:18px}
+}
 </style></head>
 <body>
 <aside id=rail></aside>
@@ -110,7 +148,7 @@ footer{padding-block:4px max(7px,env(safe-area-inset-bottom))}
 <div id=toolbar><div class=search><i data-lucide=search></i><input id=q type=search autocomplete=off><button onclick="scan()" id=photoSearch><i data-lucide=camera></i></button></div><div id=actions></div></div>
 <div id=recent></div><div id=content></div>
 </main>
-<footer><div id=answer role=status></div><form id=assistant></form></footer>
+<div id=checkoutDock></div><nav id=phoneBar></nav><dialog id=pico aria-label="Pico"></dialog>
 <dialog id=modal></dialog><div id=paper></div>
 <script>/**
  * @license lucide v0.468.0 - ISC
@@ -939,7 +977,7 @@ function dateOf(ms,full=false){
  return digits((full?week.split(' ')[d.getDay()]+', ':'')+d.getDate()+' '+months.split(' ')[d.getMonth()]+' '+d.getFullYear()+(full?'':' · '+pad(d.getHours())+':'+pad(d.getMinutes())))
 }
 const nameOf=x=>lang===1?x.np||x.name:lang===2?x.roman||x.name:x.name
-const measure=u=>lang===1?({kg:'किलो',piece:'गोटा',pack:'प्याकेट',litre:'लिटर',bag:'झोला',box:'बट्टा',pcs:'गोटा',unit:'एकाइ',g:'ग्राम',ml:'मि.लि.'}[norm(u)]||u):({'गोटा':tr('piece','','gota'),'किलो':tr('kg','','kilo'),'लिटर':tr('litre','','litar'),'प्याकेट':tr('pack','','packet')}[u]||u)
+const measure=u=>groceryUnits.find(arr=>arr.some(v=>norm(v)===norm(u)))?.[lang]||(lang===1?({kg:'किलो',piece:'गोटा',pack:'प्याकेट',litre:'लिटर',bag:'झोला',box:'बट्टा',pcs:'गोटा',unit:'एकाइ',g:'ग्राम',ml:'मि.लि.'}[norm(u)]||u):({'गोटा':tr('piece','','gota'),'किलो':tr('kg','','kilo'),'लिटर':tr('litre','','litar'),'प्याकेट':tr('pack','','packet')}[u]||u))
 function translate(root){
  if(!lang)return
  let walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
@@ -953,30 +991,108 @@ function translate(root){
 const mark=`<svg viewBox="0 0 44 44" fill="none"><rect width="44" height="44" rx="14" fill="#b7efc9"/><path d="M8 29 17 13l5 8 6-12 9 20" fill="#12433b"/><path d="M24 17l4-8 4 8-4-2z" fill="#fff"/><path d="M9 31q13 8 26 0" stroke="#12433b" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="11" r="3" fill="#ef7741"/></svg>`
 const landscape=`<svg class=hills viewBox="0 0 220 116"><circle cx="161" cy="37" r="19" fill="#efb57d"/><path d="M0 82 45 29l15 17L86 9l44 49 15-12 28 23 47-34v80H0" fill="#42786d"/><path d="m60 46 26-37 31 35-26-13-7 10-6-8zM24 53l21-24 15 17-18-4z" fill="#d5efde"/><path d="M0 75q51-44 122 9 61-44 98-25v57H0" fill="#205148"/><path d="M0 85q38-20 102 4t118-6" fill="none" stroke="#5b9081"/><path d="M0 97q38-20 102 4t118-6" fill="none" stroke="#5b9081"/><path d="M122 91V70h27v21m-24-26V51h21v14" fill="#da946d"/><path d="M110 72q16-3 25-16 10 13 27 16zm6-20q13-3 19-14 6 11 19 14z" fill="#102f30"/><path d="M131 91V77h9v14" fill="#ffdfaa"/></svg>`
 const boxes=`<svg class=drawing viewBox="0 0 205 145"><ellipse cx="102" cy="132" rx="87" ry="7" fill="#dce8df"/><circle cx="102" cy="70" r="65" fill="#e4f3e9"/><path d="M24 67V42l14-23h116l15 23v25" fill="#ecb270"/><rect x="28" y="42" width="137" height="84" rx="5" fill="#ffdfaa"/><rect x="41" y="58" width="84" height="55" rx="4" fill="#36625c"/><path d="M40 83h86" stroke="#fff2c8" stroke-width="4"/><path d="M47 72h32M87 101h34" stroke="#faaf73" stroke-width="15" stroke-dasharray="8 4"/><path d="M86 72h34M46 101h34" stroke="#a7dec2" stroke-width="14" stroke-dasharray="8 4"/><path d="M38 18h115l19 24H19Z" fill="#358a72"/><path d="m45 18-12 25m41-25-5 25m36-25 4 25m25-25 12 25" stroke="#fff9e8" stroke-width="15"/><rect x="19" y="40" width="153" height="13" rx="6" fill="#146858"/><path d="m124 91 30-15 31 14v35l-31 13-30-13z" fill="#da8c47"/><path d="m124 91 30-15 31 14-31 15" fill="#ffd397"/><path d="m124 91 30 14v33l-30-13" fill="#f7ae64"/><path d="m140 83 30 15v14" fill="none" stroke="#fff0c8" stroke-width="7"/></svg>`
-const face=`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#c7eed5"/><rect x="8" y="14" width="32" height="27" rx="13" fill="#f2ab72"/><path d="M8 24Q4 10 24 9t16 15l-7-8q-18 11-19 4z" fill="#243b38"/><path d="M10 17 13 5l22 2 3 10Z" fill="#bf473f"/><path d="m12 11 5 4 6-5 6 5 6-4" stroke="#ffc38b" fill="none" stroke-width="2"/><g fill="#263b38"><circle cx="18" cy="26" r="2"/><circle cx="30" cy="26" r="2"/></g><path d="M20 32q4 5 8 0" stroke="#793f31" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#103d37"/><g stroke="#b8f4d7" stroke-width="3.3" stroke-linecap="round"><path d="M10 20v5m6-11v16m6-21v26m6-20v14m6-10v6"/></g></svg>`
+const picoName=()=>tr('Pico','पिको','Pico')
+const shortSearch=()=>tr('Find a product','सामान खोज्नुहोस्','Saman khojnuhos')
+const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
 function language(v){lang=+v;localStorage.setItem('psLang',lang);$('answer').replaceChildren();shell();render()}
 function shell(){
  document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')
- $('assistant').innerHTML=`<div class=persona>${face}<b>${t('Assistant')}</b></div><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${t('Ask about a price, stock or shelf…')}"><button type=button class=flat onclick="scan()" title="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}"><span>${t('Ask')}</span>${icon('arrow-up')}</button>`
+ $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
+ <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
+ <div id=answer role=status></div><div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
+ <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
  $('assistant').onsubmit=e=>{e.preventDefault();ask($('question').value)}
  $('photoSearch').title=t('Photo search')
 }
+function closePico(){if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
+function openPico(){
+ if(!$('pico').open){$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
+}
+function picoResult(title,body){
+ openPico();$('answer').innerHTML='<div class=picoTitle>'+esc(title)+'</div>'+body;draw();$('pico').scrollTop=0
+}
+function quickAnswer(i){
+ const d=stats(),names=[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')]
+ let body=''
+ if(i===0){
+  const today=new Date().setHours(0,0,0,0),count=db.bills.filter(b=>b.time>=today&&!b.voided).length
+  body='<strong>'+money(d.daily)+'</strong><p>'+t('Bills')+' · '+digits(count)+'</p><button onclick="closePico();go(3)">'+t('Sales')+icon('arrow-up-right')+'</button>'
+ }else{
+  const rows=i===1?active().filter(isLow).sort((a,b)=>a.stock-b.stock):i===2?datedProducts():d.rows.filter(x=>!x.archived&&x.demand>0)
+  if(i===3)body='<small>'+t(period===7?'Last 7 days':'Last 30 days')+'</small>'
+  if(!rows.length)body+=esc([null,tr('No products below the stock limit.','न्यून मौज्दात भएका सामान छैनन्।','Kam maujdat bhaeka saman chhainan.'),tr('No best-before dates in the next 7 days or earlier.','सात दिनभित्र वा पहिले उत्तम प्रयोग मिति भएका सामान छैनन्।','Sat din bhitra wa pahile miti pugne saman chhainan.'),t('No demand')][i])
+  body+=rows.map(x=>`<button class=picoRow onclick="explain(get(${x.id}))">${picture(x)}<span>${esc(nameOf(x))}</span><b>${i===2?foodLabel(x):digits(i===1?x.stock:x.demand)+' '+esc(measure(x.unit))}</b></button>`).join('')
+ }
+ picoResult(names[i],body)
+}
+function phoneBar(){
+ const b=(i,ico,name)=>`<button onclick="go(${i})" class="${page===i?'current':''}" ${i===page?'aria-current="page"':''}>${icon(ico)}<span>${name}</span></button>`
+ $('phoneBar').innerHTML=b(0,'house',tr('Home','गृह','Ghar'))+b(1,'package',tr('Stock','मौज्दात','Stock'))+b(5,'shopping-basket',tr('Sell','बिक्री','Bikri'))+b(3,'chart-no-axes-combined',tr('Stats','तथ्याङ्क','Tathyanka'))+`<button onclick="openPico()">${picoSymbol}<span>${picoName()}</span></button>`
+}
+function registerOptions(){
+ pop(t('Quick POS'),`<div class=optionlist><button onclick="modal.close();historyMode=!historyMode;go(5)">${icon('history')}${historyMode?t('Register'):t('History')}</button><button onclick="requestForm()">${icon('clipboard-plus')}${t('Log unmet demand')}</button><button onclick="scan()">${icon('camera')}${t('Photo search')}</button><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button></div>`)
+}
+function relativeDay(x){
+ const d=new Date(),today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
+ return (Date.parse(x.bestBefore+'T00:00:00Z')-today)/86400000
+}
+function datedProducts(){return active().filter(x=>x.stock&&x.bestBefore&&relativeDay(x)<=7).sort((a,b)=>a.bestBefore.localeCompare(b.bestBefore))}
+function foodLabel(x){
+ const n=relativeDay(x)
+ return n<0?tr('Date passed','मिति बित्यो','Miti bityo'):n===0?tr('Today','आज','Aaja'):n===1?tr('Tomorrow','भोलि','Bholi'):digits(n)+tr(' days',' दिन',' din')
+}
+function dateNotice(){
+ const rows=datedProducts()
+ if(!rows.length)return ''
+ return `<button class=dateNotice onclick="quickAnswer(2)">${icon('calendar-clock')}<span>${bestDate()} · ${digits(rows.length)}</span><b>${foodLabel(rows[0])}</b>${icon('chevron-right')}</button>`
+}
+function dateBadge(x){return x.bestBefore&&relativeDay(x)<=7?'<span class="dateBadge '+(relativeDay(x)<0?'past':'')+'">'+icon('calendar-clock')+foodLabel(x)+'</span>':''}
+function parseBest(value){
+ if(!value)return ''
+ if(/^\d{5}$/.test(value))return new Date((Number(value)-25569)*86400000).toISOString().slice(0,10)
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||isNaN(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value)throw Error(bestDate()+' · YYYY-MM-DD')
+ return value
+}
+const groceryUnits=[['piece','गोटा','gota'],['packet','प्याकेट','packet'],['dozen','दर्जन','darjan'],['kg','किलो','kilo'],['500 g','५०० ग्राम','500 gram'],['250 g','२५० ग्राम','250 gram'],['litre','लिटर','litar'],['500 ml','५०० मि.लि.','500 ml'],['mana','माना','mana'],['pathi','पाथी','pathi'],['bunch','मुठा','mutha'],['crate','क्रेट','crate']]
+function unitMenu(x){
+ return `<div class=unitArea><label>${t('Unit')}<input name=unit required value="${esc(x.unit)}" autocomplete=off list=unitList></label><button type=button onclick="toggleUnits()" aria-expanded=false id=unitToggle title="${t('Unit')}">${icon('chevron-down')}</button></div>`
+}
+function toggleUnits(){
+ const box=$('units');box.hidden=!box.hidden;$('unitToggle').setAttribute('aria-expanded',String(!box.hidden))
+ if(!box.hidden)box.scrollIntoView({block:'nearest'})
+}
+function chooseUnit(n){$('item').elements.unit.value=groceryUnits[n][lang];toggleUnits()}
+function unitChoices(){return `<div id=units hidden>${groceryUnits.map((u,i)=>`<button type=button onclick="chooseUnit(${i})">${u[lang]}</button>`).join('')}</div>`}
+function compactHome(){
+ const d=stats(),items=active(),soon=dateNotice(),count=db.bills.filter(b=>!b.voided&&b.time>=new Date().setHours(0,0,0,0)).length
+ const small=(sym,label,v,action)=>`<button class=summaryLink onclick="${action}">${icon(sym)}<div><small>${label}</small><b data-user>${esc(v)}</b></div>${icon('chevron-right')}</button>`
+ return `<div class=compactHome><div class=balance><div class=row><span>${t('Today’s sales')}</span>${icon('chart-no-axes-combined')}</div><strong>${money(d.daily)}</strong><div class=row><span>${t('Bills')} · ${digits(count)}</span><button onclick="go(5)">${icon('plus')}${t('New sale')}</button></div></div>${soon}
+ <div class=homeShort><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button><button onclick="scan()">${icon('scan-line')}${t('Photo search')}</button></div>
+ <section class=homeList>${small('package-minus',t('Low stock'),digits(items.filter(isLow).length),'quickAnswer(1)')}${small('trophy',t('Best seller'),d.sold.length?nameOf(d.sold[0]):t('No sales'),'go(3)')}${small('trending-up',t('Most demanded'),d.rows[0]?.demand?nameOf(d.rows[0]):t('No demand'),'go(6)')}</section>
+ ${items.length?historyView(3):'<button class=wide onclick="importForm()">'+icon('upload')+t('Import items')+'</button>'}</div>`
+}
+
 function backToCatalog(){mobile=false;render();document.querySelector('main').scrollTo(0,0)}
 function phoneMenu(){
  const list=[0,5,1,2,3,6]
  pop(t('Pasal Sathi'),'<div class=phoneLinks>'+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
 function frame(){
+ phoneBar()
  const link=(i,symbol)=>`<button class="${page===i?'active':''}" onclick="go(${i})">${icon(symbol)}${t(pages[i])}</button>`
- $('rail').innerHTML=`<div class=brand>${db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':mark}${t('Pasal Sathi')}</div><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot>${landscape}<small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
- $('top').innerHTML=`<div><button class=phoneNav onclick="phoneMenu()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row><div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div>${page!==5?'<button class="primary goPos" onclick="go(5)">'+icon('plus')+t('New sale')+'</button>':''}</div>`
+ $('rail').innerHTML=`<div class=brand>${db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':mark}${t('Pasal Sathi')}</div><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><button class=picoRail onclick="openPico()">${picoSymbol}<span>${picoName()}</span>${icon("arrow-up-right")}</button>${landscape}<small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
+ $('top').innerHTML=`<div><button class=phoneNav onclick="phoneMenu()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div>${page!==5?'<button class="primary goPos" onclick="go(5)">'+icon('plus')+t('New sale')+'</button>':''}</div>`
  $('toolbar').hidden=![0,1,5].includes(page)||page===5&&(historyMode||mobile&&matchMedia('(max-width:720px)').matches)
  $('q').placeholder=t(page===5?'Scan a barcode or find an item':'Search items, shelf or code')
  $('q').setAttribute('aria-label',$('q').placeholder)
  $('actions').innerHTML=(page===5?'<button onclick="readCode()">'+icon('scan-barcode')+t('Scan')+'</button>':page===1?'<button onclick="importForm()">'+icon('upload')+t('Import')+'</button>':'')+'<button class=primary onclick="edit()">'+icon('plus')+t('Add item')+'</button>'
  for(const btn of $('actions').children){btn.title=btn.textContent;btn.ariaLabel=btn.textContent}
  $('recent').innerHTML=page===0&&db.recent.length?'<small>'+t('Recent')+'</small>'+db.recent.filter(id=>get(id)&&!get(id).archived).map(id=>'<button class=recent onclick="showItem('+id+')">'+esc(nameOf(get(id)))+'</button>').join(''):''
- document.body.dataset.bill=page===5&&mobile?'yes':'no';scrollActive()
+ document.body.dataset.bill=page===5&&mobile?'yes':'no'
+ if(page===5&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
+ if(page===1&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
+ scrollActive()
 }
 const languageChange=language
 function scrollActive(){const rail=$('rail'),btn=rail.querySelector('.active');if(btn&&rail.scrollWidth>rail.clientWidth)rail.scrollLeft=btn.offsetLeft-(rail.clientWidth-btn.offsetWidth)/2}
@@ -1043,7 +1159,8 @@ function edit(id,draft={}){
  ${imagePicker('ref',tr('Product photo','सामानको तस्बिर','Samanko tasbir'),tr('Drop a photo here or choose one from your device.','तस्बिर यहाँ राख्नुहोस् वा उपकरणबाट छान्नुहोस्।','Tasbir yaha rakhnuhos wa chhannuhos.'))}
  <div class=fields>${input('name','Item name','required maxlength=120')}${input('sku','SKU / barcode','maxlength=80')}${input('np','Nepali name')}${input('roman',tr('Romanized Nepali','रोमन लिपिमा नेपाली','Roman Nepali'))}</div>
  <div class=pricebox><div class=fields>${input('price','Price (Rs.)','required type=number min=0 step=0.01')}${input('stock','Stock quantity','required type=number min=0 step=1')}</div><div class=row>${t('Stock value')}<b id=valuation></b></div></div>
- <div class=fields>${input('category','Category','list=categoryList')}${input('unit','Unit','required list=unitList')}${input('shelf','Shelf location','required list=shelfList')}${input('minimum','Low-stock level','type=number min=0 step=1')}</div>
+ <div class=fields>${input('category','Category','list=categoryList')}${unitMenu(x)}${input('shelf','Shelf location','required list=shelfList')}${input('minimum','Low-stock level','type=number min=0 step=1')}</div>
+ ${unitChoices()}<label class=foodDate>${icon('calendar-clock')} ${bestDate()} · ${t('Optional')}<input type=date name=bestBefore value="${esc(x.bestBefore||'')}"></label>
  ${['category','unit','shelf'].map(suggestions).join('')}
  <div class=formbar>${exists?'<button type=button class=warning onclick="archive('+id+')">'+t('Remove item')+'</button>':'<button value=next>'+tr('Save & add next','अर्को पनि थप्नुहोस्','Arko pani thapnuhos')+'</button>'}<button class=primary value=save>${icon('check')}${t('Save item')}</button></div></form>`)
  const form=$('item'),pic=setupImage('ref',x.photo,380)
@@ -1063,12 +1180,16 @@ function edit(id,draft={}){
 }
 
 function tell(message){
+ openPico()
  $('answer').textContent=message
- let btn=document.createElement('button');btn.textContent='×';btn.ariaLabel=t('Close');btn.onclick=()=>$('answer').replaceChildren();$('answer').append(btn)
+ let btn=document.createElement('button');btn.textContent='×';btn.ariaLabel=t('Close');btn.onclick=()=>closePico();$('answer').append(btn)
 }
 function ask(q){
  const s=norm(q);if(!s)return $('question').focus()
  if(voiceCommand(s))return
+ const intents=[/today.?s sales|sales today|आजको बिक्री|aaja(?:ko)? bikri|आज कति बिक्री/,/low stock|कम मौज्दात|kam maujdat/,/best before|expir|मिति|म्याद|myad|miti/,/most demanded|most demand|बढी माग|धेरै माग|dherai maag|badhi maag/]
+ const intent=intents.findIndex(re=>re.test(s))
+ if(intent!==-1)return quickAnswer(intent)
  const matches=active().filter(x=>[x.name,x.np,x.roman,x.sku].some(w=>w&&(s.includes(norm(w))||norm(w).includes(s))))
  if(matches.length===1)return explain(matches[0])
  if(!matches.length){
@@ -1080,8 +1201,9 @@ function ask(q){
 }
 function explain(x){
  db.recent=[x.id,...db.recent.filter(i=>i!==x.id)].slice(0,4);save()
- let text=nameOf(x)+' · '+money(x.price)+' / '+measure(x.unit)+' · '+t('Stock')+' '+digits(x.stock)+' · '+t('Shelf')+' '+x.shelf
- tell(text);frame();draw()
+ const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
+ picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
+ frame();draw()
  const voiceLang=lang?'ne':'en',v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
  if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lang?x.np+' को मूल्य '+x.price+' रुपैयाँ। तख्ता '+x.shelf+' मा '+x.stock+' बाँकी छ।':x.name+', '+x.price+' rupees. '+x.stock+' available on shelf '+x.shelf);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
 }
@@ -1091,9 +1213,9 @@ function listen(){
  if(rec)return rec.stop()
  rec=new R();rec.lang=lang?'ne-NP':'en-IN';let waiting=true
  $('talk').classList.add('listening');tell(t('Listening…'))
- rec.onresult=e=>{waiting=false;$('question').value=e.results[0][0].transcript;ask($('question').value)}
- rec.onerror=()=>{waiting=false;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
- rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting)tell(t('Try again.'))}
+ rec.onresult=e=>{waiting=false;if(!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
+ rec.onerror=()=>{waiting=false;if(!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
+ rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting&&$('pico').open)tell(t('Try again.'))}
  rec.start()
 }
 Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
@@ -1107,7 +1229,8 @@ function template(){
  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([headings.map(t)]),t('Inventory'))
  XLSX.writeFile(book,'Pasal-template.xlsx')
 }
-const headings=['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Category','Minimum','Roman']
+Object.assign(messages,{'Best before':['उत्तम प्रयोग मिति','Uttam prayog miti']})
+const headings=['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Category','Minimum','Roman','Best before']
 
 
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=x=>'<i data-lucide="'+x+'"></i>',draw=()=>lucide.createIcons(),key='pasalSathi1',day=86400000
@@ -1136,21 +1259,36 @@ function save(){
  try{const next=JSON.stringify(db);localStorage.setItem(key,next);stored=next}
  catch{alert(t('Could not save. Check browser storage.'));location.reload();throw Error('Storage unavailable')}
 }
-function go(i){mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
+function go(i){if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
 function render(){
 frame()
 let list=results??active()
 document.body.dataset.page=page;document.body.dataset.history=String(page===5&&historyMode)
-let table=page>1?"":!active().length?'<section>'+catalogEmpty()+'</section>':'<section class=inventory><div class=row><h3>'+t(results?'Search results':'Inventory')+' <small>('+digits(list.length)+')</small></h3><button onclick="exportFile()">'+icon('download')+' Excel</button></div><div class=scroll><table><tr><th>Item</th><th>Price</th><th>Stock</th><th>Shelf</th><th>Edit</th></tr>'+list.map(x=>'<tr><td><button onclick="showItem('+x.id+')">'+picture(x)+'<div data-user style="text-align:left">'+esc(nameOf(x))+'<br><small>'+esc([x.sku,x.category].filter(Boolean).join(' · '))+'</small></div></button></td><td>'+money(x.price)+'<br><small>/ '+esc(measure(x.unit))+'</small></td><td>'+stockCell(x)+'</td><td>'+t('Shelf')+' '+esc(x.shelf)+'</td><td><button title="Edit item" onclick="edit('+x.id+')">'+icon('pencil')+'</button></td></tr>').join('')+'</table></div>'+(!list.length?'No matching item. Try a shorter name.':'')+'</section>'
+let table=page>1?"":!active().length?'<section>'+catalogEmpty()+'</section>':'<section class=inventory><div class=row><h3>'+t(results?'Search results':'Inventory')+' <small>('+digits(list.length)+')</small></h3><button onclick="exportFile()">'+icon('download')+' Excel</button></div><div class=scroll><table><tr><th>Item</th><th>Price</th><th>Stock</th><th>Shelf</th><th>Edit</th></tr>'+list.map(x=>'<tr><td><button onclick="showItem('+x.id+')">'+picture(x)+'<div data-user style="text-align:left">'+esc(nameOf(x))+'<br><small>'+esc([x.sku,x.category].filter(Boolean).join(' · '))+'</small>'+dateBadge(x)+'</div></button></td><td>'+money(x.price)+'<br><small>/ '+esc(measure(x.unit))+'</small></td><td>'+stockCell(x)+'</td><td>'+t('Shelf')+' '+esc(x.shelf)+'</td><td><button title="Edit item" onclick="edit('+x.id+')">'+icon('pencil')+'</button></td></tr>').join('')+'</table></div>'+(!list.length?'No matching item. Try a shorter name.':'')+'</section>'
 let data=stats()
-$('content').innerHTML=[()=>dashboard(data,table),()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
-translate($('content'));draw()}
+$('content').innerHTML=[()=>compactHome()+'<div class=bigHome>'+dateNotice()+dashboard(data,table)+'</div>',()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
+translate($('content'));draw();dockCart()}
+function dockCart(){
+ const dock=$('checkoutDock')
+ if(page!==5||historyMode){dock.replaceChildren();return}
+ const activeMobile=matchMedia('(max-width:720px)').matches
+ const btn=$('content').querySelector(mobile?'#charge':'.mobileBill')
+ if(btn){
+  dock.replaceChildren()
+  if(activeMobile){dock.append(btn);if(mobile)btn.textContent=t('Complete sale')+' · '+money(calculate().due/100)}
+ }else if(!activeMobile&&dock.firstElementChild){
+  const action=dock.firstElementChild
+  $('content').querySelector(action.id==='charge'?'.ticket':'.register')?.append(action)
+ }
+}
+matchMedia('(max-width:720px)').addEventListener('change',()=>{if(page===5){mobile=false;render()}})
+
 function clearDemo(){if(confirm(t('Remove sample bills and unused sample products? Edited or sold products will stay.'))){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>!b.demo&&b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];save();go(0)}}
 function showItem(id){if(page===5){historyMode=false;addCart(id);return}const x=get(id);results=[x];page=1;$('q').value=nameOf(x);render();explain(x)}
 function search(commit){let s=$('q').value.toLowerCase().trim();if(page!==5)page=1;else if(s){category='';historyMode=false;}$('answer').innerHTML='';results=s?active().filter(x=>[x.name,x.np,x.roman,x.shelf,x.sku,x.category].some(t=>norm(t).includes(s))||[x.name,x.np].join(' ').toLowerCase().split(/\s+/).some(w=>w.length>1&&s.includes(w))):null;if(commit&&s){let exact=active().find(x=>norm(x.sku)===s);if(exact){showItem(exact.id);return}if(voiceCommand(s))return}if(commit&&results?.length===1)showItem(results[0].id);else render()}
 $('q').oninput=()=>search(false);$('q').onkeydown=e=>{if(e.key==='Enter')search(true)}
 let rec
-function pop(title,h){$('modal').innerHTML='<div class=row><h2>'+title+'</h2><button onclick="modal.close()" aria-label=Close>×</button></div>'+h;translate($('modal'));$('modal').showModal();draw()}
+function pop(title,h){if($('pico').open)closePico();$('modal').innerHTML='<div class=row><h2>'+title+'</h2><button onclick="modal.close()" aria-label=Close>×</button></div>'+h;translate($('modal'));$('modal').showModal();draw()}
 async function photo(file){let img=await createImageBitmap(file,{resizeWidth:320});let c=document.createElement('canvas');c.width=c.height=224;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);img.close();return c}
 function active(){return db.items.filter(x=>!x.archived)}
 function norm(t){return String(t??'').trim().toLowerCase()}
@@ -1265,9 +1403,9 @@ function card(x){
  const index=cart.findIndex(l=>l.id===x.id),n=cart[index]?.qty||0,left=Math.max(0,x.stock-n)
  return `<article class="tile ${n?'inCart':''}"><button class=product onclick="addCart(${x.id})" ${left?'':'disabled'}>
  <div class=visual>${picture(x,'heroPic')}<small class="${left<=Number(x.minimum||0)?'low':''}">${tr('Left','बाँकी','Baki')} ${digits(left)}</small>${n?'<b class=qtyBadge>× '+digits(n)+'</b>':''}</div>
- <b data-user>${esc(nameOf(x))}</b><small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
- <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span></button>
- ${n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)} ${tr('in cart','कार्टमा','cart ma')}</b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
+ <b data-user>${esc(nameOf(x))}</b>${dateBadge(x)}<small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
+ <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span><small class="remaining ${left<=Number(x.minimum||0)?'warn':''}">${left?tr('Left','बाँकी','Baki')+' '+digits(left):tr('Out of stock','सकियो','Sakiyo')}</small></button>
+ ${n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
 }
 function showQR(){
  const qr=db.shop?.qr
@@ -1306,7 +1444,7 @@ function updatePayment(key,value){
  ticket[key]=value
  if(key==='method'){ticket.received='';render();return}
  const c=calculate()
- $('amountTop').textContent=money(c.due/100);$('summary').innerHTML=priceSummary();translate($('summary'))
+ $('amountTop').textContent=money(c.due/100);if(page===5&&mobile&&matchMedia('(max-width:720px)').matches)$('charge').textContent=t('Complete sale')+' · '+money(c.due/100);$('summary').innerHTML=priceSummary();translate($('summary'))
  $('charge').disabled=!cart.length||c.invalid||c.change<0
 }
 function ticketPanel(){
@@ -1326,10 +1464,10 @@ function posView(){
  const cats=categories()
  if(!cats.includes(category))category=''
  const items=(results??active()).filter(x=>!category||x.category===category)
- const tabs=`<div class="row tools"><div class=tabs><button class="${historyMode?'':'chosen'}" onclick="historyMode=false;go(5)">${icon('shopping-cart')} Register</button><button class="${historyMode?'chosen':''}" onclick="historyMode=true;go(5)">${icon('history')} History</button></div><button onclick="requestForm()">Log unmet demand</button></div>`
+ const tabs=`<div class="row tools regtools"><button class=morePos onclick="registerOptions()" aria-label="${tr('More','थप','Thap')}">${icon("ellipsis")}</button><div class=tabs><button class="${historyMode?'':'chosen'}" onclick="historyMode=false;go(5)">${icon('shopping-cart')} Register</button><button class="${historyMode?'chosen':''}" onclick="historyMode=true;go(5)">${icon('history')} History</button></div><button onclick="requestForm()">Log unmet demand</button></div>`
  if(historyMode)return tabs+historyView()
- return tabs+`<div class=register><div class=catalog><div class=chips><button class="${!category?'chosen':''}" onclick="chooseCategory(-1)">All</button>${cats.map((x,i)=>`<button class="user ${category===x?'chosen':''}" onclick="chooseCategory(${i})">${esc(x)}</button>`).join('')}</div>
- ${!active().length?catalogEmpty():`<div class=products>${items.map(card).join('')||'<p>No matching products.</p>'}</div>`}</div>${ticketPanel()}</div><button class=mobileBill onclick="mobile=!mobile;render();document.querySelector('main').scrollTo(0,0)">${mobile?t('Back to products'):t('View bill')+' · '+cartLabel()+' · '+money(calculate().due/100)}</button>`
+ return tabs+`<div class=register><div class=catalog><div class=chips ${cats.length?"":"hidden"}><button class="${!category?'chosen':''}" onclick="chooseCategory(-1)">All</button>${cats.map((x,i)=>`<button class="user ${category===x?'chosen':''}" onclick="chooseCategory(${i})">${esc(x)}</button>`).join('')}</div>
+ ${!active().length?catalogEmpty():`<div class=products>${items.map(card).join('')||'<p>No matching products.</p>'}</div>`}</div>${ticketPanel()}</div><button class=mobileBill ${!cart.length&&!mobile?"hidden":""} onclick="mobile=!mobile;render();document.querySelector('main').scrollTo(0,0)">${mobile?t('Back to products'):'<b>'+icon('shopping-basket')+digits(cartCount())+'</b><span>'+t('View bill')+'</span><b>'+money(calculate().due/100)+'</b>'}</button>`
 }
 function addCart(id){
  const x=get(id),l=cart.find(a=>a.id===id)
@@ -1402,7 +1540,7 @@ function readCode(){
  }
 }
 
-function toolsRow(){return ''}
+function toolsRow(){return dateNotice()}
 function voiceCommand(s){
  s=s.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[।.!?]+$/,'')
  let m=s.match(/^(?:new|नयाँ|naya)\s+(.+?)\s+(\d+)\s+(?:price|mulya|मूल्य|मुल्य)\s+(\d+(?:\.\d+)?)$/)
@@ -1432,9 +1570,9 @@ function importForm(){
     if(!name||!np||!p||!q||!unit||!shelf||!Number.isFinite(price)||price<0||!Number.isSafeInteger(stock)||stock<0||seen.has(norm(name)))throw Error(t('Invalid or duplicate item in row')+' '+(i+2))
     seen.add(norm(name));let x=active().find(y=>norm(y.name)===norm(name));if(x)updates++
     const field=(h,old)=>headers.includes(h)?String(row[headers.indexOf(h)]??'').trim():old
-    const roman=field('roman',x?.roman||''),sku=field('sku',x?.sku||''),category=field('category',x?.category||''),minimum=Number(field('minimum',x?.minimum||0))
+    const bestBefore=parseBest(field('best before',x?.bestBefore||'')),roman=field('roman',x?.roman||''),sku=field('sku',x?.sku||''),category=field('category',x?.category||''),minimum=Number(field('minimum',x?.minimum||0))
     if(!Number.isSafeInteger(minimum)||minimum<0)throw Error(t('Invalid minimum in row')+' '+(i+2))
-    if(x&&roman===(x.roman||"")&&sku===(x.sku||'')&&category===(x.category||'')&&minimum===(x.minimum||0)&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,sku,category,minimum,roman,edited:true}
+    if(x&&bestBefore===(x.bestBefore||"")&&roman===(x.roman||"")&&sku===(x.sku||'')&&category===(x.category||'')&&minimum===(x.minimum||0)&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,sku,category,minimum,roman,bestBefore,edited:true}
    })
    const codes=new Set()
    for(const x of [...active().filter(x=>!seen.has(norm(x.name))),...changes]){
@@ -1449,7 +1587,7 @@ function importForm(){
 }
 
 function exportFile(i){let w=XLSX.utils.book_new(),sheet=(n,a)=>{a[0]=a[0].map(t);let s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:24}));XLSX.utils.book_append_sheet(w,s,t(n))}
-if(i===undefined)sheet('Inventory',[headings,...active().map(x=>[x.name,x.np,x.price,x.stock,x.unit,x.shelf,x.sku||"",x.category||"",x.minimum||0,x.roman||""])])
+if(i===undefined)sheet('Inventory',[headings,...active().map(x=>[x.name,x.np,x.price,x.stock,x.unit,x.shelf,x.sku||"",x.category||"",x.minimum||0,x.roman||"",x.bestBefore||""])])
 if(i===undefined){sheet(t('Demand')+' '+digits(period)+tr(' days',' दिन',' din'),[['Item','Unit','Sold','Unfilled','Demand','Stock','Suggested order'],...stats().rows.map(r=>[nameOf(r),measure(r.unit),r.sold,r.missed,r.demand,r.stock,r.order])]);sheet('Request log',[['Item','Quantity','Unit','Date'],...db.requests.map(r=>[nameOf(get(r.id)),r.qty,measure(get(r.id).unit),dateOf(r.time)])])}
 let a=[['Bill','Date','Customer','Cashier','Payment','Status','Subtotal NPR','Discount NPR','Net NPR','Received NPR','Change NPR']]
 let detail=[['Bill','Item','Quantity','Unit','Rate NPR','Gross NPR','Status']]
@@ -1470,6 +1608,8 @@ function scan(){let refs=active().filter(x=>x.photo)
 pop('Photo search',refs.length?'<p>Photograph one product against a plain background. Confirm the closest match before using its price.</p><input style="width:100%" type=file accept="image/*" id=upload><div id=matches></div>':'<p>Add a reference photo to each item first. Use the pencil beside a product to edit it.</p><button onclick="modal.close();go(1)">Open inventory</button><button onclick="edit()">Add product with photo</button>')
 if(refs.length)$('upload').onchange=async e=>{let out=$('matches');out.textContent=t('Matching on this device…');try{let c=await photo(e.target.files[0]),v=await vector(c),scores=[];for(let x of refs){let img=new Image();img.src=x.photo;await img.decode();let u=await vector(img);scores.push([x,u.reduce((s,n,i)=>s+n*v[i],0)])}
 out.innerHTML='<p>Possible matches · tap to confirm</p>'+scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x])=>'<button onclick="modal.close();showItem('+x.id+')"><img class=pic src="'+x.photo+'">'+esc(nameOf(x))+'</button>').join('');translate(out);if(page!==5){let btn=document.createElement('button');btn.className='wide';btn.textContent=t('Add as new product');btn.onclick=()=>edit(null,{photo:c.toDataURL('image/jpeg',.8)});out.append(btn);translate(out)}}catch(err){console.error(err);out.textContent=t('Unable to compare this photo. Try a JPEG or search by name.')}}}
+$('pico').addEventListener('cancel',()=>{if(rec)rec.abort();window.speechSynthesis?.cancel()})
+$('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
 shell();render()
 </script></body></html>
 
