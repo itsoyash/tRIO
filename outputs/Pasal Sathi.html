@@ -454,6 +454,16 @@ main{padding-top:28px}#toolbar{gap:12px}#toolbar .search{min-height:50px;border-
 .compactHome .balance{padding:19px}.homeList .summaryLink{padding:13px 0;min-height:70px}.summaryLink small{font-weight:600}
 }
 @media(max-width:930px) and (min-width:721px){#rail .foot .picoRail{color:white;background:var(--pine);min-height:44px}}
+.assistTabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:#edf2f3;border-radius:14px;margin-top:20px}.assistTabs button{background:none;font-size:15px;color:#415364;line-height:1.4;border:1px solid transparent;min-height:46px;padding:8px 6px}.assistTabs button[aria-pressed=true]{color:#075743;background:white;border-color:#d0dfd9}.assistTabs button:hover{border-color:#a9c7be}#pico:not([data-mode=live]) #liveBox,#pico[data-mode=live] :is(.picoHint,.picoTools),#pico[data-mode=live]:not(.onair) #assistant,#pico.onair .assistTabs{display:none}#pico #assistant{margin-top:16px}#pico .picoTools{margin:15px 0 0}.phead .flat svg{width:24px!important;height:24px!important}.phead>button,.phead>button:hover{width:44px;height:44px;padding:4px}#pico #liveBox{margin-bottom:0;padding:16px}#pico .replyTag{padding:10px 0 2px}#pico #liveIntro small{font-size:14px}#pico #liveIntro small:last-of-type{color:#13554b;font-weight:750}#pico #startLive{min-height:50px}#pico.onair #liveStatus{font-weight:700}#pico.onair #liveBox{margin-bottom:12px}.liveButtons button{min-height:48px}#pico.onair #liveSession .liveButtons{position:static}.picoTools button svg:first-child{width:21px;height:21px}#pico #assistant button{width:44px}#pico .picoHint{line-height:1.55}
+#cashPresets{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 10px}#cashPresets:empty{display:none}#cashPresets button{background:#f6f8fa;color:#344859;min-height:42px;flex:1 0 auto;font-size:14px;padding:6px 9px;border-radius:10px}#cashPresets button[aria-pressed=true]{border:1px solid #17806b;background:#e4f5ee;color:#065b48}#cashPresets button:hover{border-color:#4c897d}.amountState{font-size:15px;color:#0f6453;font-weight:650;margin-top:6px}.amountState.warning{color:#ac3029}.ticket .entry .row:first-child b{display:flex;align-items:center;gap:6px;line-height:1.35}.ticket .entry .thumb{width:34px;height:34px;flex:none;margin:0}.cartlines .entry{scroll-margin-block:8px}.ticket .cartlines .entry .row:nth-child(2){margin-top:8px}.ticket .modes button{min-height:44px}#summary .payable{font-size:18px}#summary .payable>b{overflow-wrap:anywhere}.ticket .fields label{font-size:14px}#charge{font-weight:750}.catalog .chips button[aria-pressed=true]{border-color:var(--pine)}.tile .quantity button:focus-visible{outline:3px solid #094640;outline-offset:1px;box-shadow:inset 0 0 0 3px white}.ticket:has(.compact) :is(.modes,.fields,#summary,#cashPresets,.qrshow,.note,#charge){display:none}.ticket:has(.compact) .cartlines{border-bottom:0}.ticket:has(.compact) .compact{padding-block:36px}.ticket:has(.compact) .compact svg{width:52px;height:52px}.ticket:has(.compact) .compact p{max-width:230px;line-height:1.6}.register .ticket{scroll-padding-bottom:85px}.ticket .entry .stepper input{min-width:54px}#checkoutDock:has(#charge:disabled){padding-top:5px}.regtools .tabs button{min-height:44px}
+@media screen and (min-width:721px){.ticket{max-height:calc(100dvh - 198px);display:flex;flex-direction:column;overflow:visible;min-height:0}.ticket:not(:has(.compact)) .cartOverview{padding:10px 14px;margin:7px 0}.ticket:not(:has(.compact)) .cartOverview small{display:none}.ticket .cartlines{max-height:none;min-height:106px;flex:1 1 auto;overflow:auto;border-bottom:1px solid var(--line)}.ticket .entry{padding:12px 0}.ticket .ticketBody{min-height:0;overflow-y:auto;scroll-padding:8px;padding:4px 4px 8px;scrollbar-width:thin}.ticket #charge{position:static;box-shadow:none;min-height:48px;flex:none;margin:10px 0 0}.ticket>.row{padding:0 4px}.ticket #summary{margin-top:10px}.ticket .fields input{min-height:44px}.ticket .modes{gap:6px;margin:12px 0}.ticket #summary .row{font-size:15px}.ticket #summary .payable{font-size:18px}.ticket:has(.compact){max-height:none}.ticket:has(.compact) .ticketBody{overflow:visible}.ticket .cartlines:has(.compact){overflow:visible}.ticket .cartlines .row small{font-size:13px}}
+@media screen and (min-width:721px) and (max-height:620px){.ticket{max-height:none;position:static}.ticket .ticketBody{overflow:visible}.ticket #charge{position:sticky;bottom:6px}}
+@media screen and (max-width:720px){body[data-bill=yes] .ticket .ticketBody{display:block}body[data-bill=yes] .ticket .cartOverview{display:none}body[data-bill=yes] .ticket .entry{padding-block:14px}body[data-bill=yes] .ticket .cartlines{max-height:none}.ticket .ticketBody .stepper input{font-size:16px}.ticket .ticketBody .fields input{min-height:46px}.ticket .ticketBody .fields label{font-size:14px}.ticket .ticketBody #cashPresets button{min-height:44px}.ticket .ticketBody .cartlines .row small{font-size:13px}.ticket .cartlines .entry .row:first-child b{display:flex;align-items:center;min-width:0}#pico .assistTabs button{font-size:14px}#pico .assistTabs{margin-top:12px}#pico #assistant button{width:41px}#pico #liveSession>.liveButtons{display:flex;gap:7px}.picoHint{margin-bottom:3px}.picoTools button{min-height:52px}}
+@media screen and (max-width:360px){.assistTabs button{font-size:13px!important;gap:5px}.assistTabs button>svg{width:16px}.ticket .cartlines .entry .row:first-child b{font-size:15px}.ticket .entry .thumb{display:none}.ticket .cartlines .entry .row:first-child b:last-child{flex:1;text-align:right;justify-content:end}.ticket .modes button{font-size:13px}.cartlines .entry .stepper button{width:44px}.cartlines .entry .stepper{justify-content:space-between;width:100%}.cartlines .entry .stepper input{flex:1}#pico #assistant input{min-width:35px}#pico #assistant button{width:38px}}
+
+@media screen and (max-width:720px){body[data-bill=yes] #top h1,html:lang(ne) body[data-bill=yes] #top h1{font-size:0!important}body[data-bill=yes] #top .backProducts{font-size:14px;line-height:1.3}body[data-bill=yes] #top{margin-bottom:12px!important}body[data-bill=yes] .ticket #summary{padding-bottom:6px}}
+@media screen and (max-width:350px){body[data-bill=yes] #top .backProducts{padding:7px 4px;font-size:13px}}
+#cashPresets button:focus-visible,.quantity b:focus-visible{outline:3px solid #1769bc;outline-offset:1px}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1436,6 +1446,7 @@ function transcript(c,who,text){
 }
 async function startLive(){
  if(call||!served)return
+ lookupMode('live')
  if(rec)rec.abort()
  window.speechSynthesis?.cancel()
  const c=call={audio:new Set(),next:0,muted:false}
@@ -1530,10 +1541,75 @@ window.addEventListener('pagehide',()=>stopLive())
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&call)stopLive()})
 
 function language(v){lang=+v;localStorage.setItem('psLang',lang);$('answer').replaceChildren();shell();render()}
+function cashPresets(){
+ const {due,invalid}=calculate()
+ if(!cart.length||ticket.method!=='Cash'||invalid)return ''
+ const choices=[...new Set([50,100,500,1000].map(n=>Math.ceil(due/(100*n))*n))].filter(n=>n*100>due).slice(0,3)
+ return [`<button type=button onclick="setCash('')" aria-pressed="${ticket.received===''}">${tr('Exact','ठ्याक्कै','Thyakkai')} · ${money(due/100)}</button>`,...choices.map(v=>`<button type=button onclick="setCash('${v}')" aria-pressed="${Number(ticket.received)===v}">${digits(v.toLocaleString('en-IN'))}</button>`)].join('')
+}
+function setCash(value){
+ const input=$('received')
+ if(!input)return
+ input.value=value
+ updatePayment('received',value)
+ const selected=$('cashPresets').querySelector('[aria-pressed=true]')
+ selected?.focus({preventScroll:true});$('summary').scrollIntoView({block:'nearest'})
+}
+function keepFocus(){
+ const el=document.activeElement,container=el?.closest('[data-cart-id],[data-product-id],.chips,.modes,.regtools,.langwrap,.catalogTable,.logfilters')
+ if(!container||!el.matches('button,input,select'))return ()=>{}
+ const sel=container.hasAttribute('data-cart-id')?'[data-cart-id="'+container.dataset.cartId+'"]':
+  container.hasAttribute('data-product-id')?'[data-product-id="'+container.dataset.productId+'"]':
+  '.'+container.classList[0]
+ const group=container.classList.contains('catalogTable')?'.catalogTable select':null
+ if(group&&el.tagName!=='SELECT')return ()=>{}
+ const keys='input,select,button'
+ const index=[...container.querySelectorAll(keys)].indexOf(el)
+ const adding=el.classList.contains('addline')||el.matches('.quantity button:last-child,.stepper button:nth-child(3)')
+ const fromProduct=el.classList.contains('product')
+ const parentScroll=container.closest('.cartlines,.chips')?.scrollTop
+ const ticketScroll=document.querySelector('.ticketBody')?.scrollTop
+ return ()=>{
+  if($('modal').open||$('pico').open)return
+  let after=document.querySelector(sel)
+  const target=group?document.querySelector(group):el.classList.contains('addline')?after?.querySelector('.quantity button:last-child'):after?.querySelectorAll(keys)[index]
+  if((adding||fromProduct)&&target?.disabled){
+   const stable=after.querySelector('.quantity b,.stepper input')
+   if(stable){stable.tabIndex=-1;stable.focus({preventScroll:true});return}
+  }
+  const use=target&&!target.disabled&&target.offsetWidth?target:after?.querySelector('button:not(:disabled)')||document.querySelector('.cartlines button:not(:disabled)')||$('q')
+  if(parentScroll!=null&&after?.closest('.cartlines'))after.closest('.cartlines').scrollTop=parentScroll
+  if(ticketScroll!=null&&document.querySelector('.ticketBody'))document.querySelector('.ticketBody').scrollTop=ticketScroll
+  if(use?.offsetWidth){use.focus({preventScroll:true});if(use.matches(':focus-visible'))use.scrollIntoView({block:'nearest',inline:'nearest'})}
+ }
+}
+function lookupMode(mode){
+ if(call)return
+ const live=mode==='live'
+ $('pico').dataset.mode=mode
+ $('lookupTab').setAttribute('aria-pressed',String(!live))
+ $('liveTab').setAttribute('aria-pressed',String(live))
+ $('answer').replaceChildren()
+ $('question').value=''
+ $('pico').scrollTop=0
+ if(live&&rec)rec.abort()
+ if(live)window.speechSynthesis?.cancel()
+}
+function picoTabs(){
+ return `<div class=assistTabs><button id=lookupTab type=button aria-pressed=true onclick="lookupMode('lookup')">${icon('package-search')}${tr('Shop lookup','पसलमा खोजी','Pasal khoji')}</button><button id=liveTab type=button aria-pressed=false onclick="lookupMode('live')">${icon('audio-lines')}${tr('Live voice','प्रत्यक्ष संवाद','Live kura')}</button></div>`
+}
+function paymentMessage(c){
+ if(!cart.length)return ''
+ if(c.invalid)return '<p class=warning>'+t('Check discount and payment.')+'</p>'
+ if(ticket.method!=='Cash')return ''
+ return `<div class="row amountState ${c.change<0?'warning':''}"><span>${c.change<0?t('Still due'):ticket.received===''?t('Exact amount'):t('Change')}</span><b>${money(ticket.received===''?c.due/100:Math.abs(c.change)/100)}</b></div>`
+}
+
 function shell(){
+ $('pico').dataset.mode="lookup"
  document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
- <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${tr('Quick item lookup','सामान खोज्न बोल्नुहोस्','Saman khojna bolnuhos')}" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
+ ${picoTabs()}<form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${tr('Quick item lookup','सामान खोज्न बोल्नुहोस्','Saman khojna bolnuhos')}" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
  $('assistant').onsubmit=e=>{e.preventDefault();ask($('question').value)}
@@ -1541,7 +1617,7 @@ function shell(){
 }
 function closePico(){stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
 function openPico(){
- if(!$('pico').open){if($('liveStatus'))$('liveStatus').textContent='';$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
+ if(!$('pico').open){lookupMode('lookup');if($('liveStatus'))$('liveStatus').textContent='';$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
 }
 function picoResult(title,body){
  openPico();$('answer').innerHTML='<div class=picoTitle>'+esc(title)+'</div>'+body;draw();$('pico').scrollTop=0
@@ -1764,9 +1840,9 @@ function listen(){
  if(rec)return rec.stop()
  rec=new R();rec.lang=picoLanguage()==='ne'?'ne-NP':'en-IN';let waiting=true
  $('talk').classList.add('listening');tell(t('Listening…'))
- rec.onresult=e=>{waiting=false;if(call||!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
- rec.onerror=()=>{waiting=false;if(call||!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
- rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting&&!call&&$('pico').open)tell(t('Try again.'))}
+ rec.onresult=e=>{waiting=false;if(call||$('pico').dataset.mode==='live'||!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
+ rec.onerror=()=>{waiting=false;if(call||$('pico').dataset.mode==='live'||!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
+ rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting&&!call&&$('pico').dataset.mode!=='live'&&$('pico').open)tell(t('Try again.'))}
  rec.start()
 }
 Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
@@ -1816,13 +1892,14 @@ function save(){
 }
 function go(i){stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
 function render(){
+const restoreFocus=keepFocus()
 frame()
 let list=results??active()
 document.body.dataset.page=page;document.body.dataset.history=String(page===5&&historyMode)
 let table=page===1?catalogRows(list):''
 let data=stats()
 $('content').innerHTML=[()=>compactHome()+'<div class=bigHome>'+dateNotice()+dashboard(data,table)+'</div>',()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
-translate($('content'));draw();dockCart();polish()}
+translate($('content'));draw();dockCart();polish();restoreFocus()}
 function dockCart(){
  const dock=$('checkoutDock')
  if(page!==5||historyMode){dock.replaceChildren();return}
@@ -1967,7 +2044,14 @@ document.addEventListener('keydown',e=>{
 function historyView(n){return `<section><div class=row><h3>${n?'Recent transactions':'Bill history'}</h3><button onclick="exportFile()">Excel</button></div>
 ${n?'':'<input class=historySearch placeholder="Find bill, customer or cashier" oninput="filterHistory(this)">'}
 ${db.bills.slice(0,n??db.bills.length).map((b,i)=>`<div class="row entry record"><div><b>${esc(billCode(b,i))} · ${esc(b.customer||t('Walk-in'))} ${b.voided?'· '+t('VOIDED'):''}</b><small>${dateOf(b.time)} · ${esc([t(b.method),b.cashier,b.phone].filter(Boolean).join(' · '))}</small></div>${money(total(b))}<button onclick="receipt(${i})">${t("Receipt")}</button></div>`).join('')||'<p class=note>No bills yet.</p>'}</section>`}
-function filterHistory(input){for(const el of input.parentNode.querySelectorAll('.record'))el.style.display=norm(el.textContent).includes(norm(input.value))?'flex':'none'}
+function filterHistory(input){
+ const list=[...input.parentNode.querySelectorAll('.record')]
+ for(const row of list)row.hidden=!norm(row.textContent).includes(norm(input.value))
+ let empty=$('billEmpty')
+ if(!empty){empty=document.createElement('p');empty.id='billEmpty';empty.className='note';empty.role='status';input.after(empty)}
+ empty.textContent=list.length&&list.every(row=>row.hidden)?tr('No matching bills.','मिल्ने बिल भेटिएन।','Milne bill bhetiyena.'):''
+ empty.hidden=!empty.textContent
+}
 function startOfPeriod(){
  const first=new Date();first.setHours(0,0,0,0);first.setDate(first.getDate()-period+1);return first.getTime()
 }
@@ -2031,11 +2115,11 @@ function cartCount(){return cart.reduce((s,l)=>s+l.qty,0)}
 function cartLabel(){return digits(cartCount())+' '+tr(cartCount()===1?'unit':'units','एकाइ','ekai')+' · '+digits(cart.length)+' '+tr(cart.length===1?'product':'products','प्रकार','prakar')}
 function card(x){
  const index=cart.findIndex(l=>l.id===x.id),n=cart[index]?.qty||0,left=Math.max(0,x.stock-n)
- return `<article class="tile ${n?'inCart':''}"><button class=product onclick="addCart(${x.id})" ${left?'':'disabled'}>
+ return `<article data-product-id="${x.id}" class="tile ${n?'inCart':''}"><button class=product aria-label="${esc(t('Add to bill')+' · '+nameOf(x)+' · '+money(x.price))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>
  <div class=visual>${picture(x,'heroPic')}<small class="${left<=Number(x.minimum||0)?'low':''}">${tr('Left','बाँकी','Baki')} ${digits(left)}</small>${n?'<b class=qtyBadge>× '+digits(n)+'</b>':''}</div>
  <b data-user>${esc(nameOf(x))}</b>${dateBadge(x)}<small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
  <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span><small class="remaining ${left<=Number(x.minimum||0)?'warn':''}">${left?tr('Left','बाँकी','Baki')+' '+digits(left):tr('Out of stock','सकियो','Sakiyo')}</small></button>
- ${n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
+ ${n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline aria-label="${esc(t('Add to bill')+' · '+nameOf(x))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
 }
 function showQR(){
  const qr=db.shop?.qr
@@ -2060,7 +2144,7 @@ function calculate(){
  const subtotal=gross(cart),pct=Number(ticket.discount)
  const discount=Math.round(subtotal*pct/100),due=subtotal-discount
  const paid=ticket.method==='Cash'&&ticket.received!==''?cents(ticket.received):due
- const invalid=!Number.isFinite(pct)||pct<0||pct>100||!Number.isSafeInteger(due)||!Number.isSafeInteger(paid)
+ const invalid=(ticket.method==='Cash'&&Number(ticket.received)<0)||!Number.isFinite(pct)||pct<0||pct>100||!Number.isSafeInteger(due)||!Number.isSafeInteger(paid)
  return {subtotal,discount,due,paid,invalid,change:paid-due}
 }
 function priceSummary(){
@@ -2068,25 +2152,25 @@ function priceSummary(){
  return '<div class=row><span>Subtotal</span>'+money(c.subtotal/100)+'</div>'+
  '<div class=row><span>Discount</span>− '+money(c.discount/100)+'</div>'+
  '<div class="row payable"><b>Payable</b><b>'+money(c.due/100)+'</b></div>'+
- (c.invalid?'<p class=warning>Check discount and payment.</p>':ticket.method==='Cash'?'<div class="row '+(c.change<0?'warning':'')+'">'+(c.change<0?'Still due':'Change')+'<b>'+money(Math.abs(c.change)/100)+'</b></div>':'')
+ paymentMessage(c)
 }
 function updatePayment(key,value){
  ticket[key]=value
  if(key==='method'){ticket.received='';render();return}
  const c=calculate()
  $('amountTop').textContent=money(c.due/100);if(page===5&&mobile&&matchMedia('(max-width:720px)').matches)$('charge').textContent=t('Complete sale')+' · '+money(c.due/100);$('summary').innerHTML=priceSummary();translate($('summary'))
- $('charge').disabled=!cart.length||c.invalid||c.change<0
+ $('cashPresets').innerHTML=cashPresets();$('charge').disabled=!cart.length||c.invalid||c.change<0
 }
 function ticketPanel(){
  const c=calculate()
  return `<section class=ticket><div class=row><h3>${icon('shopping-cart')} ${t('Current bill')} <span class=tag>${digits(cart.reduce((n,l)=>n+l.qty,0))}</span></h3><button onclick="clearTicket()">Clear</button></div>
- <div class=cartOverview><div class=row><span>${cartLabel()}</span><b id=amountTop>${money(c.due/100)}</b></div><small>${t('Bill')} ${esc(db.shop?.prefix||'#')}${digits(db.bills.length+1)}</small></div>
+ <div class=ticketBody><div class=cartOverview><div class=row><span>${cartLabel()}</span><b id=amountTop>${money(c.due/100)}</b></div><small>${t('Bill')} ${esc(db.shop?.prefix||'#')}${digits(db.bills.length+1)}</small></div>
  <details ${ticket.open?"open":""} ontoggle="if(this.isConnected)ticket.open=this.open"><summary>${t("Customer details")} · ${esc(ticket.customer||t("Walk-in"))}</summary><div class=fields><label>Customer<input placeholder="Walk-in" value="${esc(ticket.customer)}" oninput="ticket.customer=this.value"></label><label>Cashier<input placeholder="Optional" value="${esc(ticket.cashier)}" oninput="ticket.cashier=this.value"></label><label>Phone<input type=tel value="${esc(ticket.phone)}" oninput="ticket.phone=this.value"></label></div></details>
- <div class=cartlines>${cart.map((l,i)=>`<div class=entry><div class=row><b>${picture(get(l.id))}${esc(nameOf(l))}</b><b>${money(l.price*l.qty)}</b></div><div class=row><small>${money(l.price)} / ${esc(measure(l.unit))}</small><div class=stepper><button aria-label="Decrease quantity" onclick="setCount(${i},${l.qty-1})">−</button><input aria-label="Quantity" type=number min=0 max="${get(l.id).stock}" value="${l.qty}" onchange="setCount(${i},+this.value)"><button aria-label="Increase quantity" onclick="addCart(${l.id})">+</button><button aria-label="Remove line" onclick="setCount(${i},0)">${icon('trash-2')}</button></div></div></div>`).join('')||'<div class="empty compact">'+icon('shopping-basket')+'<p>Choose a product or scan a barcode to start a bill.</p></div>'}</div>
+ <div class=cartlines>${cart.map((l,i)=>`<div class=entry data-cart-id="${l.id}"><div class=row><b>${picture(get(l.id))}${esc(nameOf(l))}</b><b>${money(l.price*l.qty)}</b></div><div class=row><small>${money(l.price)} / ${esc(measure(l.unit))}</small><div class=stepper><button aria-label="Decrease quantity" onclick="setCount(${i},${l.qty-1})">−</button><input aria-label="Quantity" type=number min=0 max="${get(l.id).stock}" value="${l.qty}" onchange="setCount(${i},+this.value)"><button aria-label="Increase quantity" onclick="addCart(${l.id})">+</button><button aria-label="Remove line" onclick="setCount(${i},0)">${icon('trash-2')}</button></div></div></div>`).join('')||'<div class="empty compact">'+icon('shopping-basket')+'<p>Choose a product or scan a barcode to start a bill.</p></div>'}</div>
  <div class=modes>${['Cash','QR','Card'].map((m,i)=>`<button id="pay${m}" class="${ticket.method===m?'chosen':''}" onclick="updatePayment('method','${m}')">${icon(['banknote','qr-code','credit-card'][i])}${t(m)}</button>`).join('')}</div>
  <div class=fields><label>Discount (%)<input id=discount type=number min=0 max=100 step=0.01 placeholder="0" value="${esc(ticket.discount)}" oninput="updatePayment('discount',this.value)"></label>${ticket.method==='Cash'?`<label>Cash received<input id=received type=number min=0 step=0.01 placeholder="Exact amount" value="${esc(ticket.received)}" oninput="updatePayment('received',this.value)"></label>`:'<p class=note>Verify payment separately before recording this sale.</p>'}</div>
  ${ticket.method==='QR'&&db.shop?.qr?'<button class=qrshow onclick="showQR()">'+icon('qr-code')+tr('Show payment QR','क्यूआर देखाउनुहोस्','QR dekhaunuhos')+'</button>':''}
- <div id=summary>${priceSummary()}</div><button id=charge class="primary wide" onclick="checkout()" ${!cart.length||c.invalid||c.change<0?'disabled':''}>Complete sale</button></section>`
+ <div id=cashPresets>${cashPresets()}</div><div id=summary aria-live=polite aria-atomic=true>${priceSummary()}</div></div><button id=charge class="primary wide" onclick="checkout()" ${!cart.length||c.invalid||c.change<0?'disabled':''}>Complete sale</button></section>`
 }
 function chooseCategory(i){category=i<0?'':categories()[i];render()}
 function categories(){return [...new Set(active().map(x=>x.category).filter(Boolean))].sort()}
@@ -2108,9 +2192,10 @@ function addCart(id){
 function setCount(i,n){
  if(!Number.isSafeInteger(n)||n<0||n>get(cart[i].id).stock)alert(t('Enter a whole quantity within available stock.'))
  else if(!n)cart.splice(i,1);else cart[i].qty=n
+ if(!cart.length){mobile=false;ticket.received='';ticket.discount=''}
  render()
 }
-function clearTicket(){if(cart.length&&!confirm(t('Clear this bill?')))return;cart=[];ticket=blankTicket();render()}
+function clearTicket(){if(cart.length&&!confirm(t('Clear this bill?')))return;cart=[];mobile=false;ticket=blankTicket();render()}
 function checkout(){
  const c=calculate()
  if(!cart.length||c.invalid||c.change<0)return
