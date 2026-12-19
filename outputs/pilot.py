@@ -144,7 +144,10 @@ async def workspace(req):
     shop, user = req['workspace'],req['user']
     cashier = user['role']=='cashier'
     if req.method == 'GET':
-        result = await asyncio.to_thread(shop.read)
+        known = int(req.query.get('since','-1'))
+        result = await asyncio.to_thread(shop.read,known)
+        if result['revision'] == known:
+            return web.Response(status=204,headers=HEADERS)
     elif req.method == 'POST':
         body = await req.json()
         if cashier and body['action'] != 'sale':

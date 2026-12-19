@@ -1,4 +1,4 @@
-﻿"""Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
+"""Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
 import uuid
 from decimal import Decimal
 from contextlib import contextmanager
@@ -25,10 +25,11 @@ class Workspace:
                          (str(self.store), self.principal))
             yield conn
 
-    def read(self):
+    def read(self, known=None):
         with self.connection() as conn:
-            row = conn.execute("SELECT revision,payload FROM workspaces WHERE store_id=%s",
-                               (self.store,)).fetchone()
+            row = conn.execute("""SELECT revision,
+                CASE WHEN revision=%s THEN NULL ELSE payload END AS payload
+                FROM workspaces WHERE store_id=%s""",(known,self.store)).fetchone()
             if not row:
                 raise PermissionError
             return row

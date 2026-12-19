@@ -2458,17 +2458,37 @@ if(refs.length)$('upload').onchange=async e=>{let out=$('matches');out.textConte
 out.innerHTML='<p>Possible matches · tap to confirm</p>'+scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x])=>'<button onclick="modal.close();showItem('+x.id+')"><img class=pic src="'+x.photo+'">'+esc(nameOf(x))+'</button>').join('');translate(out);if(page!==5){let btn=document.createElement('button');btn.className='wide';btn.textContent=t('Add as new product');btn.onclick=()=>edit(null,{photo:c.toDataURL('image/jpeg',.8)});out.append(btn);translate(out)}}catch(err){console.error(err);out.textContent=t('Unable to compare this photo. Try a JPEG or search by name.')}}}
 $('pico').addEventListener('cancel',()=>{stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel()})
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
-async function readWorkspace(){
+let syncing=false
+function safeToRefresh(){
+ return !writing&&!document.hidden&&!document.querySelector('dialog[open]')&&
+  !document.activeElement?.matches('input,textarea,select,[contenteditable]')&&
+  !results&&!$('q').value&&!cart.length&&!ticket.open&&!historyMode
+}
+async function syncShop(){
+ if(!postgres||!account||syncing||!safeToRefresh())return
+ syncing=true
+ try{
+  if(await readWorkspace(true)){
+   render()
+   $('announce').textContent=tr('Shop updated','पसल अद्यावधिक भयो','Pasal update bhayo')
+  }
+ }catch{ /* Keep the last confirmed data. Sales still require server confirmation. */ }
+ finally{syncing=false}
+}
+async function readWorkspace(background=false){
  const startRevision=revision
- const response=await shopFetch('/api/workspace',{cache:'no-store'})
+ const response=await shopFetch('/api/workspace?since='+revision,{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(response.status===204)return false
  if(!response.ok)throw Error('Workspace unavailable')
  const state=await response.json()
+ if(background&&!safeToRefresh())return false
  if(writing||startRevision!==revision)throw Error("Changed during lookup")
  if(state.revision!==revision){
   db=state.payload
   revision=state.revision
   results=null
   if(!cart.length)ticket=blankTicket()
+  return true
  }
 }
 async function boot(){
@@ -2485,6 +2505,9 @@ async function boot(){
    return
   }
   document.body.inert=false
+  setInterval(syncShop,10000)
+  window.addEventListener('online',syncShop)
+  document.addEventListener('visibilitychange',syncShop)
  }
  shell();render()
 }
