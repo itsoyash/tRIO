@@ -65,6 +65,16 @@ const assert = require('node:assert/strict')
     await fill(clerk,'cashier')
     await ready(clerk)
     assert.deepEqual(await clerk.evaluate(()=>[page,account.role,db.bills.length,!!db.profile]),[5,'cashier',0,false])
+    assert.equal(await clerk.locator('#phoneBar .accountLink').isVisible(),true)
+    assert.equal(await clerk.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    const allowed=await clerk.evaluate(async()=>{
+      const checks=[['team','GET'],['workspace','PUT'],['register','POST'],['status','GET']]
+      return Promise.all(checks.map(async ([path,method])=>(await shopFetch('/api/'+path,{
+        method,headers:{'Content-Type':'application/json'},
+        body:method==='GET'?undefined:JSON.stringify({action:'void'})
+      })).status))
+    })
+    assert.deepEqual(allowed,[403,403,403,403])
     await clerk.evaluate(async()=>{addCart(1);await checkout()})
     assert.deepEqual(await clerk.evaluate(()=>[db.bills.length,db.bills[0].cashier,db.bills[0].number]),[1,'cashier',2])
     await second.reload()

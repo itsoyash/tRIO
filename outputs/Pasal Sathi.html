@@ -1546,6 +1546,15 @@ async function toggleCam(){
  finally{if(call===c)button.disabled=false}
 }
 window.addEventListener('pagehide',()=>stopLive())
+async function checkAccount(){
+ if(!account||document.hidden)return
+ try{
+  const r=await fetch('/api/session',{cache:'no-store'})
+  if(r.status===401||(r.ok&&(await r.json()).context!==account.context))location.replace('/')
+ }catch{}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)checkAccount()})
+document.addEventListener('visibilitychange',checkAccount)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&call)stopLive()})
 
 function language(v){lang=+v;localStorage.setItem('psLang',lang);$('answer').replaceChildren();shell();render()}
@@ -1649,9 +1658,12 @@ function phoneBar(){
  const b=(i,ico,name)=>`<button onclick="go(${i})" class="${page===i?'current':''}" ${i===page?'aria-current="page"':''}>${icon(ico)}<span>${name}</span></button>`
  $('phoneBar').innerHTML=b(0,'house',tr('Home','गृह','Ghar'))+b(1,'package',tr('Stock','मौज्दात','Stock'))+b(5,'shopping-basket',tr('Sell','बिक्री','Bikri'))+b(3,'chart-no-axes-combined',tr('Stats','तथ्याङ्क','Tathyanka'))+`<button onclick="openPico()">${picoSymbol}<span>${picoName()}</span></button>`
 }
+function accountOption(){
+ return postgres?'<button type="button" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')+'</button>':''
+}
 function registerOptions(){
  if(isCashier())return
- pop(t('Quick POS'),`<div class=optionlist><button onclick="modal.close();historyMode=!historyMode;go(5)">${icon('history')}${historyMode?t('Register'):t('History')}</button><button onclick="requestForm()">${icon('clipboard-plus')}${t('Log unmet demand')}</button><button onclick="scan()">${icon('camera')}${t('Photo search')}</button><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button></div>`)
+ pop(t('Quick POS'),`<div class=optionlist>${accountOption()}<button onclick="modal.close();historyMode=!historyMode;go(5)">${icon('history')}${historyMode?t('Register'):t('History')}</button><button onclick="requestForm()">${icon('clipboard-plus')}${t('Log unmet demand')}</button><button onclick="scan()">${icon('camera')}${t('Photo search')}</button><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button></div>`)
 }
 function relativeDay(x){
  const d=new Date(),today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
@@ -1714,7 +1726,7 @@ function frame(){
  if(page===5&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
  if(page===1&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
  if(postgres){
-  const accountLabel=tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')
+  const accountLabel=isCashier()?tr('My account','मेरो खाता','Mero khata'):tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')
   const accountButton='<button class="accountLink" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+accountLabel+'</button>'
   const nav=$('rail').querySelector('nav')
   if(isCashier()){
@@ -1723,10 +1735,16 @@ function frame(){
    $('actions').querySelector('.primary')?.remove()
    $('top').querySelector('.regMore')?.remove()
    $('top').querySelector('.profileQuick')?.remove()
+   $('phoneBar').style.gridTemplateColumns='1fr 1fr'
    $('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+accountButton
   }else{
    const note=$('rail').querySelector('.foot small')
    if(note)note.textContent='PostgreSQL'
+   const menu=$('top').querySelector('.profileQuick')
+   if(menu){
+    menu.setAttribute('onclick','location.assign("/account")')
+    menu.title=menu.ariaLabel=accountLabel
+   }
   }
   nav.insertAdjacentHTML('beforeend',accountButton)
  }

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pasal Sathi · Account</title>
 <style>
@@ -33,6 +33,7 @@ nav{display:grid;gap:8px;margin-top:12px}p,small{color:#49665e;overflow-wrap:any
 <label id="passLabel"><span></span><input name="password" required type="password" minlength="12" maxlength="256"></label>
 <button type="submit"></button></form><nav id="links"></nav><p id="msg" role="alert"></p></section></main>
 <script>
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const $=id=>document.getElementById(id), form=document.querySelector('form')
 let me,mode='login',staff=[]
 $('locale').selectedIndex=Number(localStorage.getItem('psLang'))||0
