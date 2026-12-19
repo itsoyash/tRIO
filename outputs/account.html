@@ -69,6 +69,22 @@ html:lang(ne) em{font-style:normal}
  #art{max-height:clamp(195px,31vh,280px)}.hero p{font-size:17px}#tour{margin-top:8px}
  #summary{min-height:3.2em;margin-top:8px}section{padding:28px 34px}
 }
+@media screen and (max-width:850px){
+ body{background-color:#f7f5ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23887857' opacity='.052' filter='url(%23n)' d='M0 0h148v148H0z'/%3E%3C/svg%3E")}
+ section{background:#fffdf7;border-color:#dfe3d7;box-shadow:0 8px 26px #243e2f08}
+ header select,section input,section button:not([type=submit]),section #setup{background-color:#fffef9}
+ header{height:68px}
+ .hero h2{line-height:1.12}
+ #links button{background:transparent}
+}
+@media screen and (max-width:850px) and (prefers-reduced-motion:no-preference){
+ #morningSun{animation:morning .55s ease-out both}
+ section{animation:enterShop .23s ease-out}
+ button,a{transition:transform .14s ease}
+ button:not(:disabled):active,a:active{transform:scale(.98)}
+}
+@keyframes morning{from{transform:translateY(45px);opacity:.4}}
+@keyframes enterShop{from{transform:translateY(6px);opacity:.6}}
 </style></head>
 <body><main><header><b><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg>Pasal Sathi</b>
 <select id="locale" aria-label="Language"><option>English</option><option>नेपाली</option><option>Global Nepali</option></select></header>
@@ -81,7 +97,7 @@ html:lang(ne) em{font-style:normal}
  <g id="produce"><use href="#fruit" x="9"/><use href="#fruit" x="26"/><use href="#fruit" x="43"/><use href="#fruit" x="60"/><use href="#fruit" x="18" y="-9"/><use href="#fruit" x="35" y="-9"/><use href="#fruit" x="52" y="-9"/><use href="#box" y="3"/></g>
  <g id="awning"><path d="M0 0h90v14H0z" fill="#166a59"/><path d="M0 0h45v15a22.5 19 0 0 1-45 0" fill="#115945"/><path d="M45 0h45v15a22.5 19 0 0 1-45 0" fill="#ffeac3"/></g>
 </defs>
-<circle cx="460" cy="88" r="47" fill="#ffcb71"/>
+<circle id="morningSun" cx="460" cy="88" r="47" fill="#ffcb71"/>
 <path d="M9 192 129 53l61 73L270 85l80 63 47-35 35 14 77-52 83 119v72H9" fill="#b8d6ce"/>
 <path d="m85 104 44-51 50 60-40-25-13 12-7-20zm385-3 39-26 39 56-35-27-3 8-10-17z" fill="#fff"/>
 <path d="M0 200q111-104 254-21t346-12v108H0" fill="#91b998"/>
