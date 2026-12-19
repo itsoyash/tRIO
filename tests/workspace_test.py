@@ -1,4 +1,4 @@
-"""Run only with a disposable, empty PostgreSQL database."""
+﻿"""Run only with a disposable, empty PostgreSQL database."""
 import os
 from pathlib import Path
 import sys
@@ -28,6 +28,9 @@ class ShopTest(unittest.TestCase):
         self.assertEqual(s.write(0,data),{'revision':1})
         self.assertEqual(s.lookup('चामल')[0]['price_paisa'],9025)
         self.assertFalse(self.other.lookup('A'))
+        wrong_login = Workspace(self.other.dsn, str(s.store), s.principal)
+        with self.assertRaises(PermissionError):
+            wrong_login.read()
         rice['stock'] = 2
         with self.assertRaises(Conflict):
             s.write(0,data)
