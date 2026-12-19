@@ -19,10 +19,114 @@ nav{display:grid;gap:8px;margin-top:12px}p,small{color:#49665e;overflow-wrap:any
 .row{padding:10px 0;border-bottom:1px solid #e3eee9;overflow-wrap:anywhere}.row span{min-width:0}
 #msg{color:#932c21;margin-bottom:0}#msg:empty,[hidden]{display:none!important}
 @media(max-width:480px){main{margin:0 auto;padding:15px}header{font-size:17px}select{max-width:120px}}
+body{background:#f6f7ee;color:#133f34;font-family:"Segoe UI","Nirmala UI",sans-serif}
+main{width:min(1230px,100%);margin:0 auto;padding:0 clamp(20px,5vw,65px) 40px}
+header{height:92px;border-bottom:1px solid #174b361c;margin:0}
+header b{font-size:22px;letter-spacing:-.7px}header svg{background:#10634b}
+header select{background:transparent;min-height:42px;border-radius:24px;padding-inline:16px}
+.layout{display:grid;grid-template-columns:1.3fr minmax(380px,1fr);gap:clamp(34px,6vw,108px);align-items:center;min-height:calc(100svh - 145px);padding:38px 0}
+.hero h2{font-family:Georgia,"Nirmala UI",serif;font-size:clamp(44px,5.3vw,78px);line-height:1.04;letter-spacing:-.052em;font-weight:500;margin:18px 0}
+.hero em{display:block;color:#137253}
+.hero p{max-width:450px;font-size:18px;margin:0;line-height:1.58}
+#eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#14634b}
+#eyebrow:before{content:"";width:25px;height:2px;background:#cd7138}
+#art{background:none;padding:0;border-radius:0;display:block;width:100%;margin:14px 0 0}
+#tour{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
+#tour button{min-height:44px;font-size:14px;border:1px solid #ceddd1;border-radius:24px;padding:9px 16px;background:transparent}
+#tour button[aria-pressed=true]{background:#d7ebd9;border-color:#96bda5;color:#114334}
+#tour button:hover{border-color:#14634b}
+#summary{font-size:15px;min-height:3.2em;margin-top:11px;color:#3c5f51}
+section{padding:clamp(24px,3vw,40px);border-radius:24px;box-shadow:0 16px 60px #1d3b290c;border-color:#e0e6db;min-width:0}
+h1{letter-spacing:-1px;font-size:30px;margin-bottom:6px}#intro{font-size:15px;margin:0 0 23px}
+button,input,select{font-family:inherit}input{background:#fcfdfb;min-height:48px}label{margin-bottom:16px}
+:focus-visible{outline:3px solid #29966e;outline-offset:3px}
+button[type=submit]{background:#0a624b;min-height:50px}
+#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 16px;margin-top:12px}
+#links button{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:4px 0;color:#305c4f;font-size:14px}
+#links button:first-child{width:100%;border-bottom:1px solid #e2eae4;font-weight:700;color:#09634f;text-decoration:none;font-size:16px;padding-bottom:12px;margin:6px 0}
+#googleBox{margin:18px 0}#googleButton{display:flex;justify-content:center}
+#setup{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;font-size:16px;opacity:1;background:white;border:1px solid #c5cec9;color:#35463f}
+#setup svg{background:none;padding:0;border-radius:0}
+#googleHint{display:block;text-align:center;margin-top:7px;font-size:13px}
+#or{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:#526a61;font-size:13px}
+#or:before,#or:after{content:"";flex:1;height:1px;background:#dce5df}
+body.member .layout{display:block;max-width:510px;margin:auto}body.member .hero{display:none}
+html:lang(ne) h1,html:lang(ne) .hero h2,html:lang(ne) #eyebrow{letter-spacing:0;line-height:1.3}
+html:lang(ne) em{font-style:normal}
+@media(max-width:850px){
+ main{max-width:550px}header{height:72px}header b{font-size:19px}
+ .layout{display:flex;flex-direction:column;align-items:stretch;padding:20px 0;gap:18px}
+ .hero{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .hero h2{font-size:clamp(26px,6vw,36px);margin:0}
+ .hero p,#tour,#eyebrow,#summary{display:none}#art{width:43%;margin:0}
+ section{padding:24px}h1{font-size:26px}
+}
+@media(max-width:400px){main{padding-inline:12px}section{padding:20px}header b{font-size:17px}#art{width:38%}#links{gap:0 10px}}
+
+@media(min-width:851px) and (max-height:900px){
+ header{height:76px}.layout{padding:22px 0;min-height:calc(100svh - 100px)}
+ main{padding-bottom:14px}.hero h2{font-size:clamp(42px,4.6vw,65px);margin:10px 0}
+ #art{max-height:clamp(195px,31vh,280px)}.hero p{font-size:17px}#tour{margin-top:8px}
+ #summary{min-height:3.2em;margin-top:8px}section{padding:28px 34px}
+}
 </style></head>
 <body><main><header><b><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg>Pasal Sathi</b>
 <select id="locale" aria-label="Language"><option>English</option><option>नेपाली</option><option>Global Nepali</option></select></header>
-<section><h1 id="title">Pasal Sathi</h1>
+<div class="layout"><aside class="hero"><div><span id="eyebrow"></span><h2><span id="headline"></span><em id="accent"></em></h2><p id="sub"></p></div><svg id="art" viewBox="0 0 600 305" fill="none" aria-hidden="true">
+<defs>
+ <g id="tree"><path d="M0 0Q-29-3-13-51Q0-98 13-51Q30-4 0 0" fill="#589d80"/><path d="M0 8v-56m0 32 9-14" stroke="#195343" stroke-width="2"/></g>
+ <g id="bottle"><path d="M2 0h5v5l2 4v14H0V9l2-4Z" fill="#ffe3a1"/><path d="M1 0h7M0 14h9" stroke="#dd7747" stroke-width="4"/></g>
+ <g id="box"><path d="M0 0h69v22H0z" fill="#c77442"/><path d="M0 7h69M0 15h69" stroke="#854429" stroke-width="2"/><path d="M5 0v22M64 0v22" stroke="#e69b58" stroke-width="5"/></g>
+ <g id="fruit"><circle r="8" fill="currentColor"/><path d="M0-6q-6-5-1-6l2 6" fill="#285e42"/></g>
+ <g id="produce"><use href="#fruit" x="9"/><use href="#fruit" x="26"/><use href="#fruit" x="43"/><use href="#fruit" x="60"/><use href="#fruit" x="18" y="-9"/><use href="#fruit" x="35" y="-9"/><use href="#fruit" x="52" y="-9"/><use href="#box" y="3"/></g>
+ <g id="awning"><path d="M0 0h90v14H0z" fill="#166a59"/><path d="M0 0h45v15a22.5 19 0 0 1-45 0" fill="#115945"/><path d="M45 0h45v15a22.5 19 0 0 1-45 0" fill="#ffeac3"/></g>
+</defs>
+<circle cx="460" cy="88" r="47" fill="#ffcb71"/>
+<path d="M9 192 129 53l61 73L270 85l80 63 47-35 35 14 77-52 83 119v72H9" fill="#b8d6ce"/>
+<path d="m85 104 44-51 50 60-40-25-13 12-7-20zm385-3 39-26 39 56-35-27-3 8-10-17z" fill="#fff"/>
+<path d="M0 200q111-104 254-21t346-12v108H0" fill="#91b998"/>
+<path d="M0 237q221-16 358-24t242-12v72Q303 306 0 270" fill="#c3d59b"/>
+<path d="M34 73q9-3 13 4 2-8 12-8m-1-22q7 0 10 5 3-7 10-6m309-18q10-3 13 4 3-8 13-8" stroke="#436c63" stroke-width="2.4" stroke-linecap="round"/>
+<use href="#tree" transform="translate(63 247) scale(1.6)"/><use href="#tree" x="95" y="244"/>
+<use href="#tree" transform="translate(525 242) scale(1.5)"/><use href="#tree" x="557" y="250"/>
+<ellipse cx="296" cy="269" rx="262" ry="18" fill="#71975c" opacity=".38"/>
+<path d="M143 104h314v158H143z" fill="#f2b474"/><path d="M153 114h294v147H153z" fill="#153f34"/>
+<rect x="160" y="32" width="280" height="50" rx="6" fill="#104638"/>
+<rect x="168" y="39" width="264" height="36" rx="3" stroke="#8ab593"/>
+<text x="300" y="65" font-family="Nirmala UI, sans-serif" font-size="23" font-weight="700" fill="#fff4d4" text-anchor="middle">पसल साथी</text>
+<path d="M211 57h26m126 0h26" stroke="#ffcf73" stroke-width="3" stroke-linecap="round"/>
+<path d="M166 78h268l46 40H120z" fill="#21806b"/>
+<path d="m200 78-35 40h45l23-40zm67 0-12 40h45V78zm66 0 12 40h45l-23-40zm67 0 35 40h45l-46-40z" fill="#fff4db"/>
+<use href="#awning" x="120" y="117"/><use href="#awning" x="210" y="117"/><use href="#awning" x="300" y="117"/><use href="#awning" x="390" y="117"/>
+<path d="M160 181h99m92 0h85m-276 37h100m91 0h89" stroke="#e68e50" stroke-width="5"/>
+<g fill="#f69057"><rect x="166" y="157" width="16" height="21" rx="3"/><rect x="185" y="157" width="16" height="21" rx="3"/></g>
+<use href="#bottle" x="212" y="155"/><use href="#bottle" x="226" y="155"/><use href="#bottle" x="240" y="155"/>
+<path d="M164 188h22v27h-22zm51 0h22v27h-22zm145-30h17v20h-17zm22 0h17v20h-17z" fill="#efc65c"/>
+<path d="M190 188h21v27h-21zm215-31h23v21h-23z" fill="#70b8a1"/>
+<use href="#bottle" x="358" y="192"/><use href="#bottle" x="373" y="192"/><use href="#bottle" x="388" y="192"/>
+<path d="M267 162h74v100h-74z" fill="#316b5b" stroke="#e7a362" stroke-width="5"/>
+<path d="M277 172h54v54h-54z" fill="#aad7c2"/><path d="m279 204 29-30m-20 45 40-41" stroke="white" opacity=".55" stroke-width="6"/>
+<circle cx="325" cy="237" r="3.5" fill="#ffd490"/>
+<path d="M132 263h336" stroke="#ae693c" stroke-width="10"/>
+<path d="M258 269h92" stroke="#f0bb7c" stroke-width="10"/>
+<use href="#produce" x="186" y="231" color="#f86d48"/><use href="#produce" x="112" y="242" color="#eead37"/>
+<use href="#produce" x="352" y="235" color="#94bf62"/>
+<g transform="translate(461,229)"><path d="M0 0q-37-7-37-43Q-8-35 0 0M3-2q-12-36 5-57Q22-39 3-2M4-3q11-28 34-30Q30-6 4-3" fill="#246c49"/><path d="M-19-4h42l-7 42h-28z" fill="#ce633c"/><path d="M-22-4h48" stroke="#f08b59" stroke-width="9"/></g>
+<path d="M492 280h27m-302 7h36m-197-8h52m284 10h82" stroke="#87a67d" stroke-width="3" stroke-linecap="round"/>
+</svg>
+
+<div id="tour"></div><p id="summary" aria-live="polite"></p></aside>
+<section><h1 id="title">Pasal Sathi</h1><p id="intro"></p>
+<div id="googleBox" hidden>
+<label id="linkPassword" hidden><span id="linkLabel"></span><input id="googlePassword" type="password" autocomplete="current-password"></label>
+<div id="googleButton"></div><button id="unlink" hidden></button>
+<button type="button" id="setup" disabled aria-describedby="googleHint">
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
+<path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+<path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.9 10.9 0 0 0 1 12c0 1.78.43 3.46 1.18 4.95l3.66-2.84Z"/>
+<path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg><span id="setupLabel"></span></button>
+<small id="googleHint"></small><div id="or"></div></div>
 <div id="signed" hidden><p id="who"></p><a id="back" href="/"></a><nav><button id="logout"></button></nav>
 <details style="margin-top:18px"><summary id="recoveryTitle" style="cursor:pointer"></summary>
 <p id="instructions"></p><label><span id="currentLabel"></span><input id="current" type="password" autocomplete="current-password"></label>
@@ -34,7 +138,7 @@ nav{display:grid;gap:8px;margin-top:12px}p,small{color:#49665e;overflow-wrap:any
 <label id="nameLabel"><span></span><input name="display_name" required maxlength="80" autocomplete="name"></label>
 <label id="userLabel"><span></span><input name="username" required minlength="3" maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
 <label id="passLabel"><span></span><input name="password" required type="password" minlength="12" maxlength="256"></label>
-<button type="submit"></button></form><nav id="links"></nav><p id="msg" role="alert"></p></section></main>
+<button type="submit"></button></form><nav id="links"></nav><p id="msg" role="alert"></p></section></div></main>
 <script>
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const $=id=>document.getElementById(id), form=document.querySelector('form')
@@ -43,7 +147,75 @@ let me,mode='login',staff=[]
 $('locale').selectedIndex=Number(localStorage.getItem('psLang'))||0
 const t=(...labels)=>labels[$('locale').selectedIndex]
 $('locale').onchange=()=>{localStorage.setItem('psLang',$('locale').selectedIndex);draw()}
+function welcome(){
+ $('eyebrow').textContent=t('Made for shops in Nepal','नेपाली पसलका लागि','Nepal ka pasal haru ko lagi')
+ $('headline').textContent=t('Your shop,','तपाईंको पसल,','Tapai ko pasal,')
+ $('accent').textContent=t('all in one place.','सबै एकै ठाउँमा।','sabai ekai thauma.')
+ $('sub').textContent=t('Track stock, make bills and ask Pico about your products in Nepali.','मौज्दात हेर्नुहोस्, बिल बनाउनुहोस् र पिकोलाई नेपालीमा सामानबारे सोध्नुहोस्।','Stock hernuhos, bill banaunuhos ra Picolai Nepali ma saman bare sodhnuhos.')
+ const tour=[
+ [t('Inventory','मौज्दात','Stock'),t('Find a product by name, barcode or photo and see its price and shelf.','नाम, बारकोड वा फोटोबाट सामान खोजेर मूल्य र तख्ता हेर्नुहोस्।','Naam, barcode wa photo bata mulya ra takhta hernuhos.')],
+ [t('Billing','बिलिङ','Billing'),t('Ring up a sale, print a receipt and update stock in one step.','बिक्रीसँगै बिल छाप्नुहोस् र मौज्दात मिलाउनुहोस्।','Bikri sanga bill chhapnuhos ra stock milaunuhos.')],
+ [t('Pico voice','पिको आवाज','Pico voice'),t('Ask “चामल कति बाँकी छ?” to check how much rice is left.','“चामल कति बाँकी छ?” भनेर पिकोलाई सोध्नुहोस्।','“Chamal kati baki chha?” bhanera Picolai sodhnuhos.')]]
+ $('tour').replaceChildren()
+ const choose=i=>{
+  Array.from($('tour').children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+  $('summary').textContent=tour[i][1]
+ }
+ tour.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>choose(i);$('tour').append(b)})
+ choose(0)
+ $('intro').hidden=!!me
+ $('intro').textContent=mode==='login'?t('Welcome back to your shop.','पसलमा फेरि स्वागत छ।','Pasal ma feri swagat chha.'):mode==='register'?t('Create an owner account for your shop.','पसलका लागि मालिकको खाता बनाउनुहोस्।','Pasal ko owner khata banaunuhos.'):mode==='recover'?t('Use the recovery code you saved.','सुरक्षित राखेको कोड प्रयोग गर्नुहोस्।','Save gareko recovery code halnuhos.'):t('Use the setup code in the terminal.','टर्मिनलको कोड प्रयोग गर्नुहोस्।','Terminal ko code halnuhos.')
+ document.body.classList.toggle('member',!!me)
+ $('googleBox').hidden=!me&&mode!=='login'
+ $('or').hidden=!!me
+ $('or').textContent=t('or use your username','वा प्रयोगकर्ता नाम','wa username')
+ $('setupLabel').textContent=t('Continue with Google','Google बाट प्रवेश','Google bata sign in')
+ $('googleHint').textContent=t('Google sign-in needs setup. Use your username below.','Google सेटअप बाँकी छ। आफ्नो प्रयोगकर्ता नाम प्रयोग गर्नुहोस्।','Google setup baki chha. Username prayog garnuhos.')
+ $('linkPassword').hidden=!me
+ $('linkLabel').textContent=t('Confirm your shop password','पसलको पासवर्ड पुष्टि गर्नुहोस्','Pasal ko password halnuhos')
+ $('unlink').textContent=t('Disconnect Google','Google हटाउनुहोस्','Google hataunuhos')
+}
+let googleConfig,googleReady=false
+function renderGoogle(){
+ if(!googleConfig?.client&&!me?.google_linked){
+  if(me)$('googleBox').hidden=true
+  return
+ }
+ const linked=!!me?.google_linked
+ $('unlink').hidden=!linked
+ $('setup').hidden=true
+ $('googleButton').hidden=linked
+ $('googleHint').textContent=linked?t('Google connected','Google जोडिएको छ','Google jodiyeko chha'):me?t('Enter your shop password and choose Google to link. You will sign in again.','पासवर्ड राखेर Google जोड्नुहोस्। फेरि प्रवेश गर्नुहोस्।','Password halera Google jodnuhos. Feri sign in garnuhos.'):t('First time? Sign in with your username and link Google in My account.','पहिले प्रयोगकर्ता नामबाट प्रवेश गरी मेरो खातामा Google जोड्नुहोस्।','Pahile username bata sign in garera My account ma Google jodnuhos.')
+ if(!linked&&googleReady&&!$('googleBox').hidden){
+  $('googleButton').replaceChildren()
+  google.accounts.id.renderButton($('googleButton'),{type:'standard',theme:'outline',size:'large',text:'continue_with',width:Math.min(360,$('googleBox').clientWidth)})
+ }
+}
+async function googleAction(credential,unlink=false){
+ const password=$('googlePassword').value
+ if(me&&!password){$('googlePassword').focus();return}
+ const result=await request(me?'google/link':'auth',me?{password,credential,unlink}:{mode:'google',credential})
+ $('googlePassword').value=''
+ if(result)location.replace('/')
+ else $('msg').textContent=t('Google sign-in failed. Check your linked account or sign in with your username.','Google बाट प्रवेश भएन। प्रयोगकर्ता नाम प्रयोग गर्नुहोस्।','Google login bhaena. Username prayog garnuhos.')
+}
+$('unlink').onclick=()=>googleAction(null,true)
+async function initGoogle(){
+ googleConfig=await request('google/config')
+ renderGoogle()
+ if(!googleConfig?.client||me?.google_linked)return
+ const script=document.createElement('script')
+ script.src='https://accounts.google.com/gsi/client'
+ script.onload=()=>{
+  google.accounts.id.initialize({client_id:googleConfig.client,nonce:googleConfig.nonce,callback:r=>googleAction(r.credential)})
+  googleReady=true;renderGoogle()
+ }
+ script.onerror=()=>{$('googleHint').textContent=t('Google is unavailable. Try again later.','Google अहिले उपलब्ध छैन।','Google ahile uplabdha chhaina.')}
+ document.head.append(script)
+}
+
 function draw(){
+ welcome();renderGoogle()
  document.documentElement.lang=['en','ne','ne-Latn'][$('locale').selectedIndex]
  const labels={recover:t('Reset password','पासवर्ड बदल्नुहोस्','Password badalnuhos'),login:t('Sign in','प्रवेश गर्नुहोस्','Sign in'),register:t('Register a new shop','नयाँ पसल दर्ता','Naya pasal darta'),claim:t('Set up my existing shop','पुरानो पसल जोड्नुहोस्','Purano pasal jodnuhos'),staff:t('Add cashier','क्यासियर थप्नुहोस्','Cashier thapnuhos')}
  $('title').textContent=me?t('My account','मेरो खाता','Mero khata'):labels[mode]
@@ -78,7 +250,7 @@ function draw(){
  field('code',mode==='claim'||mode==='recover'||(hosted&&mode==='register'),mode==='register'?t('Shop invitation code','पसल निमन्त्रणा कोड','Pasal nimantrana code'):mode==='recover'?t('Recovery code','पुनःप्राप्ति कोड','Recovery code'):t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
  field('name',mode!=='login'&&mode!=='recover',t('Full name','पूरा नाम','Pura naam'))
  field('user',true,t('Username','प्रयोगकर्ता नाम','Username'))
- field('pass',true,mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
+ field('pass',true,mode==='login'?t('Password','पासवर्ड','Password'):mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
  form.elements.password.autocomplete=mode==='login'?'current-password':'new-password'
  form.querySelector('button').textContent=labels[mode]
 }
@@ -87,7 +259,7 @@ async function request(path,body){
  try{
   const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Shop-Session':me?.context||''},body:body?JSON.stringify(body):undefined,cache:'no-store'})
   if(r.ok)return await r.json()
-  if(r.status===401){if(path!=='session')location.replace('/');return}
+  if(r.status===401){if(path!=='session'&&path!=='google/config')location.replace('/');return}
   $('msg').textContent=r.status===409?t('Username taken or shop already set up.','नाम प्रयोगमा छ वा पसल जोडिसकियो।','Naam prayogma chha wa pasal jodisakiyo.'):r.status===429?t('Try again in a minute.','एक मिनेटपछि प्रयास गर्नुहोस्।','Ek minute pachhi prayas garnuhos.'):r.status===422?t('Use 3–64 English letters, digits or . _ @ + - for the username.','नाममा ३–६४ अङ्ग्रेजी अक्षर, अङ्क वा . _ @ + - प्रयोग गर्नुहोस्।','Username ma 3–64 English akshar, ank wa . _ @ + - prayog garnuhos.'):t('Check your details and try again.','विवरण जाँचेर फेरि प्रयास गर्नुहोस्।','Bibaran jaanchera feri prayas garnuhos.')
  }catch{$('msg').textContent=t('Service unavailable.','सेवा उपलब्ध छैन।','Service uplabdha chhaina.')}
 }
@@ -105,5 +277,5 @@ $('generate').onclick=async()=>{
  $('generate').disabled=false
 }
 $('logout').onclick=async()=>{if(await request('logout',{}))location.replace('/')}
-;(async()=>{me=await request('session');if(me?.role==='owner'){mode='staff';staff=await request('team')||[]}draw()})()
+;(async()=>{me=await request('session');if(me?.role==='owner'){mode='staff';staff=await request('team')||[]}draw();initGoogle()})()
 </script></body></html>

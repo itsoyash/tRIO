@@ -17,6 +17,7 @@ Install outputs/backup-requirements.txt, which includes the app dependencies. Se
     python tests/accounts_test.py
     python tests/backup_test.py
     python tests/hosted_test.py
+    python tests/google_test.py
     python tests/live_lookup.py
     python tests/draft_browser.py
     python tests/pilot_browser.py

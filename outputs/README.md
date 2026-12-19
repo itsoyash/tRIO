@@ -12,6 +12,17 @@ Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:
 - **Register a new shop** starts a different empty workspace with its own owner. Use the inventory transfer below if bringing a catalog over from browser storage. Historical browser records stay in that browser.
 - **Sign in** opens the shop associated with your username. Usernames are unique across this installation. Use 3–64 English letters, numbers or the symbols shown in the form. Passwords must be 12–256 characters. Keep a private copy in your password manager. Generate your recovery code after signing in.
 
+### Optional Google sign-in
+
+The welcome page also works without Google. The Google button stays disabled until the server has a web client ID. For existing installations through migration 006, apply db/007_google.sql once and install the updated requirements.
+
+1. Create a Google Identity Services **Web application** client. Add the exact origin of the shop under Authorized JavaScript origins, including the local port where applicable. See [Google's setup guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+2. Set GOOGLE_CLIENT_ID in the server environment or in the private outputs/.env file. Use the web client ID ending in .apps.googleusercontent.com. No client secret or Gemini key is needed. Restart the app.
+3. Sign in normally first. In My account, enter the shop password and choose the Google account to link. The app signs you out after linking. Use Continue with Google on the welcome page to sign back in.
+4. To disconnect, confirm your shop password in My account and choose Disconnect Google. Password recovery also disconnects Google.
+
+Each Google identity can link to one enabled login per installation. Google cannot register a new shop, bypass a registration invitation, or change a staff role. The server verifies the Google ID token, audience and browser nonce and stores only the Google subject ID for linking.
+
 ### Staff on a shared register
 
 Owners open **Account & staff** in the sidebar or mobile menu to create a cashier username and password. Use **Disable** to block a cashier on the next server request. Disabling keeps the original sales and reserves the username. Sign out before the next person uses the register. Use separate browser profiles for simultaneous sessions. Sessions last up to eight hours and end when the server restarts.
