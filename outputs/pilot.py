@@ -17,6 +17,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.id_token import verify_oauth2_token
 
 import pico
+import stores
 from accounts import Accounts
 from workspace import Workspace, Conflict
 
@@ -41,7 +42,7 @@ async def access(req, handler):
         if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
             raise web.HTTPForbidden()
     try:
-        if req.path in ('/api/auth','/api/google/config'):
+        if req.path in ('/api/auth','/api/google/config','/management.js','/reset'):
             return await handler(req)
         token = req.cookies.get(COOKIE)
         sessions = req.app['sessions']
@@ -51,19 +52,28 @@ async def access(req, handler):
             user = await asyncio.to_thread(req.app['accounts'].get, entry['id'])
         if not user or user['credential_version'] != entry['version']:
             sessions.pop(token,None)
-            if req.path in ('/','/account'):
+            if req.path in ('/','/account','/manage'):
                 return await account_page(req)
             raise web.HTTPUnauthorized()
-        if req.path not in ('/','/account','/api/session'):
+        if req.path not in ('/','/account','/manage','/api/session'):
             context = req.query.get('context') if req.path == '/api/live' else req.headers.get('X-Shop-Session')
             if context != entry['context']:
                 raise web.HTTPUnauthorized()
         if user['role'] != 'owner' and req.path not in (
-                '/', '/account','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
+                '/', '/account','/manage','/api/stores','/api/move','/api/password','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
             raise web.HTTPForbidden()
+        active = entry.get('active',user['store_id'])
+        if active not in [user['store_id'],*user['branches']]:
+            raise web.HTTPForbidden()
+        if user['role']=='cashier' and not user['can_sell'] and req.path in ('/','/api/register','/api/workspace'):
+            if req.path=='/':
+                raise web.HTTPFound('/manage')
+            raise web.HTTPForbidden()
+        req['active'] = active
+        req['entry'] = entry
         req['user'] = user
         req['context'] = entry['context']
-        req['workspace'] = req.app['accounts'].workspace(user)
+        req['workspace'] = req.app['accounts'].workspace({'store_id':active})
         return await handler(req)
     except Conflict:
         raise web.HTTPConflict()
@@ -211,7 +221,7 @@ async def issue_recovery(req):
 
 
 async def session(req):
-    return reply(dict(req['user'],context=req['context']))
+    return reply(dict(req['user'],store_id=req['active'],context=req['context']))
 
 
 async def logout(req):
@@ -220,6 +230,38 @@ async def logout(req):
     result.del_cookie('pasal_nonce')
     result.del_cookie(COOKIE)
     return result
+
+
+async def management(req):
+    return web.FileResponse(pico.ROOT/('management.js' if req.path=='/management.js' else 'manage.html'),headers=HEADERS)
+
+
+async def manage_api(req):
+    user, service, active = req['user'],req.app['accounts'],req['active']
+    if req.path=='/api/stores' and req.method=='GET':
+        return reply(await asyncio.to_thread(stores.overview,service,user,active,int(req.query.get('days','7'))))
+    if req.path=='/api/access':
+        form = await req.json() if req.method=='POST' else None
+        async with req.app['hash_slots']:
+            return reply(await asyncio.to_thread(service.team_access,user,form))
+    body = await req.json()
+    if req.path=='/api/password':
+        async with req.app['hash_slots']:
+            await asyncio.to_thread(service.change_password,user,body)
+        return await logout(req)
+    if req.path=='/api/move':
+        await asyncio.to_thread(stores.move,service,user,active,body)
+        return reply({'ok':True})
+    if user['role']!='owner':
+        raise PermissionError
+    if body.get('action')=='create':
+        target = await asyncio.to_thread(service.add_branch,user,body['name'])
+    else:
+        target = body['id']
+        if target not in [user['store_id'],*user['branches']]:
+            raise PermissionError
+    req['entry'].update(active=target,context=secrets.token_hex(16))
+    return reply({'ok':True})
 
 
 async def team(req):
@@ -231,8 +273,8 @@ async def team(req):
             disable = form['disable']
         else:
             async with req.app['hash_slots']:
-                await asyncio.to_thread(service.create,form,owner=owner)
-    return reply(await asyncio.to_thread(service.staff,owner,disable))
+                await asyncio.to_thread(service.create,form,owner=owner,branch=req['active'])
+    return reply(await asyncio.to_thread(service.staff,owner,disable,req['active']))
 
 
 def cashier_view(result):
@@ -384,6 +426,10 @@ def application(shop, *, sharing=False):
         raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()
     a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
+                  web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
+                  web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),
+                  web.get('/api/access',manage_api),web.post('/api/access',manage_api),
+                  web.post('/api/move',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),
                   web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),
                   web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),

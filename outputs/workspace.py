@@ -74,6 +74,10 @@ class Workspace:
                     raise Conflict
             elif data['bills'] != (previous.get('bills') or []):
                 raise ValueError
+            if not restoring:
+                data.pop('movements',None)
+                if previous.get('movements'):
+                    data['movements'] = previous['movements']
             new = conn.execute("""UPDATE workspaces SET revision=revision+1, payload=%s
                 WHERE store_id=%s AND revision=%s RETURNING revision""",
                 (Jsonb(data), self.store, revision)).fetchone()

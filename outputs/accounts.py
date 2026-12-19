@@ -6,7 +6,7 @@ from argon2.exceptions import VerifyMismatchError
 from workspace import Workspace
 
 hasher = PasswordHasher()
-identity = ("id::text,store_id::text,username,display_name,role,credential_version,"
+identity = ("id::text,store_id::text,username,display_name,role,credential_version,branches::text[] AS branches,can_sell,can_stock,"
             "(google_subject IS NOT NULL) AS google_linked,(password_hash='!') AS google_only")
 
 
@@ -33,7 +33,7 @@ class Accounts:
     def workspace(self, user):
         return Workspace(self.home.dsn, user['store_id'], self.home.principal)
 
-    def create(self, form, *, owner=None, claim=False):
+    def create(self, form, *, owner=None, claim=False, branch=None):
         username, password = credentials(form)
         display = label(form['display_name'])
         encoded = hasher.hash(password)
@@ -41,7 +41,9 @@ class Accounts:
             if owner:
                 if owner['role'] != 'owner':
                     raise PermissionError
-                store = owner['store_id']
+                store = branch or owner['store_id']
+                if store not in [owner['store_id'], *owner['branches']]:
+                    raise PermissionError
             elif claim:
                 store = self.home.store
                 conn.execute("UPDATE workspaces SET revision=1, payload=jsonb_build_object("
@@ -144,14 +146,71 @@ class Accounts:
             return conn.execute(f"SELECT {identity} FROM shop_accounts WHERE id=%s AND enabled",
                                 (account_id,)).fetchone()
 
-    def staff(self, owner, disable=None):
+    def staff(self, owner, disable=None, branch=None):
         if owner['role'] != 'owner':
+            raise PermissionError
+        store = branch or owner['store_id']
+        if store not in [owner['store_id'], *owner['branches']]:
             raise PermissionError
         with self.home.connection() as conn:
             if disable:
-                conn.execute("""UPDATE shop_accounts SET enabled=false
+                conn.execute("""UPDATE shop_accounts SET enabled=false,credential_version=credential_version+1
                     WHERE id=%s AND store_id=%s AND role='cashier'""",
-                    (disable,owner['store_id']))
+                    (disable,store))
             return conn.execute("""SELECT id::text,username,display_name FROM shop_accounts
                 WHERE store_id=%s AND enabled AND role='cashier' ORDER BY username""",
-                (owner['store_id'],)).fetchall()
+                (store,)).fetchall()
+
+    def add_branch(self, user, name):
+        if user['role'] != 'owner':
+            raise PermissionError
+        with self.home.connection() as conn:
+            branch = conn.execute("SELECT new_shop(%s) AS id",(label(name),)).fetchone()['id']
+            row = conn.execute("""UPDATE shop_accounts SET branches=array_append(branches,%s)
+                WHERE id=%s AND role='owner' AND enabled RETURNING id""",(branch,user['id'])).fetchone()
+            if not row:
+                raise PermissionError
+            return str(branch)
+
+    def team_access(self, owner, form):
+        if owner['role'] != 'owner':
+            raise PermissionError
+        stores = [owner['store_id'], *owner['branches']]
+        with self.home.connection() as conn:
+            if form:
+                target = form['id']
+                if form.get('action') == 'reset':
+                    code = secrets.token_urlsafe(24)
+                    result = conn.execute("""UPDATE shop_accounts SET recovery_hash=%s,
+                        credential_version=credential_version+1, password_hash='!', google_subject=NULL
+                        WHERE id=%s AND role='cashier' AND enabled AND store_id=ANY(%s::uuid[])""",
+                        (hasher.hash(code),target,stores))
+                    if not result.rowcount:
+                        raise PermissionError
+                    return {'code':code}
+                dest = form['store_id']
+                if dest not in stores:
+                    raise PermissionError
+                flags = [form[k] for k in ('can_sell','can_stock','enabled')]
+                if any(type(x) is not bool for x in flags) or (flags[2] and not any(flags[:2])):
+                    raise ValueError
+                result = conn.execute("""UPDATE shop_accounts SET store_id=%s,can_sell=%s,
+                    can_stock=%s,enabled=%s,credential_version=credential_version+1
+                    WHERE id=%s AND role='cashier' AND store_id=ANY(%s::uuid[])""",
+                    (dest,*flags,target,stores))
+                if not result.rowcount:
+                    raise PermissionError
+            return conn.execute("""SELECT id::text,store_id::text,display_name,username,
+                enabled,can_stock,can_sell FROM shop_accounts
+                WHERE role='cashier' AND store_id=ANY(%s::uuid[]) ORDER BY display_name""",
+                (stores,)).fetchall()
+
+    def change_password(self, user, form):
+        if self.authenticate(dict(username=user['username'],password=form['current'])) != user:
+            raise PermissionError
+        _, password = credentials(dict(username=user['username'],password=form['password']))
+        with self.home.connection() as conn:
+            if not conn.execute("""UPDATE shop_accounts SET password_hash=%s,recovery_hash=NULL,
+                    credential_version=credential_version+1 WHERE id=%s AND credential_version=%s AND enabled""",
+                    (hasher.hash(password),user['id'],user['credential_version'])).rowcount:
+                raise PermissionError
