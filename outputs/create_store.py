@@ -15,6 +15,8 @@ def provision(admin, name):
         conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
             sql.Identifier(role), sql.Literal(password)))
         for grant in ("SELECT ON stores, memberships",
+                      "SELECT,INSERT,UPDATE(enabled) ON shop_accounts",
+                      "EXECUTE ON FUNCTION new_shop(text)",
                       "SELECT,UPDATE ON workspaces", "SELECT,INSERT,DELETE,UPDATE(stock) ON products"):
             conn.execute(sql.SQL("GRANT " + grant + " TO {}").format(sql.Identifier(role)))
         store = conn.execute("INSERT INTO stores(name) VALUES (%s) RETURNING id",
