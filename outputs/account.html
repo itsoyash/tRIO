@@ -38,6 +38,7 @@ nav{display:grid;gap:8px;margin-top:12px}p,small{color:#49665e;overflow-wrap:any
 <script>
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const $=id=>document.getElementById(id), form=document.querySelector('form')
+const hosted=location.protocol==='https:'
 let me,mode='login',staff=[]
 $('locale').selectedIndex=Number(localStorage.getItem('psLang'))||0
 const t=(...labels)=>labels[$('locale').selectedIndex]
@@ -67,14 +68,14 @@ function draw(){
    button.onclick=async()=>{if(confirm(button.textContent+' '+x.username+'?')){const list=await request('team',{disable:x.id});if(list){staff=list;draw()}}}
    row.append(name,button);$('list').append(row)
   }
- }else for(const m of ['login','register','claim','recover'].filter(m=>m!==mode)){
+ }else for(const m of ['login','register','claim','recover'].filter(m=>m!==mode&&(!hosted||m!=='claim'))){
   const b=document.createElement('button');b.textContent=labels[m]
   b.onclick=()=>{form.reset();mode=m;$('msg').textContent='';draw()};$('links').append(b)
  }
  form.hidden=!!me&&mode!=='staff'
  const field=(id,show,label)=>{const l=$(id+'Label');l.hidden=!show;l.querySelector('input').disabled=!show;l.firstElementChild.textContent=label}
  field('shop',mode==='register',t('Shop name','पसलको नाम','Pasal ko naam'))
- field('code',mode==='claim'||mode==='recover',mode==='recover'?t('Recovery code','पुनःप्राप्ति कोड','Recovery code'):t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
+ field('code',mode==='claim'||mode==='recover'||(hosted&&mode==='register'),mode==='register'?t('Shop invitation code','पसल निमन्त्रणा कोड','Pasal nimantrana code'):mode==='recover'?t('Recovery code','पुनःप्राप्ति कोड','Recovery code'):t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
  field('name',mode!=='login'&&mode!=='recover',t('Full name','पूरा नाम','Pura naam'))
  field('user',true,t('Username','प्रयोगकर्ता नाम','Username'))
  field('pass',true,mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))

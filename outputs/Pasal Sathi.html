@@ -1325,7 +1325,7 @@ async function shopFetch(path,options={}){
  if(response.status===401)location.replace('/')
  return response
 }
-const postgres=location.origin==='http://127.0.0.1:8766'
+const postgres=location.protocol==='https:'||location.origin==='http://127.0.0.1:8766'
 const serviceURL='http://127.0.0.1:8765',served=postgres||location.origin===serviceURL
 const pref=()=>db.picoPrefs||{}
 const picoLanguage=()=>pref().replyLanguage==='en'?'en':'ne'
@@ -1397,7 +1397,7 @@ const liveError=k=>({
  quota:tr('Gemini quota reached','प्रयोग सीमा पुग्यो','Prayog sima pugyo'),
  size:tr('Catalog too large. Turn sharing off.','सूची धेरै ठूलो छ। सूची पठाउने विकल्प बन्द गर्नुहोस्।','Suchi thulo chha. Sharing banda garnuhos.')
 }[k]||tr('Disconnected. Check Pico and your internet.','जडान छुट्यो। पिको र इन्टरनेट जाँच्नुहोस्।','Jadan chhutyo. Pico ra internet jaanchnuhos.'))
-function socketForLive(){return new WebSocket('ws://'+location.host+'/api/live'+(postgres?'?context='+account.context:''))}
+function socketForLive(){return new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/live'+(postgres?'?context='+account.context:''))}
 function probeLive(){
  const state=$('connectionState'),btn=$('checkService'),ws=socketForLive()
  let finished=false

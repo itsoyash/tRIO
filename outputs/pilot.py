@@ -1,6 +1,7 @@
-"""Loopback shop registration, staff sessions and PostgreSQL API."""
+"""Shop registration, staff sessions and PostgreSQL API."""
 import asyncio
 import json
+import os
 import secrets
 import time
 import webbrowser
@@ -14,7 +15,8 @@ from accounts import Accounts
 from workspace import Workspace, Conflict
 
 pico.PORT = 8766
-pico.ORIGIN = f"http://127.0.0.1:{pico.PORT}"
+HOST = os.getenv("WEBSITE_HOSTNAME")
+pico.ORIGIN = "https://" + HOST if HOST else f"http://127.0.0.1:{pico.PORT}"
 HEADERS = {'Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'}
 COOKIE = 'pasal_session'
 
@@ -86,7 +88,9 @@ async def auth(req):
         elif mode == 'recover':
             user = await asyncio.to_thread(accounts.recover,form)
         elif mode in ('claim','register'):
-            if mode == 'claim' and not secrets.compare_digest(
+            if HOST and mode == 'claim':
+                raise web.HTTPForbidden()
+            if (mode == 'claim' or HOST) and not secrets.compare_digest(
                     str(form.get('code','')).encode(),req.app['code'].encode()):
                 raise web.HTTPForbidden()
             user = await asyncio.to_thread(accounts.create,form,claim=mode=='claim')
@@ -99,7 +103,7 @@ async def auth(req):
     token = secrets.token_urlsafe(32)
     sessions[token] = dict(id=user['id'],version=user['credential_version'],context=secrets.token_hex(16),expires=now+8*3600)
     result = reply({'ok':True})
-    result.set_cookie(COOKIE,token,httponly=True,samesite='Strict',max_age=8*3600)
+    result.set_cookie(COOKIE,token,httponly=True,secure=bool(HOST),samesite='Strict',max_age=8*3600)
     return result
 
 
@@ -179,7 +183,9 @@ def application(shop):
     a['sessions'] = {}
     a['attempts'] = deque()
     a['hash_slots'] = asyncio.Semaphore(2)
-    a['code'] = secrets.token_hex(8)
+    a['code'] = os.environ['PASAL_INVITE'] if HOST else secrets.token_hex(8)
+    if HOST and len(a['code']) < 16:
+        raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()
     a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
                   web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),
@@ -191,14 +197,18 @@ def application(shop):
 
 
 async def main():
-    shop = Workspace(**json.loads((pico.ROOT/'.env.pg').read_text(encoding='utf8')))
+    config = os.environ['PASAL_WORKSPACE'] if HOST else (pico.ROOT/'.env.pg').read_text(encoding='utf8')
+    shop = Workspace(**json.loads(config))
     await asyncio.to_thread(shop.read)
     app = application(shop)
     runner = web.AppRunner(app,access_log=None)
     await runner.setup()
-    await web.TCPSite(runner,'127.0.0.1',pico.PORT).start()
-    print('PostgreSQL pilot',pico.ORIGIN,'  Existing shop setup code:',app['code'],flush=True)
-    webbrowser.open(pico.ORIGIN)
+    if HOST:
+        await web.TCPSite(runner,'0.0.0.0',int(os.getenv('PORT','8000'))).start()
+    else:
+        await web.TCPSite(runner,'127.0.0.1',pico.PORT).start()
+        print('PostgreSQL pilot',pico.ORIGIN,'  Existing shop setup code:',app['code'],flush=True)
+        webbrowser.open(pico.ORIGIN)
     try:
         await asyncio.Event().wait()
     finally:
