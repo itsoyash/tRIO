@@ -22,8 +22,10 @@ In **Shop settings → Pico & API**, choose **Test connection**. This opens a Ge
 
 ## Use Pico
 
+Pico replies in spoken Nepali by default, even when the interface or question is in English. Set **Shop settings → Pico & API → Pico reply language** to change the reply language for new sessions. The microphone beside the search field is a quick lookup using browser speech support. Use the live voice button for Gemini conversations.
+
 - **My profile** saves your display name, optional email, photo, cashier preference and interface language in this browser. It is a local profile without account login.
-- **Pico → Start live voice** asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
+- **Pico → Start Nepali voice** asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
 - Enable catalog sharing in **Pico & API** to share a snapshot of product names, codes, prices, units, quantities, shelves and best-before dates at the beginning of a session. Start a new session after changing inventory. The automatic snapshot excludes profile information, bills, customer data and product photos. Very large catalogs may exceed the service limit.
 - **End** stops media capture and closes the session. Closing Pico or hiding the page also ends the session. Sessions are limited to 15 minutes, and the provider may end them sooner. Reconnect as needed. The app clears live transcript text when a session ends. Gemini’s own data policies apply to information sent to the service.
 - Confirm detected items, prices and quantities before billing. Live responses cannot modify stock or complete sales.

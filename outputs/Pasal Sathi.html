@@ -144,7 +144,7 @@ body[data-page="5"][data-bill="yes"] .ticket #summary .payable{font-size:18px}
 .prefTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#edf3ef;gap:3px;padding:4px;border-radius:13px;margin-bottom:15px}.prefTabs button{padding:8px 5px;font-size:14px;background:none;border:0;line-height:1.25}.prefTabs .selected{background:white;color:var(--leaf);box-shadow:0 2px 6px #103d3712}.prefTabs svg{width:17px}#modal:has(.prefTabs){width:620px;max-height:91dvh;padding:0 22px 4px;scroll-padding:75px 0}.identityBox{display:flex;align-items:center;gap:15px;background:#ecf7f0;padding:18px;border-radius:16px}.identityBox>svg,.identityBox>img{height:54px;width:54px;padding:12px;background:white;border-radius:50%;color:var(--leaf)}.identityBox img.thumb{padding:0;object-fit:cover}.prefCheck{display:flex;gap:12px;align-items:flex-start;font-size:15px;padding:10px 0}.prefCheck small{display:block;margin-top:6px}.prefCheck input{height:20px;width:20px;min-height:20px;flex:none;margin-top:1px;accent-color:var(--leaf)}#apiForm .formbar .wide,#profileForm .formbar .wide{margin:0}.apiBox,#liveBox,.localHint{background:#f0f6f2;border-radius:15px;padding:15px;margin:12px 0}.apiBox{padding:18px}#connectionState{color:var(--leaf);font-weight:600}#connectionDetails{font-size:14px;overflow-wrap:anywhere;color:var(--muted);margin:6px 0 13px}.localHint p{font-size:14px;line-height:1.55;margin:8px 0}.localHint a{color:#056352;font-weight:650}.localHint{padding:0}.apiBox .localHint{margin-bottom:0}#liveBox>.row button{width:34px;min-height:32px;padding:4px}#liveBox small{display:block;margin-top:6px;line-height:1.5}#liveBox #liveStatus:not(:empty){margin-top:10px;font-size:14px;font-weight:600;color:#12604e}#liveVideo{display:block;background:black;width:100%;max-height:31dvh;object-fit:contain;border-radius:11px;margin-block:8px}.liveButtons{display:flex;gap:6px;margin-top:8px}.liveButtons button{font-size:13px;padding:9px 5px;flex:1;gap:5px;min-height:44px}.liveButtons .hangup{background:#b33f38;color:white;border-color:transparent}#liveTranscript{max-height:19dvh;overflow:auto;overflow-wrap:anywhere}#liveTranscript p{margin:9px 0 0;font-size:15px}#liveTranscript p b{font-size:12px;color:#42685a;display:block}.onair .picoTools,.onair .picoHint,.onair #assistant button:not(.primary){display:none}#pico.onair{width:min(520px,98vw)}#pico.onair .phead{position:sticky;top:-1px;z-index:4;background:white;padding-block:8px}#pico.onair #liveSession>.liveButtons{position:sticky;top:66px;background:#f0f6f2}#pico.onair #assistant{margin-top:8px}
 @media(max-width:720px){#modal:has(.prefTabs){max-width:100vw;width:100%;margin:auto 0 0;padding:0 15px 4px;border-radius:22px 22px 0 0;max-height:95dvh}.prefTabs button{flex-direction:column;gap:4px;font-size:13px}.liveButtons button{flex-direction:column;gap:4px}#pico.onair{width:100%}#pico #liveBox{padding:12px}#liveVideo{max-height:25dvh}.prefTabs{margin-bottom:10px}}
 
-</style></head>
+.replyTag{display:flex;align-items:center;gap:7px;color:var(--pine);font-weight:620;font-size:14px;margin:6px 0}.localHint a{display:inline-flex;min-height:44px;align-items:center;background:var(--leaf);padding:8px 14px;border-radius:10px;text-decoration:none;color:white}#liveBox small{font-size:13px}</style></head>
 <body>
 <aside id=rail></aside>
 <main><header id=top></header>
@@ -1000,6 +1000,9 @@ const shortSearch=()=>tr('Find a product','सामान खोज्नुह
 const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
 const serviceURL='http://127.0.0.1:8765',served=location.origin===serviceURL
 const pref=()=>db.picoPrefs||{}
+const picoLanguage=()=>pref().replyLanguage==='en'?'en':'ne'
+const voiceLabel=()=>tr('Pico reply language','पिकोको जवाफको भाषा','Pico ko jawafko bhasha')
+const replyNote=()=>picoLanguage()==='ne'?tr('Pico answers in Nepali, even if you ask in English or Romanized Nepali.','अङ्ग्रेजी वा रोमन नेपालीमा सोध्दा पनि पिकोले नेपालीमै जवाफ दिन्छ।','English wa Roman Nepali ma sodhda pani Pico le Nepali mai jawaf dinchha.'):tr('Pico answers in English.','पिकोले अङ्ग्रेजीमा जवाफ दिन्छ।','Pico le English ma jawaf dinchha.')
 const liveTitle=()=>tr('Live voice & vision','प्रत्यक्ष आवाज र दृश्य','Live aawaj ra drishya')
 const apiTab=()=>tr('Pico & API','पिको र एपीआई','Pico ra API')
 const profileTitle=()=>tr('My profile','मेरो परिचय','Mero parichay')
@@ -1036,13 +1039,15 @@ function apiSettings(){
  pop(tr('Settings','सेटिङ','Settings'),settingsNav(2)+`<form id=apiForm>
  <div class=apiBox><div class=row><h3>Gemini Live</h3><small id=connectionState aria-live=polite></small></div><div id=connectionDetails></div>
  ${served?'<button type=button id=checkService onclick="probeLive()">'+icon('plug-zap')+tr('Test connection','जडान जाँच्नुहोस्','Jadan jaanchnuhos')+'</button>':localHint()}</div>
+ <label>${voiceLabel()}<select name=replyLanguage id=replyLanguage><option value=ne ${picoLanguage()==='ne'?'selected':''}>नेपाली</option><option value=en ${picoLanguage()==='en'?'selected':''}>English</option></select></label>
+ <small>${tr('Independent of the app language. Applies to the next session.','एपको भाषा बदल्दा यो बदलिँदैन। अर्को सत्रदेखि लागू हुन्छ।','App ko bhasha badalda yo badlidaina. Arko satra dekhi lagu hunchha.')}</small>
  <label class=prefCheck><input name=share type=checkbox ${pref().share?'checked':''}><span><b>${tr('Share catalog with Gemini','सामानको सूची जेमिनीलाई पठाउनुहोस्','Saman suchi Gemini lai pathaunuhos')}</b><small>${tr('At session start, send product names, SKUs, prices, units, stock, shelf and best-before dates. No profile, customer list, bills or product photos.','सत्र सुरु हुँदा नाम, सङ्केत, मूल्य, एकाइ, मौज्दात, तख्ता र मिति मात्र पठाइन्छ। व्यक्तिगत विवरण, बिल र तस्बिर पठाइँदैन।','Satra suru huda naam, code, mulya, ekai, maujdat, takhta ra miti matra pathainchha.')}</small></span></label>
  <label class=prefCheck><input name=captions type=checkbox ${pref().captions===false?'':'checked'}><span>${tr('Show live transcript','कुराकानीको लेखाइ देखाउनुहोस्','Kurakani lekhera dekhaunuhos')}</span></label>
  <label class=prefCheck><input name=voice type=checkbox ${pref().voice===false?'':'checked'}><span>${tr('Play spoken replies','आवाजमा जवाफ सुन्नुहोस्','Aawajma jawaf sunnuhos')}</span></label>
  <details><summary>${tr('API configuration','एपीआई जडान','API configuration')}</summary><p class=note>${tr('Pico reads the existing server configuration. To change it, set GEMINI_API_KEY, GEMINI_MODEL and MOON_VOICE_NAME in the private .env file beside pico.py. Changes apply to new sessions.','पिकोले सर्भरको सेटिङ प्रयोग गर्छ। परिवर्तन गर्न pico.py सँगै रहेको निजी .env फाइलमा GEMINI_API_KEY, GEMINI_MODEL र MOON_VOICE_NAME राख्नुहोस्।','Pico le server settings prayog garchha. Naya configuration ko lagi pico.py najikako .env ma GEMINI_API_KEY, GEMINI_MODEL ra MOON_VOICE_NAME rakhnu hos.')}</p></details>
  ${saveBtn()}</form>`)
  $('modal').scrollTop=0
- $('apiForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};save();$('modal').close();shell();draw()}
+ $('apiForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={replyLanguage:f.get('replyLanguage'),share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};save();$('modal').close();shell();draw()}
  const c=$('apiForm').elements
  c.captions.onchange=()=>{if(!c.captions.checked)c.voice.checked=true}
  c.voice.onchange=()=>{if(!c.voice.checked)c.captions.checked=true}
@@ -1071,15 +1076,15 @@ function probeLive(){
  const end=result=>{if(finished)return;finished=true;state.textContent=result;btn.disabled=false;ws.close();clearTimeout(timer)}
  const timer=setTimeout(()=>end(liveError()),20000)
  state.textContent=tr('Connecting…','जोडिँदै…','Jodindai…');btn.disabled=true
- ws.onopen=()=>ws.send(JSON.stringify({lang:'en'}))
+ ws.onopen=()=>ws.send(JSON.stringify({replyLanguage:picoLanguage()}))
  ws.onmessage=e=>{const data=JSON.parse(e.data);end(data.ready?tr('Connected','जडान भयो','Jadan bhayo'):liveError(data.error))}
  ws.onclose=()=>end(liveError())
 }
 function liveUI(){
  return `<div id=liveBox><div class=row><b>${liveTitle()}</b><button type=button class=flat onclick="apiSettings()" aria-label="${apiTab()}">${icon('settings-2')}</button></div>
- ${served?`<div id=liveIntro><small>${tr('Gemini receives your microphone audio and live messages. Camera is optional. API usage may incur charges.','जेमिनीलाई तपाईंको आवाज र सन्देश पठाइन्छ। क्यामेरा ऐच्छिक छ। शुल्क लाग्न सक्छ।','Gemini lai aawaj ra sandesh pathainchha. Camera aichchhik chha. Shulka lagna sakchha.')}</small><small>${pref().share?tr('Catalog sharing on','सामानको सूची पठाइन्छ','Suchi pathainchha'):tr('Catalog sharing off','सामानको सूची पठाइँदैन','Suchi pathaindaina')}</small>
- <button type=button id=startLive class="primary wide" onclick="startLive()">${icon('audio-lines')}${tr('Start live voice','प्रत्यक्ष संवाद सुरु गर्नुहोस्','Live kura suru garnuhos')}</button></div>
- <div id=liveSession hidden><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
+ ${served?`<div id=liveIntro><div class=replyTag>${icon("audio-lines")}${voiceLabel()} · ${picoLanguage()==="ne"?"नेपाली":"English"}</div><small>${replyNote()}</small><small>${tr('Gemini receives your microphone audio and live messages. Camera is optional. API usage may incur charges.','जेमिनीलाई तपाईंको आवाज र सन्देश पठाइन्छ। क्यामेरा ऐच्छिक छ। शुल्क लाग्न सक्छ।','Gemini lai aawaj ra sandesh pathainchha. Camera aichchhik chha. Shulka lagna sakchha.')}</small><small>${pref().share?tr('Catalog sharing on','सामानको सूची पठाइन्छ','Suchi pathainchha'):tr('Catalog sharing off','सामानको सूची पठाइँदैन','Suchi pathaindaina')}</small>
+ <button type=button id=startLive class="primary wide" onclick="startLive()">${icon('audio-lines')}${(picoLanguage()==='ne'?tr('Start Nepali voice','नेपालीमा कुरा गर्नुहोस्','Nepali ma kura garnuhos'):tr('Start English voice','अङ्ग्रेजीमा कुरा गर्नुहोस्','English ma kura garnuhos'))}</button></div>
+ <div id=liveSession hidden><div class=replyTag>${icon("audio-lines")}${picoLanguage()==="ne"?"नेपाली":"English"}</div><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
  <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
@@ -1151,7 +1156,7 @@ async function startLive(){
   ws.onopen=()=>{
    if(call!==c)return ws.close()
    const catalog=pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
-   ws.send(JSON.stringify({lang:['en','ne','ne-Latn'][lang],catalog}))
+   ws.send(JSON.stringify({replyLanguage:picoLanguage(),catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
@@ -1218,7 +1223,7 @@ function language(v){lang=+v;localStorage.setItem('psLang',lang);$('answer').rep
 function shell(){
  document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
- <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
+ <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${tr('Quick item lookup','सामान खोज्न बोल्नुहोस्','Saman khojna bolnuhos')}" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
  $('assistant').onsubmit=e=>{e.preventDefault();ask($('question').value)}
@@ -1429,14 +1434,14 @@ function explain(x){
  const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
  picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
- const voiceLang=lang?'ne':'en',v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
- if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lang?x.np+' को मूल्य '+x.price+' रुपैयाँ। तख्ता '+x.shelf+' मा '+x.stock+' बाँकी छ।':x.name+', '+x.price+' rupees. '+x.stock+' available on shelf '+x.shelf);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+ const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
+ if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?x.np+' को मूल्य '+x.price+' रुपैयाँ। तख्ता '+x.shelf+' मा '+x.stock+' बाँकी छ।':x.name+', '+x.price+' rupees. '+x.stock+' available on shelf '+x.shelf);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
 }
 function listen(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!R)return tell(t('Voice input unavailable. Try Chrome or type a name.'))
  if(rec)return rec.stop()
- rec=new R();rec.lang=lang?'ne-NP':'en-IN';let waiting=true
+ rec=new R();rec.lang=picoLanguage()==='ne'?'ne-NP':'en-IN';let waiting=true
  $('talk').classList.add('listening');tell(t('Listening…'))
  rec.onresult=e=>{waiting=false;if(call||!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
  rec.onerror=()=>{waiting=false;if(call||!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
