@@ -35,6 +35,13 @@ class Workspace:
             return row
 
     def write(self, revision, data):
+        return self._persist(revision, data, restoring=False)
+
+    def restore_empty(self, data):
+        # Only a newly registered, untouched shop may receive a snapshot.
+        return self._persist(1, data, restoring=True)
+
+    def _persist(self, revision, data, *, restoring):
         if type(revision) is not int or not isinstance(data, dict) or not all(
             isinstance(data.get(k), list) for k in ('items','bills','requests','recent')
         ):
@@ -56,11 +63,16 @@ class Workspace:
                          item['unit'], int(price), item['stock'], item.get('shelf'), item.get('bestBefore')))
         with self.connection() as conn:
             # Generic profile and catalog saves cannot create or rewrite receipts.
-            current = conn.execute("""SELECT revision,payload->'bills' AS bills
+            current = conn.execute("""SELECT revision,payload
                 FROM workspaces WHERE store_id=%s FOR UPDATE""",(self.store,)).fetchone()
             if not current or current['revision'] != revision:
                 raise Conflict
-            if data['bills'] != (current['bills'] or []):
+            previous = current['payload'] or {}
+            if restoring:
+                blank = dict(items=[],recent=[],bills=[],requests=[],shop=previous.get('shop'))
+                if previous != blank or set(blank['shop'] or {}) != {'name'}:
+                    raise Conflict
+            elif data['bills'] != (previous.get('bills') or []):
                 raise ValueError
             new = conn.execute("""UPDATE workspaces SET revision=revision+1, payload=%s
                 WHERE store_id=%s AND revision=%s RETURNING revision""",
