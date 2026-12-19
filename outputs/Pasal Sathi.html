@@ -1502,12 +1502,21 @@ function liveUI(){
  <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
  <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><div id=liveStatus role=status></div>`:localHint()}</div>`
 }
-function showDraft(c,draft){
+function draftPhoto(c){
+ const video=$('liveVideo')
+ if(!c.cam||video.readyState<2||!video.videoWidth||!video.videoHeight)return ''
+ const canvas=document.createElement('canvas'),scale=Math.min(1,480/Math.max(video.videoWidth,video.videoHeight))
+ canvas.width=Math.round(video.videoWidth*scale)
+ canvas.height=Math.round(video.videoHeight*scale)
+ canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
+ return canvas.toDataURL('image/jpeg',.75)
+}
+function showDraft(c,draft,photo=draftPhoto(c)){
  if(!c||c!==call||isCashier()||!draft?.name)return
  const root=$('draftReview')
  if(root.querySelector('form')){
   c.pending??=[]
-  if(c.pending.length<8)c.pending.push(draft)
+  if(c.pending.length<8)c.pending.push({draft,photo})
   return
  }
  const field=(key,title,value,attrs='')=>'<label>'+esc(title)+'<input name="'+key+'" maxlength="150" value="'+esc(value??'')+'" '+attrs+'></label>'
@@ -1526,9 +1535,29 @@ function showDraft(c,draft){
   root.replaceChildren()
   root.hidden=!message
   root.textContent=message
-  if(c.pending?.length)showDraft(c,c.pending.shift())
+  if(c.pending?.length){const next=c.pending.shift();showDraft(c,next.draft,next.photo)}
  }
  form.querySelector('button').onclick=()=>finish('')
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML='<img width="68" height="68" style="object-fit:contain" alt=""><button type="button"></button><button type="button">'+tr('Remove photo','फोटो हटाउनुहोस्','Photo hataunuhos')+'</button>'
+ const [preview,take,remove]=row.children
+ function updatePhoto(){
+  preview.hidden=remove.hidden=!photo
+  if(photo)preview.src=photo
+  else preview.removeAttribute('src')
+  take.textContent=photo?tr('Retake','फेरि खिच्नुहोस्','Feri khichnuhos'):tr('Take photo','फोटो खिच्नुहोस्','Photo khichnuhos')
+ }
+ take.onclick=async()=>{
+  if(!c.cam)await toggleCam()
+  if(c!==call||!form.isConnected)return
+  const shot=draftPhoto(c)
+  if(shot){photo=shot;updatePhoto()}
+  else note.textContent=tr('Check camera and try again.','क्यामेरा जाँचेर फेरि प्रयास गर्नुहोस्।','Camera janchera feri prayas garnuhos.')
+ }
+ remove.onclick=()=>{photo='';updatePhoto()}
+ form.firstElementChild.after(row)
+ updatePhoto()
  form.onsubmit=async e=>{
   e.preventDefault()
   if(c!==call||writing||isCashier()||form.dataset.busy)return
@@ -1545,7 +1574,7 @@ function showDraft(c,draft){
     note.textContent=tr('Name or SKU already exists. Edit the existing item in Inventory.','नाम वा कोड पहिले नै छ। मौज्दातमा गएर सच्याउनुहोस्।','Naam wa code pahilai chha. Inventory ma sachyaunuhos.')
     return
    }
-   db.items.unshift({id:nextId(),name,np:name,sku,shelf,stock,price,unit,minimum:0,emoji:'📦',edited:true})
+   db.items.unshift({id:nextId(),name,np:name,sku,shelf,stock,price,unit,photo,minimum:0,emoji:'📦',edited:true})
    await save()
    results=null
    render()

@@ -76,7 +76,9 @@ def config(voice, prefs, lookup=None, drafts=False):
         prompt += (
             " Understand intent in any language, script, paraphrase or mix, including Roman Nepali, "
             "Nepali, Hindi and English. No command syntax is required. For a direct request to list "
-            "a NEW product in shop inventory or the database, call propose_product. For example, "
+            "a NEW product in inventory, the database, system or shop khata (खाता), call propose_product. "
+            "Treat yo saman khata ma rakha as adding an item, except for customer debt or payments. "
+            "With camera on, the app attaches a snapshot for review. For example, "
             "'yo saman rakha', 'दर्ता गर', or 'database mein add karo aur iska price Rs 140 rakh do' "
             "can express that intent. Resolve this/yo/iska from the conversation and camera. "
             "If cart and inventory are both mentioned, clarify the destination unless the user "
