@@ -899,6 +899,10 @@ function ask(q){
  if(voiceCommand(s))return
  const matches=active().filter(x=>[x.name,x.np,x.roman,x.sku].some(w=>w&&(s.includes(norm(w))||norm(w).includes(s))))
  if(matches.length===1)return explain(matches[0])
+ if(!matches.length){
+  const words=s.split(/[\s?।,]+/).filter(w=>w.length>1)
+  for(const x of active())if([x.np,x.roman,x.name].some(v=>norm(v).split(/\s+/).some(w=>words.includes(w))))matches.push(x)
+ }
  if(!matches.length)return tell(t('No matching item. Try a shorter name.'))
  pop(t('Search results'),matches.map(x=>'<button data-user onclick="modal.close();explain(get('+x.id+'))">'+esc(nameOf(x))+'</button>').join(' '))
 }
@@ -920,9 +924,15 @@ function listen(){
  rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting)tell(t('Try again.'))}
  rec.start()
 }
+Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
+function columnKey(h){
+ const k=norm(h)
+ const match=headings.find(name=>[name,...(messages[name]||[])].some(v=>norm(v)===k))
+ return match?norm(match):k
+}
 function template(){
  const book=XLSX.utils.book_new()
- XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([headings]),'Inventory')
+ XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([headings.map(t)]),t('Inventory'))
  XLSX.writeFile(book,'Pasal-template.xlsx')
 }
 const headings=['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Category','Minimum','Roman']
@@ -963,7 +973,7 @@ let table=page>1?"":!active().length?'<section>'+catalogEmpty()+'</section>':'<s
 let data=stats()
 $('content').innerHTML=[()=>dashboard(data,table),()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
 translate($('content'));draw()}
-function clearDemo(){if(confirm('Remove sample bills and unused sample products? Edited or sold products will stay.')){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>!b.demo&&b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];save();go(0)}}
+function clearDemo(){if(confirm(t('Remove sample bills and unused sample products? Edited or sold products will stay.'))){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>!b.demo&&b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];save();go(0)}}
 function showItem(id){if(page===5){historyMode=false;addCart(id);return}const x=get(id);results=[x];page=1;$('q').value=nameOf(x);render();explain(x)}
 function search(commit){let s=$('q').value.toLowerCase().trim();if(page!==5)page=1;else if(s){category='';historyMode=false;}$('answer').innerHTML='';results=s?active().filter(x=>[x.name,x.np,x.roman,x.shelf,x.sku,x.category].some(t=>norm(t).includes(s))||[x.name,x.np].join(' ').toLowerCase().split(/\s+/).some(w=>w.length>1&&s.includes(w))):null;if(commit&&s){let exact=active().find(x=>norm(x.sku)===s);if(exact){showItem(exact.id);return}if(voiceCommand(s))return}if(commit&&results?.length===1)showItem(results[0].id);else render()}
 $('q').oninput=()=>search(false);$('q').onkeydown=e=>{if(e.key==='Enter')search(true)}
@@ -1026,7 +1036,7 @@ ${db.bills.slice(0,n??db.bills.length).map((b,i)=>`<div class="row entry record"
 function filterHistory(input){for(const el of input.parentNode.querySelectorAll('.record'))el.style.display=norm(el.textContent).includes(norm(input.value))?'flex':'none'}
 function salesView(d){return '<div class=grid>'+historyView()+chart(d)+'</div>'}
 function demandView(d){
- return `<div class="row tools">${picker()}<button onclick="exportFile()">Download Excel</button><button class=primary onclick="requestForm()">Log unmet demand</button></div><div class=metrics>${leaders(d)}${metric('Missed sales',d.rows.reduce((s,r)=>s+r.missed,0),'Unfilled units')}${metric('Restock soon',d.orders.length,'Products short this week')}</div><div class=grid><div><section><h3>Demand by product</h3><p class=note>Demand includes sales and requests you could not fill. Searches do not count.</p><div class=scroll><table><tr><th>Product</th><th>Sold</th><th>Unfilled</th><th>Demand</th><th>Stock</th></tr>${d.rows.map(r=>`<tr><td>${esc(nameOf(r))} ${r.archived?'(removed)':''}<br><small>${esc(measure(r.unit))}</small></td><td>${r.sold}</td><td>${r.missed}</td><td><b>${r.demand}</b></td><td>${r.archived?'—':r.stock}</td></tr>`).join('')}</table></div></section><section><h3>Unfilled requests · all dates</h3>${db.requests.map((r,i)=>`<div class="row entry"><div><b>${esc(nameOf(get(r.id)))} × ${r.qty}</b><small>${r.demo?'Sample · ':''}${dateOf(r.time)}</small></div><button onclick="removeRequest(${i})">Undo</button></div>`).join('')||'<p class=note>No requests logged.</p>'}</section></div>${recommendations(d)}</div>`
+ return `<div class="row tools">${picker()}<button onclick="exportFile()">Download Excel</button><button class=primary onclick="requestForm()">Log unmet demand</button></div><div class=metrics>${leaders(d)}${metric('Missed sales',d.rows.reduce((s,r)=>s+r.missed,0),'Unfilled units')}${metric('Restock soon',d.orders.length,'Products short this week')}</div><div class=grid><div><section><h3>Demand by product</h3><p class=note>Demand includes sales and requests you could not fill. Searches do not count.</p><div class=scroll><table><tr><th>Product</th><th>Sold</th><th>Unfilled</th><th>Demand</th><th>Stock</th></tr>${d.rows.map(r=>`<tr><td>${esc(nameOf(r))} ${r.archived?tr('(removed)','(हटाइएको)','(hataiyeko)'):''}<br><small>${esc(measure(r.unit))}</small></td><td>${r.sold}</td><td>${r.missed}</td><td><b>${r.demand}</b></td><td>${r.archived?'—':r.stock}</td></tr>`).join('')}</table></div></section><section><h3>Unfilled requests · all dates</h3>${db.requests.map((r,i)=>`<div class="row entry"><div><b>${esc(nameOf(get(r.id)))} × ${r.qty}</b><small>${r.demo?tr('Sample · ','नमुना · ','Namuna · '):''}${dateOf(r.time)}</small></div><button onclick="removeRequest(${i})">Undo</button></div>`).join('')||'<p class=note>No requests logged.</p>'}</section></div>${recommendations(d)}</div>`
 }
 function removeRequest(i){if(confirm(t('Remove this request from demand?'))){db.requests.splice(i,1);save();render()}}
 function requestForm(){
@@ -1175,7 +1185,7 @@ function importForm(){
   try{
    if(f.size>5000000)throw Error(t('Please choose a file smaller than 5 MB.'))
    let w=XLSX.read(await f.arrayBuffer(),{type:'array',codepage:65001,raw:true}),a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:'',blankrows:false})
-   let headers=a.shift()?.map(norm)||[],idx=['item','nepali','price npr','stock','unit','shelf'].map(h=>headers.indexOf(h))
+   let headers=a.shift()?.map(columnKey)||[],idx=['item','nepali','price npr','stock','unit','shelf'].map(h=>headers.indexOf(h))
    if(idx.includes(-1)||!a.length)throw Error(t('Check the headings and include at least one product.'))
    let seen=new Set(),start=nextId(),updates=0
    let changes=a.map((row,i)=>{
@@ -1199,18 +1209,18 @@ function importForm(){
  }
 }
 
-function exportFile(i){let w=XLSX.utils.book_new(),sheet=(n,a)=>{let s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:24}));XLSX.utils.book_append_sheet(w,s,n)}
+function exportFile(i){let w=XLSX.utils.book_new(),sheet=(n,a)=>{a[0]=a[0].map(t);let s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:24}));XLSX.utils.book_append_sheet(w,s,t(n))}
 if(i===undefined)sheet('Inventory',[headings,...active().map(x=>[x.name,x.np,x.price,x.stock,x.unit,x.shelf,x.sku||"",x.category||"",x.minimum||0,x.roman||""])])
-if(i===undefined){sheet('Demand '+period+' days',[['Item','Unit','Sold','Unfilled','Demand','Stock','Suggested order'],...stats().rows.map(r=>[r.name,r.unit,r.sold,r.missed,r.demand,r.stock,r.order])]);sheet('Request log',[['Item','Quantity','Unit','Date'],...db.requests.map(r=>[get(r.id).name,r.qty,get(r.id).unit,new Date(r.time).toLocaleString()])])}
+if(i===undefined){sheet(t('Demand')+' '+digits(period)+tr(' days',' दिन',' din'),[['Item','Unit','Sold','Unfilled','Demand','Stock','Suggested order'],...stats().rows.map(r=>[nameOf(r),measure(r.unit),r.sold,r.missed,r.demand,r.stock,r.order])]);sheet('Request log',[['Item','Quantity','Unit','Date'],...db.requests.map(r=>[nameOf(get(r.id)),r.qty,measure(get(r.id).unit),dateOf(r.time)])])}
 let a=[['Bill','Date','Customer','Cashier','Payment','Status','Subtotal NPR','Discount NPR','Net NPR','Received NPR','Change NPR']]
 let detail=[['Bill','Item','Quantity','Unit','Rate NPR','Gross NPR','Status']]
 db.bills.forEach((b,j)=>{
  if(i!==undefined&&i!==j)return
- const num=db.bills.length-j,status=b.voided?'Void':'Completed'
- a.push([num,new Date(b.time).toLocaleString(),b.customer||'',b.cashier||'',b.method||'',status,gross(b.lines)/100,b.discount||0,b.voided?0:total(b),b.paid??'',b.change??''])
- for(let l of b.lines)detail.push([num,l.name,l.qty,l.unit||'',l.price,cents(l.price)*l.qty/100,status])
+ const num=db.bills.length-j,status=t(b.voided?'Void':'Completed')
+ a.push([num,dateOf(b.time),b.customer||'',b.cashier||'',t(b.method||''),status,gross(b.lines)/100,b.discount||0,b.voided?0:total(b),b.paid??'',b.change??''])
+ for(let l of b.lines)detail.push([num,nameOf(l),l.qty,measure(l.unit||''),l.price,cents(l.price)*l.qty/100,status])
 })
-a.push(['','','','','','','','Total NPR',a.slice(1).reduce((s,r)=>s+cents(r[8]),0)/100])
+a.push(['','','','','','','',t('Total NPR'),a.slice(1).reduce((s,r)=>s+cents(r[8]),0)/100])
 sheet('Bills',a);sheet('Items sold',detail)
 XLSX.writeFile(w,i===undefined?'Pasal.xlsx':'Bill-'+(db.bills.length-i)+'.xlsx')}
 let model
