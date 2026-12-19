@@ -7,6 +7,7 @@ aside{overflow:auto}aside button{margin-bottom:3px}.bottom{position:static;margi
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}.metrics section{padding:17px;border:0;background:#e2edff}.metrics section:nth-child(2){background:#dff6ed}.metrics section:nth-child(3){background:#eee7ff}.metrics section:nth-child(4){background:#ffecd9}.metrics strong{display:block;font-size:21px;margin:7px 0;overflow-wrap:anywhere}.metrics small{color:#415a74}section+section{margin-top:16px}.grid>section,.metrics section{margin:0}.demo{margin-top:20px;color:#5c6c83}.tools{margin-bottom:18px}.note{margin:12px 0 18px;color:#526886;line-height:1.5}.entry{border-bottom:1px solid #e7eef8;padding:14px 0}.entry b{display:block;margin-bottom:5px}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-top:16px}.products button{flex-direction:column;overflow-wrap:anywhere;min-width:0}.products button:disabled{opacity:.6}.wide{width:100%;margin-top:16px}.hero input{min-width:0}#content .grid{grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr)}#content .entry button{padding:8px}.bar{margin-bottom:17px}#content section{overflow-wrap:anywhere}#nav button:nth-child(6){order:-1}
 @media(max-width:1150px){#content .grid{grid-template-columns:1fr}}@media(max-width:760px){.metrics{grid-template-columns:1fr 1fr;gap:8px}.metrics section{padding:12px}.metrics strong{font-size:17px}#nav button:nth-child(6){order:0}aside button{padding:7px}.hero .search{padding-left:10px}header button{padding:9px;font-size:14px}}
 .grid>div{min-width:0}.metrics section{overflow-wrap:anywhere}body[data-page="6"] .grid>div>section{max-width:100%} body[data-page="6"] .grid>section>.wide{display:none}body[data-page="5"] .grid>section:last-child{background:#f0f6ff}
+.empty{text-align:center;padding:35px 10px}.empty>svg{height:42px;width:42px;color:#3974dc;margin-bottom:14px}.empty p{margin:12px auto 22px;color:#637994;max-width:340px}.stepper{display:inline-flex;align-items:center;gap:5px}.stepper button{border:1px solid #dae6f5;width:36px;min-height:36px;border-radius:11px}button:disabled{opacity:.5;cursor:default}#item{display:grid;grid-template-columns:1fr 1fr;gap:10px}#item label{min-width:0;margin:3px 0}#item label:last-of-type,#item .row{grid-column:1/-1}
 </style>
 <body><aside><div class=brand><b><i data-lucide=store></i></b>Pasal Sathi</div><nav style="display:contents" id=nav></nav><div class=bottom><strong>नमस्ते 🙏</strong><p class=muted>Saved on this device</p></div></aside>
 <main><header><h2 id=title></h2><div class=row><button onclick="edit()"><i data-lucide=plus></i>Add item</button><button class=primary onclick="go(5)"><i data-lucide=receipt-text></i>Open POS</button></div></header>
@@ -86,14 +87,31 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 //# sourceMappingURL=tf.min.js.map
 </script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=x=>'<i data-lucide="'+x+'"></i>',draw=()=>lucide.createIcons(),key='pasalSathi1',day=86400000
-let db=JSON.parse(localStorage.getItem(key)||'null')||{items:[
-['Basmati Rice','बासमती चामल',150,42,'A1','🍚','kg'],['Wai Wai Noodles','वाइ वाइ चाउचाउ',25,85,'B2','🍜','pack'],['Sunflower Oil','सूर्यमुखी तेल',260,7,'A3','🌻','litre'],['Fresh Milk','दूध',55,24,'C1','🥛','pack'],['Sugar','चिनी',105,32,'A2','kg'],['Tea Leaves','चिया पत्ती',120,16,'B3','🍵','pack'],['Salt','नुन',25,40,'A2','🧂','pack']].map(([name,np,price,stock,shelf,emoji,unit],id)=>({id,name,np,price,stock,shelf,emoji,unit})),recent:[1,3,4],bills:[ [36,58,19,43,25],[70,20,18,5,40]].map((a,j)=>({time:Date.now()-(2+j*10)*day,demo:true,lines:a.map((qty,id)=>({qty,id,price:[150,25,260,55,105][id],name:['Basmati Rice','Wai Wai Noodles','Sunflower Oil','Fresh Milk','Sugar'][id]}))}))}
-for(let x of db.items)if(x.id===4&&!x.unit){x.unit='kg';x.emoji='🧊'}
-if(!db.requests){db.requests=db.bills.some(b=>b.demo)&&db.items.some(x=>x.id===2)?[{id:2,qty:48,time:Date.now()-day,demo:true}]:[];saveInitial()}
-function saveInitial(){try{localStorage.setItem(key,JSON.stringify(db))}catch{}}
+let stored=localStorage.getItem(key)
+let db=JSON.parse(stored||'null')||{items:[],recent:[],requests:[],bills:[]}
+db.requests??=[]
+for(let x of db.items)if(!x.unit){x.unit=x.emoji||'piece';x.emoji='📦'}
+function nextId(){return db.items.reduce((id,x)=>Math.max(id,x.id+1),Date.now())}
+function isLow(x){return x.stock<=Number(x.minimum||0)}
+function adjust(id,delta){
+ const x=get(id)
+ if(!x||x.archived||x.stock+delta<0)return
+ x.stock+=delta;x.edited=true;save();render()
+}
+function stockCell(x){
+ const count='<span class="stock '+(isLow(x)?'low':'')+'">'+x.stock+'</span>'
+ if(page!==1)return count
+ return '<div class=stepper><button aria-label="Decrease stock" onclick="adjust('+x.id+',-1)" '+(!x.stock?'disabled':'')+'>−</button>'+count+'<button aria-label="Increase stock" onclick="adjust('+x.id+',1)">+</button></div>'
+}
+function catalogEmpty(){return '<div class=empty>'+icon('package-open')+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
 let page=0,period=7,results=null,cart=[]
 const pages=['Dashboard','Inventory','Bills','Sales','Photo search','POS','Demand'],colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>b.lines.reduce((s,x)=>s+x.qty*x.price,0),money=n=>'Rs. '+Number(n.toFixed(2)).toLocaleString('en-IN')
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{alert('Storage full. Changes could not be saved.');db=JSON.parse(localStorage.getItem(key));render();throw Error('storage')}}
+function save(){
+ const current=localStorage.getItem(key)
+ if(current!==stored){alert('Inventory changed in another tab. Reload to use the latest data.');location.reload();throw Error('Outdated inventory')}
+ try{const next=JSON.stringify(db);localStorage.setItem(key,next);stored=next}
+ catch{alert('Could not save. Check browser storage.');location.reload();throw Error('Storage unavailable')}
+}
 function go(i){if(i===4)return scan();page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
 function render(){
 $('nav').innerHTML=pages.map((p,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')"><span class=bubble style="background:'+colors[i]+'36;color:'+colors[i]+'">'+icon(['house','package','receipt-text','chart-column','scan-line','shopping-cart','trending-up'][i])+'</span>'+p+'</button>').join('')
@@ -101,27 +119,30 @@ $('title').textContent=pages[page]
 $('recent').innerHTML='<small>Recent </small>'+db.recent.map(id=>'<button class=recent onclick="showItem('+id+')">'+esc(get(id).name)+'</button>').join('')
 let list=results??active()
 document.body.dataset.page=page
-let table='<section><div class=row><h3>'+(results?'Search results':'Inventory')+' <small>('+list.length+')</small></h3><button onclick="exportFile()">'+icon('download')+' Excel</button></div><div class=scroll><table><tr><th>Item</th><th>Price</th><th>Stock</th><th>Shelf</th><th>Edit</th></tr>'+list.map(x=>'<tr><td><button onclick="showItem('+x.id+')">'+(x.photo?'<img class=pic src="'+x.photo+'">':'<span class=pic>'+x.emoji+'</span>')+'<div style="text-align:left">'+esc(x.name)+'<br><small>'+esc(x.np)+'</small></div></button></td><td>'+money(x.price)+'<br><small>per '+esc(x.unit)+'</small></td><td><span class="stock '+(x.stock<10?'low':'')+'">'+x.stock+'</span></td><td>'+esc(x.shelf)+'</td><td><button title="Edit item" onclick="edit('+x.id+')">'+icon('pencil')+'</button></td></tr>').join('')+'</table></div>'+(!list.length?'No matching item. Try a shorter name.':'')+'</section>'
+let table=!active().length?'<section>'+catalogEmpty()+'</section>':'<section><div class=row><h3>'+(results?'Search results':'Inventory')+' <small>('+list.length+')</small></h3><button onclick="exportFile()">'+icon('download')+' Excel</button></div><div class=scroll><table><tr><th>Item</th><th>Price</th><th>Stock</th><th>Shelf</th><th>Edit</th></tr>'+list.map(x=>'<tr><td><button onclick="showItem('+x.id+')">'+(x.photo?'<img class=pic src="'+x.photo+'">':'<span class=pic>'+x.emoji+'</span>')+'<div style="text-align:left">'+esc(x.name)+'<br><small>'+esc([x.np,x.sku,x.category].filter(Boolean).join(' · '))+'</small></div></button></td><td>'+money(x.price)+'<br><small>per '+esc(x.unit)+'</small></td><td>'+stockCell(x)+'</td><td>'+esc(x.shelf)+'</td><td><button title="Edit item" onclick="edit('+x.id+')">'+icon('pencil')+'</button></td></tr>').join('')+'</table></div>'+(!list.length?'No matching item. Try a shorter name.':'')+'</section>'
 let data=stats();$('q').placeholder=page===5?'Search to add to bill':'Search inventory / सामान खोज्नुहोस्'
 $('content').innerHTML=[dashboard(data,table),toolsRow()+table,historyView(),salesView(data), '',posView(),demandView(data)][page]+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
 draw()}
-function clearDemo(){if(confirm('Remove sample bills and unused sample products? Edited or sold products will stay.')){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.bills=db.bills.filter(b=>!b.demo);db.items=db.items.filter(x=>x.id>=7||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>b.lines.some(l=>l.id===x.id)));db.recent=[];save();go(0)}}
+function clearDemo(){if(confirm('Remove sample bills and unused sample products? Edited or sold products will stay.')){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];save();go(0)}}
 function showItem(id){if(page===5){addCart(id);return}let x=get(id);results=[x];page=1;db.recent=[id,...db.recent.filter(i=>i!==id)].slice(0,3);save();$('q').value=x.name;render()
 let msg=x.np+' को मूल्य '+x.price+' रुपैयाँ। र्‍याक '+x.shelf+' मा '+x.stock+' बाँकी छ।'
 $('answer').textContent=msg
 let v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ne'))
 if(v){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(msg);u.voice=v;u.lang='ne-NP';speechSynthesis.speak(u)}else $('answer').append(' (Nepali audio unavailable on this device.)')}
 window.speechSynthesis?.getVoices()
-function search(commit){let s=$('q').value.toLowerCase().trim();if(page!==5)page=1;$('answer').innerHTML='';results=s?active().filter(x=>[x.name,x.np,x.shelf].some(t=>t.toLowerCase().includes(s))||[x.name,x.np].join(' ').toLowerCase().split(/\s+/).some(w=>w.length>1&&s.includes(w))):null;if(commit&&voiceCommand(s))return;if(commit&&results?.length===1)showItem(results[0].id);else render()}
+function search(commit){let s=$('q').value.toLowerCase().trim();if(page!==5)page=1;$('answer').innerHTML='';results=s?active().filter(x=>[x.name,x.np,x.shelf,x.sku,x.category].some(t=>norm(t).includes(s))||[x.name,x.np].join(' ').toLowerCase().split(/\s+/).some(w=>w.length>1&&s.includes(w))):null;if(commit&&s){let exact=active().find(x=>norm(x.sku)===s);if(exact){showItem(exact.id);return}if(voiceCommand(s))return}if(commit&&results?.length===1)showItem(results[0].id);else render()}
 $('q').oninput=()=>search(false);$('q').onkeydown=e=>{if(e.key==='Enter')search(true)}
 let rec
 function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return $('answer').textContent='Voice input unavailable. Try Chrome or type a name.'
 if(rec)return rec.stop();rec=new R();rec.lang='ne-NP';$('answer').textContent='सुन्दै छु… Listening…';rec.onresult=e=>{$('q').value=e.results[0][0].transcript;search(true)};rec.onerror=()=> $('answer').textContent='Could not hear you. Check microphone permission and internet, or type.';rec.onend=()=>{rec=null;if($('answer').textContent.includes('Listening'))$('answer').textContent='Try again.'};rec.start()}
 function pop(title,h){$('modal').innerHTML='<div class=row><h2>'+title+'</h2><button onclick="modal.close()" aria-label=Close>×</button></div>'+h;$('modal').showModal();draw()}
 async function photo(file){let img=await createImageBitmap(file,{resizeWidth:320});let c=document.createElement('canvas');c.width=c.height=224;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);img.close();return c}
-function edit(id,draft={}){let x=get(id)||{id:Date.now(),emoji:'📦',unit:'piece',...draft}
-pop('Item details',((x.photo?'<img class=pic src="'+x.photo+'">':'')+'<form id=item>')+Object.entries({name:'Item name',np:'नेपाली नाम',price:'Price (Rs.)',stock:'Stock quantity',unit:'Unit',shelf:'Shelf location'}).map(([k,l])=>'<label>'+l+'<input required name="'+k+'" '+(['price','stock'].includes(k)?'type=number min=0 step='+(k==='price'?'0.01':'1'):'pattern=".*\\S.*"')+' value="'+esc(x[k]??'')+'"></label>').join('')+'<label>Reference photo<input type=file accept="image/*" id=ref></label><div class=row><button class=primary>Save item</button>'+(get(id)?'<button type=button onclick="archive('+id+')">Remove item</button>':'')+'</div></form>')
-$('item').onsubmit=async e=>{e.preventDefault();let y={...x,...Object.fromEntries(new FormData(e.target)),edited:true};y.price=+y.price;y.stock=+y.stock;try{if($('ref').files.length)y.photo=(await photo($('ref').files[0])).toDataURL('image/jpeg',.8)}catch{return alert('Choose a valid image')}y.name=y.name.trim();if(active().some(z=>z.id!==y.id&&norm(z.name)===norm(y.name)))return alert('Item already exists. Edit that item instead.');if(get(y.id))Object.assign(x,y);else db.items.unshift(y);save();$('modal').close();go(1)}}
+function edit(id,draft={}){let x=get(id)||{id:nextId(),emoji:'📦',unit:'piece',...draft}
+pop('Item details',((x.photo?'<img class=pic src="'+x.photo+'">':'')+'<form id=item>')+Object.entries({name:'Item name',np:'नेपाली नाम',price:'Price (Rs.)',stock:'Stock quantity',unit:'Unit',shelf:'Shelf location',sku:'SKU / barcode',category:'Category',minimum:'Low-stock level'}).map(([k,l])=>'<label>'+l+'<input '+(['sku','category','minimum'].includes(k)?'':'required')+' name="'+k+'" '+(['price','stock','minimum'].includes(k)?'type=number min=0 step='+(k==='price'?'0.01':'1'):'pattern=".*\\S.*"')+' value="'+esc(x[k]??'')+'"></label>').join('')+'<label>Reference photo<input type=file accept="image/*" id=ref></label><div class=row><button class=primary>Save item</button>'+(get(id)?'<button type=button onclick="archive('+id+')">Remove item</button>':'')+'</div></form>')
+$('item').onsubmit=async e=>{e.preventDefault();let y={...x,...Object.fromEntries(new FormData(e.target)),edited:true};y.price=+y.price;y.stock=+y.stock;try{if($('ref').files.length)y.photo=(await photo($('ref').files[0])).toDataURL('image/jpeg',.8)}catch{return alert('Choose a valid image')}y.name=y.name.trim();y.sku=y.sku.trim();y.category=y.category.trim();y.minimum=Number(y.minimum)
+if(!Number.isSafeInteger(y.stock)||!Number.isSafeInteger(y.minimum))return alert('Enter a valid stock count.')
+if(y.sku&&active().some(z=>z.id!==y.id&&norm(z.sku)===norm(y.sku)))return alert('This SKU already belongs to another item.')
+if(active().some(z=>z.id!==y.id&&norm(z.name)===norm(y.name)))return alert('Item already exists. Edit that item instead.');if(get(y.id))Object.assign(x,y);else db.items.unshift(y);save();$('modal').close();go(1)}}
 function lines(a){return a.map((l,i)=>'<p class=row>'+esc(l.name)+' × '+l.qty+' · '+money(l.qty*l.price)+(a===cart?'<button onclick="cart.splice('+i+',1);bill(true)">Remove</button>':'')+'</p>').join('')+'<h3>Total '+money(total({lines:a}))+'</h3>'}
 function active(){return db.items.filter(x=>!x.archived)}
 function norm(t){return String(t??'').trim().toLowerCase()}
@@ -161,8 +182,8 @@ function recommendations(d){
  return `<section><h3>Restock recommendations</h3><p class=note>Next 7 days at the last ${period} days’ demand rate, rounded up, minus current stock.</p>${d.orders.map(r=>`<div class="row entry"><div><b>${esc(r.name)}</b><small>${r.stock} left · ${r.missed} unfilled</small></div><span class="stock low">Order ${r.order} ${esc(r.unit)}</span></div>`).join('')||'No projected shortage based on recorded demand.'}<button class=wide onclick="go(6)">View demand</button></section>`
 }
 function dashboard(d,t){
- let low=active().filter(x=>x.stock<10)
- return `<div class=metrics>${metric('Today’s sales',money(d.daily),'Completed bills')}${leaders(d)}${metric('Stock value',money(active().reduce((s,x)=>s+x.price*x.stock,0)),low.length+(low.length===1?' product':' products')+' below 10 units')}</div><div class=grid><div>${t}${historyView(3)}</div><div>${chart(d)}${recommendations(d)}</div></div>`
+ let low=active().filter(isLow)
+ return `<div class=metrics>${metric('Today’s sales',money(d.daily),'Completed bills')}${leaders(d)}${metric('Stock value',money(active().reduce((s,x)=>s+x.price*x.stock,0)),low.length+(low.length===1?' product':' products')+' at or below minimum')}</div><div class=grid><div>${t}${historyView(3)}</div><div>${chart(d)}${recommendations(d)}</div></div>`
 }
 function historyView(n){return `<section><div class=row><h3>${n?'Recent transactions':'Bill history'}</h3><button onclick="exportFile()">Excel</button></div>${db.bills.slice(0,n??db.bills.length).map((b,i)=>`<div class="row entry">${b.demo?'Sample ':''}#${db.bills.length-i} · ${new Date(b.time).toLocaleDateString()} · ${money(total(b))}<button onclick="receipt(${i})">View bill</button></div>`).join('')||'<p class=note>No bills yet.</p>'}</section>`}
 function salesView(d){return '<div class=grid>'+historyView()+chart(d)+'</div>'}
@@ -202,7 +223,7 @@ function voiceCommand(s){
  return true
 }
 function importForm(){
- pop('Import inventory','<p>Choose an Excel or CSV file. The first sheet needs these headings in any order.</p><p><b>Item, Nepali, Price NPR, Stock, Unit, Shelf</b></p><p>Matching names replace current prices and stock. Other products stay unchanged.</p><input style="width:100%" type=file id=file accept=".xlsx,.csv,.xls"><div id=preview></div>')
+ pop('Import inventory','<p>Choose an Excel or CSV file. The first sheet needs these headings in any order.</p><p><b>Item, Nepali, Price NPR, Stock, Unit, Shelf</b>. Optional columns include SKU, Category and Minimum</p><p>Matching names replace current prices and stock. Other products stay unchanged.</p><input style="width:100%" type=file id=file accept=".xlsx,.csv,.xls"><div id=preview></div>')
  $('file').onchange=async e=>{
   let out=$('preview'),f=e.target.files[0];out.textContent='Reading…'
   try{
@@ -210,13 +231,22 @@ function importForm(){
    let w=XLSX.read(await f.arrayBuffer(),{type:'array',codepage:65001}),a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:'',blankrows:false})
    let headers=a.shift()?.map(norm)||[],idx=['item','nepali','price npr','stock','unit','shelf'].map(h=>headers.indexOf(h))
    if(idx.includes(-1)||!a.length)throw Error('Check the headings and include at least one product.')
-   let seen=new Set(),start=Date.now(),updates=0
+   let seen=new Set(),start=nextId(),updates=0
    let changes=a.map((row,i)=>{
     let [name,np,p,q,unit,shelf]=idx.map(j=>String(row[j]).trim()),price=Number(p),stock=Number(q)
     if(!name||!np||!p||!q||!unit||!shelf||!Number.isFinite(price)||price<0||!Number.isSafeInteger(stock)||stock<0||seen.has(norm(name)))throw Error('Invalid or duplicate item in row '+(i+2))
     seen.add(norm(name));let x=active().find(y=>norm(y.name)===norm(name));if(x)updates++
-    if(x&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,edited:true}
+    const field=(h,old)=>headers.includes(h)?String(row[headers.indexOf(h)]??'').trim():old
+    const sku=field('sku',x?.sku||''),category=field('category',x?.category||''),minimum=Number(field('minimum',x?.minimum||0))
+    if(!Number.isSafeInteger(minimum)||minimum<0)throw Error('Invalid minimum in row '+(i+2))
+    if(x&&sku===(x.sku||'')&&category===(x.category||'')&&minimum===(x.minimum||0)&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,sku,category,minimum,edited:true}
    })
+   const codes=new Set()
+   for(const x of [...active().filter(x=>!seen.has(norm(x.name))),...changes]){
+    if(!x.sku)continue
+    if(codes.has(norm(x.sku)))throw Error('Duplicate SKU: '+x.sku)
+    codes.add(norm(x.sku))
+   }
    out.innerHTML=`<p>${changes.length-updates} new · ${updates} updated</p><div class=scroll style="max-height:220px"><table><tr><th>Item</th><th>Price</th><th>Stock</th></tr>${changes.map(x=>`<tr><td>${esc(x.name)}</td><td>${money(x.price)}</td><td>${get(x.id)?get(x.id).stock+' → ':''}${x.stock}</td></tr>`).join('')}</table></div><button class="primary wide" id=apply>Confirm import</button>`
    $('apply').onclick=()=>{for(let x of changes){if(get(x.id))Object.assign(get(x.id),x);else db.items.push(x)}save();$('modal').close();go(1)}
   }catch(err){out.textContent=err.message}
@@ -225,7 +255,7 @@ function importForm(){
 
 function receipt(i){let b=db.bills[i];pop('Bill #'+(db.bills.length-i),'<p>'+new Date(b.time).toLocaleString()+'</p>'+lines(b.lines)+'<p><button class=primary onclick="exportFile('+i+')">Download Excel</button></p>')}
 function exportFile(i){let w=XLSX.utils.book_new(),sheet=(n,a)=>{let s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:24}));XLSX.utils.book_append_sheet(w,s,n)}
-if(i===undefined)sheet('Inventory',[['Item','Nepali','Price NPR','Stock','Unit','Shelf'],...active().map(x=>[x.name,x.np,x.price,x.stock,x.unit,x.shelf])])
+if(i===undefined)sheet('Inventory',[['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Category','Minimum'],...active().map(x=>[x.name,x.np,x.price,x.stock,x.unit,x.shelf,x.sku||"",x.category||"",x.minimum||0])])
 if(i===undefined){sheet('Demand '+period+' days',[['Item','Unit','Sold','Unfilled','Demand','Stock','Suggested order'],...stats().rows.map(r=>[r.name,r.unit,r.sold,r.missed,r.demand,r.stock,r.order])]);sheet('Request log',[['Item','Quantity','Unit','Date'],...db.requests.map(r=>[get(r.id).name,r.qty,get(r.id).unit,new Date(r.time).toLocaleString()])])}
 let a=[['Bill','Date','Item','Qty','Unit price NPR','Amount NPR']]
 db.bills.forEach((b,j)=>{if(i===undefined||i===j)for(let l of b.lines)a.push([db.bills.length-j,new Date(b.time).toLocaleString(),l.name,l.qty,l.price,l.qty*l.price])})
