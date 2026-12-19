@@ -1,73 +1,179 @@
-﻿"""Local PostgreSQL pilot. Keep the existing browser-only app independent."""
+"""Loopback shop registration, staff sessions and PostgreSQL API."""
 import asyncio
 import json
 import secrets
+import time
 import webbrowser
+from collections import deque
 
 from aiohttp import web
 import psycopg
 
 import pico
+from accounts import Accounts
 from workspace import Workspace, Conflict
 
 pico.PORT = 8766
 pico.ORIGIN = f"http://127.0.0.1:{pico.PORT}"
+HEADERS = {'Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'}
+COOKIE = 'pasal_session'
+
+
+def reply(data):
+    return web.json_response(data, headers=HEADERS)
+
+
+async def account_page(req):
+    return web.FileResponse(pico.ROOT/'account.html', headers=HEADERS)
 
 
 @web.middleware
-async def owner(req, handler):
-    if not secrets.compare_digest(req.cookies.get('pasal_owner', '').encode(),
-                                  req.app['session'].encode()):
-        if req.path != '/':
-            raise web.HTTPUnauthorized()
-        if req.method == 'POST':
-            code = (await req.post()).get('code','')
-            if secrets.compare_digest(str(code).encode(), req.app['code'].encode()):
-                response = web.HTTPSeeOther('/')
-                response.set_cookie('pasal_owner', req.app['session'], httponly=True,
-                                    samesite='Strict')
-                raise response
-        return web.Response(content_type='text/html', headers={'Cache-Control':'no-store'},
-            text="""<!doctype html><meta charset=utf-8><title>Pasal Sathi</title>
-            <form method=post><h2>Pasal Sathi · PostgreSQL</h2>
-            <label>Enter the code in the pilot terminal
-            <input name=code type=password required autofocus></label>
-            <button>Open shop</button></form>""")
-    return await handler(req)
-
-
-async def workspace(req):
-    shop = req.app['workspace']
-    headers = {'Cache-Control':'no-store'}
+async def access(req, handler):
+    if req.method not in ('GET','HEAD'):
+        if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
+            raise web.HTTPForbidden()
     try:
-        if req.method == 'GET':
-            result = await asyncio.to_thread(shop.read)
-        else:
-            if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
-                raise web.HTTPForbidden()
-            body = await req.json()
-            if req.method == 'POST':
-                result = await asyncio.to_thread(shop.register, body)
-            else:
-                result = await asyncio.to_thread(shop.write, body['revision'], body['payload'])
-        return web.json_response(result, headers=headers)
+        if req.path == '/api/auth':
+            return await handler(req)
+        token = req.cookies.get(COOKIE)
+        sessions = req.app['sessions']
+        entry = sessions.get(token)
+        user = None
+        if entry and entry['expires'] > time.monotonic():
+            user = await asyncio.to_thread(req.app['accounts'].get, entry['id'])
+        if not user:
+            sessions.pop(token,None)
+            if req.path in ('/','/account'):
+                return await account_page(req)
+            raise web.HTTPUnauthorized()
+        if req.path not in ('/','/account','/api/session'):
+            context = req.query.get('context') if req.path == '/api/live' else req.headers.get('X-Shop-Session')
+            if context != entry['context']:
+                raise web.HTTPUnauthorized()
+        if user['role'] != 'owner' and req.path not in (
+                '/', '/account','/api/session','/api/logout','/api/workspace','/api/register'):
+            raise web.HTTPForbidden()
+        req['user'] = user
+        req['context'] = entry['context']
+        req['workspace'] = req.app['accounts'].workspace(user)
+        return await handler(req)
     except Conflict:
         raise web.HTTPConflict()
-    except (ValueError, TypeError, KeyError, ArithmeticError, psycopg.IntegrityError):
+    except psycopg.errors.UniqueViolation:
+        raise web.HTTPConflict()
+    except (ValueError,TypeError,KeyError,ArithmeticError,psycopg.IntegrityError):
         raise web.HTTPUnprocessableEntity()
-    except (PermissionError, psycopg.Error):
+    except PermissionError:
+        raise web.HTTPForbidden()
+    except psycopg.Error:
         raise web.HTTPServiceUnavailable()
 
 
+async def auth(req):
+    form = await req.json()
+    mode = form['mode']
+    accounts = req.app['accounts']
+    now = time.monotonic()
+    attempts = req.app['attempts']
+    while attempts and attempts[0] < now-60:
+        attempts.popleft()
+    if len(attempts) >= 20:
+        raise web.HTTPTooManyRequests()
+    attempts.append(now)
+    async with req.app['hash_slots']:
+        if mode == 'login':
+            user = await asyncio.to_thread(accounts.authenticate,form)
+        elif mode in ('claim','register'):
+            if mode == 'claim' and not secrets.compare_digest(
+                    str(form.get('code','')).encode(),req.app['code'].encode()):
+                raise web.HTTPForbidden()
+            user = await asyncio.to_thread(accounts.create,form,claim=mode=='claim')
+        else:
+            raise ValueError
+    sessions = req.app['sessions']
+    for key in list(sessions):
+        if sessions[key]['expires'] <= now or key == req.cookies.get(COOKIE):
+            sessions.pop(key,None)
+    token = secrets.token_urlsafe(32)
+    sessions[token] = dict(id=user['id'],context=secrets.token_hex(16),expires=now+8*3600)
+    result = reply({'ok':True})
+    result.set_cookie(COOKIE,token,httponly=True,samesite='Strict',max_age=8*3600)
+    return result
+
+
+async def session(req):
+    return reply(dict(req['user'],context=req['context']))
+
+
+async def logout(req):
+    req.app['sessions'].pop(req.cookies.get(COOKIE),None)
+    result = reply({'ok':True})
+    result.del_cookie(COOKIE)
+    return result
+
+
+async def team(req):
+    service, owner = req.app['accounts'],req['user']
+    disable = None
+    if req.method == 'POST':
+        form = await req.json()
+        if 'disable' in form:
+            disable = form['disable']
+        else:
+            async with req.app['hash_slots']:
+                await asyncio.to_thread(service.create,form,owner=owner)
+    return reply(await asyncio.to_thread(service.staff,owner,disable))
+
+
+def cashier_view(result):
+    data = result['payload']
+    index = result.get('index')
+    # Return only the receipt just issued, with its original sequence number.
+    bills = [] if index is None else [dict(data['bills'][index],number=len(data['bills'])-index)]
+    shop = {k:v for k,v in data.get('shop',{}).items()
+            if k in ('name','address','phone','prefix','logo','qr','note')}
+    items = [{k:v for k,v in x.items() if k in (
+        'id','name','np','roman','sku','unit','stock','shelf','price','category','emoji','photo','bestBefore'
+    )} for x in data['items'] if not x.get('archived')]
+    return dict(revision=result['revision'], index=0,
+                payload=dict(shop=shop,items=items,bills=bills,recent=[],requests=[],
+                             nextBill=len(data['bills'])+1))
+
+
+async def workspace(req):
+    shop, user = req['workspace'],req['user']
+    cashier = user['role']=='cashier'
+    if req.method == 'GET':
+        result = await asyncio.to_thread(shop.read)
+    elif req.method == 'POST':
+        body = await req.json()
+        if cashier and body['action'] != 'sale':
+            raise web.HTTPForbidden()
+        body['cashier'] = user['display_name']
+        body['operator'] = user['id']
+        result = await asyncio.to_thread(shop.register,body)
+    else:
+        if cashier:
+            raise web.HTTPForbidden()
+        body = await req.json()
+        result = await asyncio.to_thread(shop.write, body['revision'], body['payload'])
+    return reply(cashier_view(result) if cashier else result)
+
+
 def application(shop):
-    a = web.Application(middlewares=[pico.local,owner], client_max_size=16*1024**2)
-    a['workspace'] = shop
-    a['session'] = secrets.token_urlsafe(32)
+    a = web.Application(middlewares=[pico.local,access], client_max_size=16*1024**2)
+    a['accounts'] = Accounts(shop)
+    a['sessions'] = {}
+    a['attempts'] = deque()
+    a['hash_slots'] = asyncio.Semaphore(2)
     a['code'] = secrets.token_hex(8)
     a['busy'] = asyncio.Lock()
-    a.add_routes([web.get('/',pico.home),web.post('/',pico.home),
-                  web.post('/api/register',workspace),web.get('/api/workspace',workspace),web.put('/api/workspace',workspace),
-                  web.get('/api/live',pico.live),web.get('/api/status',pico.status)])
+    a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
+                  web.post('/api/auth',auth),web.get('/api/session',session),
+                  web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),
+                  web.post('/api/register',workspace),web.get('/api/workspace',workspace),
+                  web.put('/api/workspace',workspace),web.get('/api/live',pico.live),
+                  web.get('/api/status',pico.status)])
     return a
 
 
@@ -78,7 +184,7 @@ async def main():
     runner = web.AppRunner(app,access_log=None)
     await runner.setup()
     await web.TCPSite(runner,'127.0.0.1',pico.PORT).start()
-    print('PostgreSQL pilot',pico.ORIGIN,'  Sign-in code:',app['code'],flush=True)
+    print('PostgreSQL pilot',pico.ORIGIN,'  Existing shop setup code:',app['code'],flush=True)
     webbrowser.open(pico.ORIGIN)
     try:
         await asyncio.Event().wait()

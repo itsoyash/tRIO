@@ -1318,6 +1318,13 @@ const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" h
 const picoName=()=>tr('Pico','पिको','Pico')
 const shortSearch=()=>tr('Find a product','सामान खोज्नुहोस्','Saman khojnuhos')
 const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
+let account=null
+const isCashier=()=>account?.role==='cashier'
+async function shopFetch(path,options={}){
+ const response=await fetch(path,{...options,headers:{...options.headers,'X-Shop-Session':account?.context||''}})
+ if(response.status===401)location.replace('/')
+ return response
+}
 const postgres=location.origin==='http://127.0.0.1:8766'
 const serviceURL='http://127.0.0.1:8765',served=postgres||location.origin===serviceURL
 const pref=()=>db.picoPrefs||{}
@@ -1355,7 +1362,7 @@ function profileSettings(){
  }
  $('modal').scrollTop=0
 }
-function defaultCashier(){return db.profile?.asCashier?db.profile.name:db.cashier||''}
+function defaultCashier(){if(account)return account.display_name;return db.profile?.asCashier?db.profile.name:db.cashier||''}
 function apiSettings(){
  pop(tr('Settings','सेटिङ','Settings'),settingsNav(2)+`<form id=apiForm>
  <div class=apiBox><div class=row><h3>Gemini Live</h3><small id=connectionState aria-live=polite></small></div><div id=connectionDetails></div>
@@ -1377,7 +1384,7 @@ function apiSettings(){
 async function loadStatus(){
  const state=$('connectionState'),box=$('connectionDetails')
  try{
-  const s=await (await fetch('/api/status',{cache:'no-store'})).json()
+  const s=await (await shopFetch('/api/status',{cache:'no-store'})).json()
   state.textContent=s.configured?tr('Key configured','कुञ्जी उपलब्ध','Key jodiyeko chha'):liveError('missing')
   box.textContent=s.model.replace(/^models\//,'')+' · '+s.voice
  }catch{state.textContent=liveError('connection')}
@@ -1390,7 +1397,7 @@ const liveError=k=>({
  quota:tr('Gemini quota reached','प्रयोग सीमा पुग्यो','Prayog sima pugyo'),
  size:tr('Catalog too large. Turn sharing off.','सूची धेरै ठूलो छ। सूची पठाउने विकल्प बन्द गर्नुहोस्।','Suchi thulo chha. Sharing banda garnuhos.')
 }[k]||tr('Disconnected. Check Pico and your internet.','जडान छुट्यो। पिको र इन्टरनेट जाँच्नुहोस्।','Jadan chhutyo. Pico ra internet jaanchnuhos.'))
-function socketForLive(){return new WebSocket('ws://'+location.host+'/api/live')}
+function socketForLive(){return new WebSocket('ws://'+location.host+'/api/live'+(postgres?'?context='+account.context:''))}
 function probeLive(){
  const state=$('connectionState'),btn=$('checkService'),ws=socketForLive()
  let finished=false
@@ -1618,6 +1625,7 @@ function shell(){
 }
 function closePico(){stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
 function openPico(){
+ if(isCashier())return
  if(!$('pico').open){lookupMode('lookup');if($('liveStatus'))$('liveStatus').textContent='';$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
 }
 function picoResult(title,body){
@@ -1642,6 +1650,7 @@ function phoneBar(){
  $('phoneBar').innerHTML=b(0,'house',tr('Home','गृह','Ghar'))+b(1,'package',tr('Stock','मौज्दात','Stock'))+b(5,'shopping-basket',tr('Sell','बिक्री','Bikri'))+b(3,'chart-no-axes-combined',tr('Stats','तथ्याङ्क','Tathyanka'))+`<button onclick="openPico()">${picoSymbol}<span>${picoName()}</span></button>`
 }
 function registerOptions(){
+ if(isCashier())return
  pop(t('Quick POS'),`<div class=optionlist><button onclick="modal.close();historyMode=!historyMode;go(5)">${icon('history')}${historyMode?t('Register'):t('History')}</button><button onclick="requestForm()">${icon('clipboard-plus')}${t('Log unmet demand')}</button><button onclick="scan()">${icon('camera')}${t('Photo search')}</button><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button></div>`)
 }
 function relativeDay(x){
@@ -1686,8 +1695,9 @@ function compactHome(){
 
 function backToCatalog(){mobile=false;render();document.querySelector('main').scrollTo(0,0)}
 function phoneMenu(){
+ if(isCashier())return location.assign('/account')
  const list=[0,5,1,2,3,6]
- pop(t('Pasal Sathi'),'<div class=phoneLinks>'+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
+ pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
 function frame(){
  phoneBar()
@@ -1703,6 +1713,23 @@ function frame(){
  document.body.dataset.bill=page===5&&mobile?'yes':'no'
  if(page===5&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
  if(page===1&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
+ if(postgres){
+  const accountLabel=tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')
+  const accountButton='<button class="accountLink" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+accountLabel+'</button>'
+  const nav=$('rail').querySelector('nav')
+  if(isCashier()){
+   nav.innerHTML=link(5,'shopping-basket')
+   $('rail').querySelector('.foot').replaceChildren()
+   $('actions').querySelector('.primary')?.remove()
+   $('top').querySelector('.regMore')?.remove()
+   $('top').querySelector('.profileQuick')?.remove()
+   $('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+accountButton
+  }else{
+   const note=$('rail').querySelector('.foot small')
+   if(note)note.textContent='PostgreSQL'
+  }
+  nav.insertAdjacentHTML('beforeend',accountButton)
+ }
  scrollActive()
 }
 const languageChange=language
@@ -1781,6 +1808,7 @@ function unitChangeError(x,unit){
  return ''
 }
 function edit(id,draft={}){
+ if(isCashier())return
  const exists=!!get(id),x=get(id)||{id:nextId(),unit:tr('piece','गोटा','gota'),minimum:db.shop?.minimum||'',...draft}
  const input=(k,l,attrs='')=>field(k,t(l),x[k],attrs)
  const suggestions=k=>`<datalist id="${k}List">${[...new Set(active().map(x=>x[k]).filter(Boolean))].map(v=>'<option value="'+esc(v)+'"></option>').join('')}</datalist>`
@@ -1898,7 +1926,7 @@ function stockCell(x){
  if(page!==1)return count
  return '<div class=stepper><button aria-label="Decrease stock" onclick="adjust('+x.id+',-1)" '+(!x.stock?'disabled':'')+'>−</button>'+count+'<button aria-label="Increase stock" onclick="adjust('+x.id+',1)">+</button></div>'
 }
-function catalogEmpty(){return '<div class=empty>'+boxes+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
+function catalogEmpty(){if(isCashier())return '<p>'+tr('Ask the owner to add stock.','धनीलाई सामान थप्न भन्नुहोस्।','Dhanilai saman thapna bhannuhos.')+'</p>';return '<div class=empty>'+boxes+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
 let page=0,period=7,results=null,cart=[]
 const pages=['Overview','Inventory','Bills','Sales','Photo search','Quick POS','Demand'],colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>(gross(b.lines)-cents(b.discount||0))/100,money=n=>tr('Rs. ','रु. ','Rs. ')+digits(Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))
 async function save(){
@@ -1907,7 +1935,7 @@ async function save(){
   writing=true
   document.body.inert=true
   try{
-   const response=await fetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,payload:db}),signal:AbortSignal.timeout(20000)})
+   const response=await shopFetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,payload:db}),signal:AbortSignal.timeout(20000)})
    if(!response.ok)throw Error(String(response.status))
    revision=(await response.json()).revision
    document.body.inert=false
@@ -1924,7 +1952,7 @@ async function save(){
  try{const next=JSON.stringify(db);localStorage.setItem(key,next);stored=next}
  catch{alert(t('Could not save. Check browser storage.'));location.reload();throw Error('Storage unavailable')}
 }
-function go(i){stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
+function go(i){if(isCashier()&&i!==5&&i!==4)return;stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
 function render(){
 const restoreFocus=keepFocus()
 frame()
@@ -2089,7 +2117,7 @@ function filterHistory(input){
 function startOfPeriod(){
  const first=new Date();first.setHours(0,0,0,0);first.setDate(first.getDate()-period+1);return first.getTime()
 }
-function billCode(b,i){return (b.shop?.prefix||'#')+digits(db.bills.length-i)}
+function billCode(b,i){return (b.shop?.prefix||'#')+digits(b.number??(db.bills.length-i))}
 function ledger(){
  const rows=[],since=startOfPeriod()
  db.bills.forEach((b,i)=>{
@@ -2198,8 +2226,8 @@ function updatePayment(key,value){
 function ticketPanel(){
  const c=calculate()
  return `<section class=ticket><div class=row><h3>${icon('shopping-cart')} ${t('Current bill')} <span class=tag>${digits(cart.reduce((n,l)=>n+l.qty,0))}</span></h3><button onclick="clearTicket()">Clear</button></div>
- <div class=ticketBody><div class=cartOverview><div class=row><span>${cartLabel()}</span><b id=amountTop>${money(c.due/100)}</b></div><small>${t('Bill')} ${esc(db.shop?.prefix||'#')}${digits(db.bills.length+1)}</small></div>
- <details ${ticket.open?"open":""} ontoggle="if(this.isConnected)ticket.open=this.open"><summary>${t("Customer details")} · ${esc(ticket.customer||t("Walk-in"))}</summary><div class=fields><label>Customer<input placeholder="Walk-in" value="${esc(ticket.customer)}" oninput="ticket.customer=this.value"></label><label>Cashier<input placeholder="Optional" value="${esc(ticket.cashier)}" oninput="ticket.cashier=this.value"></label><label>Phone<input type=tel value="${esc(ticket.phone)}" oninput="ticket.phone=this.value"></label></div></details>
+ <div class=ticketBody><div class=cartOverview><div class=row><span>${cartLabel()}</span><b id=amountTop>${money(c.due/100)}</b></div><small>${t('Bill')} ${esc(db.shop?.prefix||'#')}${digits(db.nextBill??(db.bills.length+1))}</small></div>
+ <details ${ticket.open?"open":""} ontoggle="if(this.isConnected)ticket.open=this.open"><summary>${t("Customer details")} · ${esc(ticket.customer||t("Walk-in"))}</summary><div class=fields><label>Customer<input placeholder="Walk-in" value="${esc(ticket.customer)}" oninput="ticket.customer=this.value"></label><label>Cashier<input ${account?'readonly':''} placeholder="Optional" value="${esc(ticket.cashier)}" oninput="ticket.cashier=this.value"></label><label>Phone<input type=tel value="${esc(ticket.phone)}" oninput="ticket.phone=this.value"></label></div></details>
  <div class=cartlines>${cart.map((l,i)=>`<div class=entry data-cart-id="${l.id}"><div class=row><b>${picture(get(l.id))}${esc(nameOf(l))}</b><b>${money(l.price*l.qty)}</b></div><div class=row><small>${money(l.price)} / ${esc(measure(l.unit))}</small><div class=stepper><button aria-label="Decrease quantity" onclick="setCount(${i},${l.qty-1})">−</button><input aria-label="Quantity" type=number min=0 max="${get(l.id).stock}" value="${l.qty}" onchange="setCount(${i},+this.value)"><button aria-label="Increase quantity" onclick="addCart(${l.id})">+</button><button aria-label="Remove line" onclick="setCount(${i},0)">${icon('trash-2')}</button></div></div></div>`).join('')||'<div class="empty compact">'+icon('shopping-basket')+'<p>Choose a product or scan a barcode to start a bill.</p></div>'}</div>
  <div class=modes>${['Cash','QR','Card'].map((m,i)=>`<button id="pay${m}" class="${ticket.method===m?'chosen':''}" onclick="updatePayment('method','${m}')">${icon(['banknote','qr-code','credit-card'][i])}${t(m)}</button>`).join('')}</div>
  <div class=fields><label>Discount (%)<input id=discount type=number min=0 max=100 step=0.01 placeholder="0" value="${esc(ticket.discount)}" oninput="updatePayment('discount',this.value)"></label>${ticket.method==='Cash'?`<label>Cash received<input id=received type=number min=0 step=0.01 placeholder="Exact amount" value="${esc(ticket.received)}" oninput="updatePayment('received',this.value)"></label>`:'<p class=note>Verify payment separately before recording this sale.</p>'}</div>
@@ -2212,7 +2240,7 @@ function posView(){
  const cats=categories()
  if(!cats.includes(category))category=''
  const items=(results??active()).filter(x=>!category||x.category===category)
- const tabs=`<div class="row tools regtools"><button class=morePos onclick="registerOptions()" aria-label="${tr('More','थप','Thap')}">${icon("ellipsis")}</button><div class=tabs><button class="${historyMode?'':'chosen'}" onclick="historyMode=false;go(5)">${icon('shopping-cart')} Register</button><button class="${historyMode?'chosen':''}" onclick="historyMode=true;go(5)">${icon('history')} History</button></div><button onclick="requestForm()">Log unmet demand</button></div>`
+ const tabs=isCashier()?'':`<div class="row tools regtools"><button class=morePos onclick="registerOptions()" aria-label="${tr('More','थप','Thap')}">${icon("ellipsis")}</button><div class=tabs><button class="${historyMode?'':'chosen'}" onclick="historyMode=false;go(5)">${icon('shopping-cart')} Register</button><button class="${historyMode?'chosen':''}" onclick="historyMode=true;go(5)">${icon('history')} History</button></div><button onclick="requestForm()">Log unmet demand</button></div>`
  if(historyMode)return tabs+historyView()
  return tabs+`<div class=register><div class=catalog><div class=chips ${cats.length?"":"hidden"}><button class="${!category?'chosen':''}" onclick="chooseCategory(-1)">All</button>${cats.map((x,i)=>`<button class="user ${category===x?'chosen':''}" onclick="chooseCategory(${i})">${esc(x)}</button>`).join('')}</div>
  ${!active().length?catalogEmpty():`<div class=products>${items.map(card).join('')||'<p>No matching products.</p>'}</div>`}</div>${ticketPanel()}</div><button class=mobileBill ${!cart.length&&!mobile?"hidden":""} onclick="mobile=!mobile;render();document.querySelector('main').scrollTo(0,0)">${mobile?t('Back to products'):'<b>'+icon('shopping-basket')+digits(cartCount())+'</b><span>'+t('View bill')+'</span><b>'+money(calculate().due/100)+'</b>'}</button>`
@@ -2240,7 +2268,7 @@ async function submitRegister(action,details){
   for(let attempt=0;attempt<2;attempt++){
    let state
    try{
-    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(15000)})
+    const response=await shopFetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(15000)})
     if(response.status===409){
      alert(t('Inventory changed in another tab. Reload to use the latest data.'))
      location.reload()
@@ -2303,7 +2331,7 @@ function receipt(i){
  <div class=payable>${row('Total',money(total(b)))}</div>
  ${b.method==='Cash'?row('Received',money(b.paid))+row('Change',money(b.change)):''}${shop.note?'<p class=receiptNote data-user>'+esc(shop.note)+'</p>':''}</div>`
  $('paper').innerHTML=slip
- pop(t('Receipt'),slip+`<div class="row actions"><button class=primary onclick="window.print()">${icon('printer')} ${t('Print receipt')}</button><button onclick="exportFile(${i})">${t('Excel')}</button>${b.voided?'':'<button class=warning onclick="voidBill('+i+')">'+t('Void bill')+'</button>'}</div>`)
+ pop(t('Receipt'),slip+`<div class="row actions"><button class=primary onclick="window.print()">${icon('printer')} ${t('Print receipt')}</button><button onclick="exportFile(${i})">${t('Excel')}</button>${b.voided||isCashier()?'':'<button class=warning onclick="voidBill('+i+')">'+t('Void bill')+'</button>'}</div>`)
 }
 
 function readCode(){
@@ -2355,6 +2383,7 @@ function voiceCommand(s){
  return true
 }
 function importForm(){
+ if(isCashier())return
  pop('Import inventory','<p>Download a template, fill the first sheet and choose your file. Matching names replace prices and stock.</p><button onclick="template()">Download template</button><br><br><input style="width:100%" type=file id=file accept=".xlsx,.csv,.xls"><div id=preview></div>')
  $('file').onchange=async e=>{
   let out=$('preview'),f=e.target.files[0];out.textContent=t('Reading…')
@@ -2413,7 +2442,7 @@ $('pico').addEventListener('cancel',()=>{stopLive();if(rec)rec.abort();window.sp
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
 async function readWorkspace(){
  const startRevision=revision
- const response=await fetch('/api/workspace',{cache:'no-store'})
+ const response=await shopFetch('/api/workspace',{cache:'no-store'})
  if(!response.ok)throw Error('Workspace unavailable')
  const state=await response.json()
  if(writing||startRevision!==revision)throw Error("Changed during lookup")
@@ -2427,7 +2456,12 @@ async function readWorkspace(){
 async function boot(){
  if(postgres){
   document.body.inert=true
-  try{await readWorkspace()}
+  try{
+   account=await (await shopFetch('/api/session',{cache:'no-store'})).json()
+   if(isCashier())page=5
+   await readWorkspace()
+   ticket=blankTicket()
+  }
   catch{
    document.body.textContent=tr('Cannot load shop. Restart the pilot and reload.','पसल खोल्न सकिएन। सेवा फेरि सुरु गर्नुहोस्।','Pasal khulena. Service feri chalaunuhos.')
    return

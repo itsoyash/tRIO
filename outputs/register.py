@@ -69,7 +69,7 @@ def sale(data, request):
     if not data.get('profile',{}).get('asCashier'):
         data['cashier'] = info['cashier']
     shop = {k:v for k,v in data.get('shop',{}).items() if k not in ('logo','qr')}
-    bill = dict(info, time=time.time_ns()//1_000_000, lines=snapshot, shop=shop,
+    bill = dict(info, operator=request.get('operator'), time=time.time_ns()//1_000_000, lines=snapshot, shop=shop,
                 method=method, discount=discount/100, paid=paid/100, change=(paid-due)/100)
     data['bills'].insert(0,bill)
     return 0, changed
@@ -90,6 +90,7 @@ def void(data, request):
             raise Conflict
         item['stock'] = quantity(item['stock'] + quantity(line['qty']))
         changed[item['id']] = item['stock']
+    bill['voidedBy'] = request.get('operator')
     bill['voided'] = time.time_ns()//1_000_000
     return index, changed
 

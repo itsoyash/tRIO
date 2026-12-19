@@ -179,10 +179,10 @@ async def live(req):
     try:
         prefs = await ws.receive_json(timeout=10)
         lookup = None
-        if "workspace" in req.app:
+        if "workspace" in req:
             prefs.pop("catalog", None)
             if prefs.get("share") is True:
-                lookup = req.app["workspace"].lookup
+                lookup = req["workspace"].lookup
         api_key, model, voice = settings()
         if not api_key:
             await ws.send_json({"error": "missing"})
