@@ -1,0 +1,80 @@
+"""Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
+import uuid
+from decimal import Decimal
+from contextlib import contextmanager
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+
+class Conflict(Exception):
+    pass
+
+
+class Workspace:
+    def __init__(self, dsn, store, principal):
+        self.dsn = dsn
+        self.store = uuid.UUID(store)
+        self.principal = principal
+
+    @contextmanager
+    def connection(self):
+        with psycopg.connect(self.dsn, connect_timeout=5, row_factory=dict_row) as conn:
+            conn.execute("SELECT set_config('pasal.store',%s,true), "
+                         "set_config('pasal.principal',%s,true)",
+                         (str(self.store), self.principal))
+            yield conn
+
+    def read(self):
+        with self.connection() as conn:
+            row = conn.execute("SELECT revision,payload FROM workspaces WHERE store_id=%s",
+                               (self.store,)).fetchone()
+            if not row:
+                raise PermissionError
+            return row
+
+    def write(self, revision, data):
+        if type(revision) is not int or not isinstance(data, dict) or not all(
+            isinstance(data.get(k), list) for k in ('items','bills','requests','recent')
+        ):
+            raise ValueError
+        rows, seen = [], set()
+        for item in data['items']:
+            if not isinstance(item, dict) or type(item.get('id')) is not int or item['id'] in seen:
+                raise ValueError
+            seen.add(item['id'])
+            if type(item.get('stock')) is not int or item['stock'] < 0:
+                raise ValueError
+            if item.get('archived'):
+                continue
+            price = Decimal(str(item['price'])) * 100
+            if not price.is_finite() or price < 0 or price != int(price):
+                raise ValueError
+            rows.append((self.store, uuid.uuid5(self.store, str(item['id'])),
+                         item.get('sku') or None, item['name'], item.get('np'), item.get('roman'),
+                         item['unit'], int(price), item['stock'], item.get('shelf'), item.get('bestBefore')))
+        with self.connection() as conn:
+            new = conn.execute("""UPDATE workspaces SET revision=revision+1, payload=%s
+                WHERE store_id=%s AND revision=%s RETURNING revision""",
+                (Jsonb(data), self.store, revision)).fetchone()
+            if not new:
+                raise Conflict
+            conn.execute("DELETE FROM products WHERE store_id=%s", (self.store,))
+            with conn.cursor() as cur:
+                cur.executemany("""INSERT INTO products
+                    (store_id,id,sku,name,nepali,roman,unit,price_paisa,stock,shelf,best_before)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", rows)
+            return new
+
+    def lookup(self, term):
+        if not isinstance(term, str) or not 1 <= len(term.strip()) <= 120:
+            return []
+        with self.connection() as conn:
+            return conn.execute("""WITH q AS (SELECT lower(trim(%s::text)) AS term)
+                SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+                FROM products,q WHERE store_id=%s AND NOT archived AND
+                (lower(sku)=term OR strpos(lower(name),term)>0 OR
+                 strpos(lower(nepali),term)>0 OR strpos(lower(roman),term)>0)
+                ORDER BY (lower(sku)=term) DESC NULLS LAST, name LIMIT 5""",
+                (term,self.store)).fetchall()

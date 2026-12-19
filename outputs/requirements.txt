@@ -1,3 +1,4 @@
 aiohttp>=3.13,<4
 google-genai>=2.17,<3
 python-dotenv>=1,<2
+psycopg[binary]>=3.2,<4
