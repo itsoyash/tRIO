@@ -11,13 +11,14 @@ Tests use a fresh browser profile and in-memory PostgreSQL via PGlite. They do n
 
 ## PostgreSQL pilot
 
-Install outputs/backup-requirements.txt, which includes the app dependencies. Set PASAL_TEST_DSN to a disposable empty database with role creation privileges. Run these in order with port 8766 free.
+Install outputs/backup-requirements.txt, which includes the app dependencies. Set PASAL_TEST_DSN to a disposable empty database with role creation privileges. Run these in order with ports 8766 and 8767 free.
 
     python tests/workspace_test.py
     python tests/accounts_test.py
     python tests/backup_test.py
     python tests/hosted_test.py
     python tests/live_lookup.py
+    python tests/draft_browser.py
     python tests/pilot_browser.py
 
 The first command runs the migrations. Use a disposable cluster because the tests provision PostgreSQL roles. The browser uses a fresh profile. The live test simulates model requests with the SDK and does not connect to Gemini.

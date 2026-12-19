@@ -464,6 +464,10 @@ main{padding-top:28px}#toolbar{gap:12px}#toolbar .search{min-height:50px;border-
 @media screen and (max-width:720px){body[data-bill=yes] #top h1,html:lang(ne) body[data-bill=yes] #top h1{font-size:0!important}body[data-bill=yes] #top .backProducts{font-size:14px;line-height:1.3}body[data-bill=yes] #top{margin-bottom:12px!important}body[data-bill=yes] .ticket #summary{padding-bottom:6px}}
 @media screen and (max-width:350px){body[data-bill=yes] #top .backProducts{padding:7px 4px;font-size:13px}}
 #cashPresets button:focus-visible,.quantity b:focus-visible{outline:3px solid #1769bc;outline-offset:1px}
+#draftReview{padding:14px;margin:10px 0;border-radius:16px;background:#eef7f2;border:1px solid #c7e2d3;color:#104d40;overflow-wrap:anywhere}
+#draftReview form{display:grid;gap:9px}#draftReview label{display:grid;gap:4px;min-width:0;font-size:14px}
+#draftReview input{width:100%;min-width:0;padding:9px;border-radius:9px;border:1px solid #ccd9d4;background:white;font-size:16px;color:#143e34}
+#draftReview .draftGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#draftReview .row{flex-wrap:wrap}#draftReview button{min-height:44px;white-space:normal}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1416,8 +1420,64 @@ function liveUI(){
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
  <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
- <div id=liveTranscript aria-live=polite></div></div><div id=liveStatus role=status></div>`:localHint()}</div>`
+ <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><div id=liveStatus role=status></div>`:localHint()}</div>`
 }
+function showDraft(c,draft){
+ if(!c||c!==call||isCashier()||!draft?.name)return
+ const root=$('draftReview')
+ if(root.querySelector('form')){
+  c.pending??=[]
+  if(c.pending.length<8)c.pending.push(draft)
+  return
+ }
+ const field=(key,title,value,attrs='')=>'<label>'+esc(title)+'<input name="'+key+'" maxlength="150" value="'+esc(value??'')+'" '+attrs+'></label>'
+ root.hidden=false
+ root.innerHTML='<form><strong>'+tr('Review new inventory item','नयाँ सामान जाँच्नुहोस्','Naya saman jaanchnuhos')+'</strong>'+
+  field('name',t('Item'),draft.name,'required')+
+  '<div class=draftGrid>'+field('price',t('Price NPR'),draft.price,'type=number min=0 step=0.01 required inputmode=decimal')+
+  field('stock',t('Stock'),draft.stock??0,'type=number min=0 step=1 required inputmode=numeric')+
+  field('unit',t('Unit'),draft.unit||'piece','required')+field('shelf',t('Shelf'),draft.shelf)+
+  '</div>'+field('sku',t('SKU'),draft.sku)+
+  '<small role=status></small><div class=row><button type=button>'+t('Cancel')+'</button><button type=submit class=primary>'+icon('check')+tr('Save to inventory','मौज्दातमा थप्नुहोस्','Stock ma thapnuhos')+'</button></div></form>'
+ const form=root.querySelector('form'),note=form.querySelector('small')
+ if(draft.stock==null)note.textContent=tr('Quantity unspecified. Stock starts at zero unless you enter a count.','परिमाण नखुलेकोले मौज्दात शून्य राखिएको छ।','Pariman nakhuleko le stock zero chha.')
+ function finish(message){
+  if(call!==c)return
+  root.replaceChildren()
+  root.hidden=!message
+  root.textContent=message
+  if(c.pending?.length)showDraft(c,c.pending.shift())
+ }
+ form.querySelector('button').onclick=()=>finish('')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(c!==call||writing||isCashier()||form.dataset.busy)return
+  const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim()]))
+  const {name,unit,sku,shelf}=values,price=Number(values.price),stock=Number(values.stock)
+  if(!name||!unit||!Number.isSafeInteger(stock)||!Number.isSafeInteger(cents(price)*Math.max(1,stock))){
+   note.textContent=t('Enter a valid stock count.');return
+  }
+  form.dataset.busy='yes'
+  try{
+   if(postgres)await readWorkspace()
+   if(c!==call||!form.isConnected)return
+   if(active().some(x=>[x.name,x.np,x.roman].some(v=>v&&norm(v)===norm(name))||(sku&&norm(x.sku)===norm(sku)))){
+    note.textContent=tr('Name or SKU already exists. Edit the existing item in Inventory.','नाम वा कोड पहिले नै छ। मौज्दातमा गएर सच्याउनुहोस्।','Naam wa code pahilai chha. Inventory ma sachyaunuhos.')
+    return
+   }
+   db.items.unshift({id:nextId(),name,np:name,sku,shelf,stock,price,unit,minimum:0,emoji:'📦',edited:true})
+   await save()
+   results=null
+   render()
+   finish(tr('Saved','थपियो','Thapiyo')+' · '+name+' · '+money(price))
+  }catch{
+   note.textContent=tr('Save unconfirmed. Check inventory.','मौज्दात जाँच्नुहोस्।','Stock jaanchnuhos.')
+  }finally{delete form.dataset.busy}
+ }
+ draw()
+ root.scrollIntoView({block:'nearest'})
+}
+
 let call=null
 const streamStop=stream=>stream?.getTracks().forEach(track=>track.stop())
 function stopPlayback(c){
@@ -1427,6 +1487,7 @@ function stopPlayback(c){
 function stopLive(message=''){
  const c=call
  if(!c)return
+ $('draftReview').replaceChildren();$('draftReview').hidden=true
  call=null;clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
  c.sender?.disconnect();c.source?.disconnect();stopPlayback(c);c.ctx?.close().catch(()=>{});c.ws?.close()
  $('liveVideo').srcObject=null;$('liveVideo').hidden=true;$('liveSession').hidden=true;$('liveIntro').hidden=false;$('liveTranscript').replaceChildren()
@@ -1485,7 +1546,7 @@ async function startLive(){
   ws.onopen=()=>{
    if(call!==c)return ws.close()
    const catalog=!postgres&&pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
-   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:!!pref().share,catalog}))
+   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:!!pref().share,productDrafts:!isCashier(),catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
@@ -1503,6 +1564,7 @@ async function startLive(){
     $('question').placeholder=tr('Message Pico','पिकोलाई लेख्नुहोस्','Picolai lekhnuhos')
     $('liveStatus').textContent=tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
    }
+   if(m.draft)showDraft(c,m.draft)
    if(m.interrupted)stopPlayback(c)
    if(m.user)transcript(c,'user',m.user)
    if(m.reply)transcript(c,'pico',m.reply)

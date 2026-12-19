@@ -79,7 +79,8 @@ Pico replies in spoken Nepali by default, even when the interface or question is
 - **Pico → Start Nepali voice** asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
 - In browser storage mode, enable catalog sharing in **Pico & API** to share a snapshot of product names, codes, prices, units, quantities, shelves and best-before dates at the beginning of a session. Start a new session after changing inventory. The automatic snapshot excludes profile information, bills, customer data and product photos. Very large catalogs may exceed the service limit.
 - **End** stops media capture and closes the session. Closing Pico or hiding the page also ends the session. Sessions are limited to 15 minutes, and the provider may end them sooner. Reconnect as needed. The app clears live transcript text when a session ends. Gemini’s own data policies apply to information sent to the service.
-- Confirm detected items, prices and quantities before billing. Live responses cannot modify stock or complete sales.
+- During **Live voice**, ask to list a new inventory item in your own words. Use the camera or name it, then give the price in rupees. For example, “यो चिया पसलमा राखिदिनु, मूल्य १४० रुपैयाँ” or “Database mein isko daal do, price 140.” Review the product and tap **Save to inventory**. Enter the stock count if known. An omitted quantity starts at zero. Save before ending the call.
+- The PostgreSQL pilot requires an owner login. On port 8765 the confirmation saves only in the current browser. Catalog sharing is optional for drafting. Existing product names and SKUs are checked before saving. Use Inventory for changes to an existing item. Live voice cannot take payment or complete sales.
 
 ## Bring over a catalog
 
