@@ -1,4 +1,4 @@
-﻿# Local checks
+# Local checks
 
 From the repository root with Node 22 or newer, run
 
@@ -15,6 +15,7 @@ Install outputs/requirements.txt. Set PASAL_TEST_DSN to a disposable empty datab
 
     python tests/workspace_test.py
     python tests/accounts_test.py
+    python tests/hosted_test.py
     python tests/live_lookup.py
     python tests/pilot_browser.py
 

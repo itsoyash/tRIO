@@ -8,7 +8,7 @@ Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:
 
 - **Set up my existing shop** links the first owner login to the shop already configured on this computer. Enter the setup code from the current launcher window and choose a name, username and password. This preserves existing PostgreSQL stock and receipts. A second claim is rejected.
 - **Register a new shop** starts a different empty workspace with its own owner. Use the inventory transfer below if bringing a catalog over from browser storage. Historical browser records stay in that browser.
-- **Sign in** opens the shop associated with your username. Usernames are unique across this installation. Use 3–64 English letters, numbers or the symbols shown in the form. Passwords must be 12–256 characters. Keep a private copy in your password manager. The pilot has no password recovery yet.
+- **Sign in** opens the shop associated with your username. Usernames are unique across this installation. Use 3–64 English letters, numbers or the symbols shown in the form. Passwords must be 12–256 characters. Keep a private copy in your password manager. Generate your recovery code after signing in.
 
 ### Staff on a shared register
 
@@ -27,9 +27,17 @@ The server records the signed-in operator on new sales. If a payment response is
 
 Local Pico questions refresh the workspace. In **Pico & API**, opt into catalog sharing to let Gemini Live request up to five matching products at a time. Only product names, SKU, price, unit, stock, shelf and best-before fields are returned. Changes to sharing take effect on a new call.
 
+### Password recovery
+
+While signed in, open **Account & staff** or **My account**, expand **Password recovery** and confirm your current password. Save the generated single-use code somewhere private. Generating a new code replaces the previous one. To recover access choose **Reset password** on the sign-in screen, enter the saved code, username and new password, and generate a fresh code after signing in. Previous sessions lose access on their next request. There is no email or SMS recovery service.
+
+### Shared shop updates
+
+Signed-in screens poll for a new revision every ten seconds when visible and idle. They refresh when the device reconnects or returns to the tab. Finish the current cart or close dialogs and clear search to resume automatic refresh. A conflicting save still requires reviewing the latest stock. A server connection is required to complete sales. For remote devices use the [Azure deployment guide](../deploy/README.md).
+
 ### Checkout and upgrades
 
-For installations upgrading from Phase 2, install the updated requirements and apply **db/005_accounts.sql** once as the database administrator. Earlier pilots also need **db/004_register.sql** first. Restart the launcher after upgrades. Keep .env.pg and the local work/postgres directory private and backed up.
+For existing Phase 3 installations, apply **db/006_recovery.sql** once before starting the new code. For installations upgrading from Phase 2, install the updated requirements and apply **db/005_accounts.sql** and **db/006_recovery.sql** in order as the database administrator. Earlier pilots also need **db/004_register.sql** first. Restart the launcher after upgrades. Keep .env.pg and the local work/postgres directory private and backed up.
 
 Checkout and voids use POST /api/register. The server locks the shop workspace, checks its revision, validates quantities and prices, and calculates totals in paisa. It saves the receipt and changed product stock in the same transaction. A void restores the original quantities once. Generic workspace saves cannot replace receipts.
 
@@ -39,7 +47,7 @@ If the response is lost, the browser automatically retries once using the same r
 
 1. Install Python dependencies with `python -m pip install -r requirements.txt`. Prepare an empty, dedicated PostgreSQL database. Run the numbered SQL files in ../db in ascending order as an administrator.
 2. Supply the admin connection string through the temporary PASAL_ADMIN_DSN environment variable in a private shell. Run `python create_store.py` once, then clear that variable. Provisioning needs permission to create a login. Keep the generated .env.pg private. The runtime uses the newly created role.
-3. Start the pilot. Keep the server on loopback. Registration is available to anyone with local browser access. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting still needs HTTPS, shared session storage, account recovery, a separate sales ledger, incremental catalog writes and separate media storage.
+3. Start the pilot. Keep the server on loopback. Registration is available to anyone with local browser access. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting still needs HTTPS, shared session storage, a separate sales ledger, incremental catalog writes and separate media storage.
 
 ## Browser storage mode on Windows
 
