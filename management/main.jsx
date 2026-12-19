@@ -19,10 +19,35 @@ const returnToShop=()=>{if(embedded)parent.location.reload();else location.repla
 const roles=[
  ['cashier',t('Cashier · POS only','क्यासियर · बिक्री मात्र','Cashier · POS matra')],
  ['stock',t('Stock clerk · inventory only','भण्डार · मौज्दात मात्र','Stock · inventory matra')],
- ['manager',t('Manager · POS and stock','प्रबन्धक · बिक्री र मौज्दात','Manager · POS ra stock')]
+ ['manager',t('Manager','प्रबन्धक','Manager')]
 ]
-function Role({value='cashier'}){
- return <label>{t('Access','पहुँच','Pahunch')}<select name="preset" defaultValue={value}>{roles.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+const rights=[
+ ['can_sell',t('Use POS','बिक्री गर्न','POS chalaune')],
+ ['can_stock',t('Manage stock & transfers','मौज्दात र स्थानान्तरण','Stock ra transfer')],
+ ['price',t('Change prices','मूल्य बदल्न','Mulya badalne')],
+ ['discount',t('Apply preset discounts','तोकिएको छुट दिन','Chhut dine')],
+ ['rates',t('Set discount rates','छुट निर्धारण गर्न','Chhut tokne')],
+ ['void',t('Void paid bills','बिल रद्द गर्न','Bill radda garne')]
+]
+const presets={cashier:['can_sell'],stock:['can_stock'],manager:['can_sell','can_stock','price','discount','rates']}
+function Role({person,stores}){
+ const [grants,set]=useState(()=>person?rights.filter(([k])=>person[k]||person.permissions[k]).map(([k])=>k):presets.cashier)
+ const [home,assign]=useState(person?.store_id||me.store_id)
+ const preset=Object.keys(presets).find(k=>grants.length===presets[k].length&&presets[k].every(x=>grants.includes(x)))||''
+ function toggle(k){
+  let next=grants.includes(k)?grants.filter(x=>x!==k):[...grants,k]
+  if(!next.includes('can_sell'))next=next.filter(x=>x!=='discount'&&x!=='void')
+  set(next)
+ }
+ return <><label>{t('Access template','पहुँचको प्रकार','Pahunch')}<select name="preset" value={preset} onChange={e=>set(presets[e.target.value])}>
+ <option value="" disabled>{t('Custom','आफ्नै','Custom')}</option>{roles.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+ <div className="rights">{rights.map(([k,title])=><label key={k} className="check"><input type="checkbox" name={k} checked={grants.includes(k)} onChange={()=>toggle(k)} disabled={['discount','void'].includes(k)&&!grants.includes('can_sell')}/>{title}</label>)}</div>
+ {person&&<label>{t('Primary store','मुख्य पसल','Mukhya pasal')}<select name="store_id" value={home} onChange={e=>assign(e.target.value)}>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+ {stores.length>1&&<fieldset><legend>{t('Additional stores','अन्य पसल','Aru pasal')}</legend>{stores.filter(s=>s.id!==home).map(s=><label className="check" key={s.id}><input name="branch" value={s.id} type="checkbox" defaultChecked={person?.branches.includes(s.id)}/>{s.name}</label>)}</fieldset>}</>
+}
+function access(f,form){
+ return {can_sell:!!f.can_sell,can_stock:!!f.can_stock,branches:new FormData(form).getAll('branch'),
+  permissions:Object.fromEntries(rights.slice(2).map(([k])=>[k,!!f[k]]))}
 }
 let me
 async function api(path,body){
@@ -80,42 +105,66 @@ function Stores({stores,period,refresh}){
  <button className="solid gap" onClick={()=>s.id===me.store_id?returnToShop():select({id:s.id})}>{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</button></article>)}</div></>
 }
 function Staff({stores,team,refresh}){
- const [code,setCode]=useState('')
+ const [code,setCode]=useState(''),[entry,resetEntry]=useState(0),[saved,notice]=useState('')
  const issue=async id=>{
   if(!confirm(t('Sign this employee out and replace their password and Google link with a one-time reset code?','कर्मचारीलाई साइन आउट गरी पुरानो पासवर्ड र गुगल लिंक हटाएर कोड बनाउने?','Purano password ra Google link hataera reset code banaune?')))return
   try{setCode((await api('access',{action:'reset',id})).code)}catch(e){alert(e.message)}
  }
- return <><p className="policy">{t('Only owners can change prices, discount sales, void receipts or manage staff.','मूल्य परिवर्तन, छुट, बिल रद्द र कर्मचारी व्यवस्थापन धनीले मात्र गर्न सक्छन्।','Mulya badalne, chhut, bill radda ra staff herne adhikar dhanilai matra chha.')}</p><details><summary>＋ {t('Add staff','कर्मचारी थप्नुहोस्','Staff thapnu')}</summary>
- <Form submit={async(f,form)=>{await api('team',f);form.reset();await refresh()}}>
- <Role/>
+ return <><p className="policy">{t('Only owners manage staff. Saving access signs this employee out of all stores.','कर्मचारी व्यवस्थापन धनीले मात्र गर्न सक्छन्। परिवर्तनपछि फेरि लगइन गर्नुपर्छ।','Dhanile matra staff herna sakchhan. Save garepachi feri login garnuhos.')}</p><details><summary>＋ {t('Add staff','कर्मचारी थप्नुहोस्','Staff thapnu')}</summary>
+ <Form key={entry} submit={async(f,form)=>{await api('team',{...f,preset:f.preset||'cashier',...access(f,form)});form.closest('details').open=false;resetEntry(entry+1);notice(f.username);await refresh()}}>
+ <Role stores={stores}/>
  {['display_name','username','password'].map((k,i)=><label key={k}>{[t('Full name','पूरा नाम','Pura naam'),username,newPass][i]}<input required name={k} type={i===2?'password':'text'} minLength={[1,3,12][i]} maxLength={[80,64,256][i]} autoComplete={i===2?'new-password':'off'}/></label>)}</Form></details>
+ {saved&&<p className="notice" role="status">{t('Access saved','पहुँच सुरक्षित भयो','Pahunch save bhayo')} · {saved}</p>}
  {code&&<div className="notice" role="status">{t('Share privately once','निजी रूपमा दिनुहोस्','Niji rupma dinu')} <code>{code}</code> <button onClick={()=>setCode('')}>×</button></div>}
- {!team.length&&<section>{empty}</section>}<div className="grid">{team.map(x=><article key={x.id+x.store_id+x.enabled+x.can_sell+x.can_stock}>
+ {!team.length&&<section>{empty}</section>}<div className="grid">{team.map(x=><article key={JSON.stringify(x)}>
  <div className="line"><h3>{x.display_name}</h3><small>@{x.username}</small></div><div className="gap"/>
- <Form submit={async f=>{await api('access',{id:x.id,store_id:f.store_id,enabled:!!f.enabled,can_sell:f.preset!=='stock',can_stock:f.preset!=='cashier'});await refresh()}}>
- <label>{t('Assigned store','तोकिएको पसल','Pasal')}<select name="store_id" defaultValue={x.store_id}>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
- <Role value={x.can_stock?(x.can_sell?'manager':'stock'):'cashier'}/>
+ <Form submit={async(f,form)=>{await api('access',{id:x.id,store_id:f.store_id,enabled:!!f.enabled,...access(f,form)});notice(x.username);await refresh()}}>
+ <Role person={x} stores={stores}/>
  <label className="check"><input type="checkbox" name="enabled" defaultChecked={x.enabled}/>{t('Account enabled','खाता सक्रिय','Khata sakriya')}</label></Form>
  {x.enabled&&<button className="gap" onClick={()=>issue(x.id)}>{reset}</button>}</article>)}</div></>
 }
-function Stock({items,revision,history,stores,refresh}){
+function Stock({items,revision,history,stores,refresh,rates,receipts}){
+ const owner=me.role==='owner',p=me.permissions
+ const [status,message]=useState('')
+ async function configure(body){
+  await api('configure',{revision,...body})
+  await refresh()
+ }
+ async function cancel(b){
+  if(!confirm(t('Void this bill and return the items to stock?','बिल रद्द गरी मौज्दात फर्काउने?','Bill radda garne?')))return
+  try{
+   await api('register',{action:'void',index:b.index,billTime:b.time,requestId:crypto.randomUUID(),revision})
+   await refresh()
+  }catch(e){message(e.message)}
+ }
  const [q,search]=useState(''),[kind,setKind]=useState('receive'),[selected,choose]=useState(null)
  const branches=stores.filter(s=>s.id!==me.store_id)
  const shown=items.filter(x=>[x.name,x.sku,x.shelf].some(v=>v?.toLowerCase().includes(q.trim().toLowerCase())))
- return <><section><div className="line"><h2>{labels[1]} · {shown.length}</h2><input type="search" aria-label="Search inventory" placeholder={t('Name, SKU or shelf','नाम, कोड वा स्थान','Naam, SKU wa shelf')} value={q} onChange={e=>search(e.target.value)}/></div>
+ return <>
+ {status&&<p role="alert">{status}</p>}
+ {(owner||p.rates)&&<section><h2>{t('Discount presets','तोकिएको छुट','Chhut dar')}</h2>
+ <Form submit={f=>configure({action:'rates',rates:f.values.trim()?f.values.split(',').map(v=>v.trim()):[]})}>
+ <label>{t('Percentages separated by commas. Clear to disable staff discounts.','अल्पविरामले प्रतिशत छुट्याउनुहोस्। खाली राख्दा कर्मचारी छुट बन्द हुन्छ।','Comma le pratishat chhutyaunu. Khali rakhe staff chhut banda.')}
+ <input name="values" defaultValue={rates.join(', ')} maxLength={175}/></label></Form></section>}
+ {p.void&&<section><h2>{t('Recent paid bills','भुक्तानी भएका बिल','Tireka bill')}</h2>
+ {!receipts.length&&<small>{empty}</small>}{receipts.map(b=><div className="line gap" key={b.time}><span>#{b.number} · {money(b.total)}<small>{new Date(b.time).toLocaleString()}</small></span><button className="bad" onClick={()=>cancel(b)}>{t('Void bill','बिल रद्द','Bill radda')}</button></div>)}</section>}
+ {(owner||me.can_stock||p.price)&&<section><div className="line"><h2>{labels[1]} · {shown.length}</h2><input type="search" aria-label="Search inventory" placeholder={t('Name, SKU or shelf','नाम, कोड वा स्थान','Naam, SKU wa shelf')} value={q} onChange={e=>search(e.target.value)}/></div>
  {selected&&<div className="notice gap" key={selected.id}><div className="line"><h3>{selected.name} · {selected.stock} {selected.unit}</h3><button onClick={()=>choose(null)} aria-label="Close">×</button></div>
- <Form submit={async f=>{await api('move',{...f,id:selected.id,revision,kind,quantity:Number(f.quantity)});choose(null);await refresh()}}>
+ {(owner||p.price)&&<Form submit={f=>configure({action:'price',id:selected.id,price:f.price})}>
+ <label>{t('Selling price (NPR)','बिक्री मूल्य','Bikri mulya')}<input name="price" type="number" min="0" step="0.01" required defaultValue={selected.price}/></label></Form>}
+ {(owner||me.can_stock)&&<Form submit={async f=>{await api('move',{...f,id:selected.id,revision,kind,quantity:Number(f.quantity)});choose(null);await refresh()}}>
  <label>{t('Action','कार्य','Kaam')}<select value={kind} onChange={e=>setKind(e.target.value)}><option value="receive">{t('Receive stock','मौज्दात थप','Stock thapnu')}</option><option value="remove">{t('Remove stock','मौज्दात घटाउ','Stock ghataunu')}</option>{branches.length>0&&<option value="transfer">{t('Transfer','स्थानान्तरण','Transfer')}</option>}</select></label>
  {kind==='transfer'&&<label>{t('Destination · same SKU and unit required','गन्तव्य · उही कोड र एकाइ चाहिन्छ','Arko pasal · ustai SKU ra unit')}<select name="destination" required>{branches.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
  <label>{t('Quantity','परिमाण','Pariman')}<input name="quantity" required type="number" min="1" max={kind==='receive'?undefined:selected.stock} step="1"/></label>
- <label>{t('Reason or reference','कारण वा सन्दर्भ','Karan')}<input name="reason" required maxLength="80"/></label></Form></div>}
+ <label>{t('Reason or reference','कारण वा सन्दर्भ','Karan')}<input name="reason" required maxLength="80"/></label></Form>}</div>}
  <div className="scroll gap"><table><thead><tr>{[t('Product','सामान','Saman'),labels[1],t('Shelf','स्थान','Thau'),t('Price','मूल्य','Mulya')].map(v=><th key={v}>{v}</th>)}</tr></thead>
  <tbody>{shown.map(x=><tr key={x.id}><td><button onClick={()=>{choose(x);setKind('receive');window.scrollTo(0,0)}}>{x.name}</button><small>{x.sku}</small></td><td className={x.stock<=(x.minimum||0)?'bad':''}>{x.stock} {x.unit}</td><td>{x.shelf}</td><td>{money(Math.round(x.price*100))}</td></tr>)}</tbody></table></div>
- {!shown.length&&<p>{empty}</p>}</section>
- <section><h2>{t('Recent stock movements','मौज्दात थपघट','Stock thapghat')}</h2>
+ {!shown.length&&<p>{empty}</p>}</section>}
+ {(owner||me.can_stock)&&<section><h2>{t('Recent stock movements','मौज्दात थपघट','Stock thapghat')}</h2>
  {!history.length&&<p>{empty}</p>}
- {history.map((h,i)=><div key={i} className="line gap"><div><b>{h.item} · {h.delta>0?'+':''}{h.delta}</b> {h.peer&&' · '+h.peer}<small>{h.reason} · {h.actor}</small></div><div>{t('Balance','बाँकी','Baki')} {h.balance}<small>{new Date(h.time).toLocaleString(undefined,{timeZone:'Asia/Kathmandu'})}</small></div></div>)}</section></>
+ {history.map((h,i)=><div key={i} className="line gap"><div><b>{h.item} · {h.delta>0?'+':''}{h.delta}</b> {h.peer&&' · '+h.peer}<small>{h.reason} · {h.actor}</small></div><div>{t('Balance','बाँकी','Baki')} {h.balance}<small>{new Date(h.time).toLocaleString(undefined,{timeZone:'Asia/Kathmandu'})}</small></div></div>)}</section>}</>
 }
+const tools=()=>me.can_stock||me.permissions.price||me.permissions.rates||me.permissions.void
 function App(){
  const [data,load]=useState(null),[team,setTeam]=useState([]),[tab,open]=useState(null),[days,period]=useState(7),[error,fail]=useState(''),[busy,set]=useState(false)
  const owner=me?.role==='owner'
@@ -128,7 +177,7 @@ function App(){
    me=current
    const [result,staff]=await Promise.all([api('stores?days='+n),me.role==='owner'?api('access'):[]])
    setTeam(staff)
-   period(n);load(result);open(old=>old??(me.role==='owner'?([1,2].includes(requestedTab)?requestedTab:0):me.can_stock?1:3))
+   period(n);load(result);open(old=>old??(me.role==='owner'?([1,2].includes(requestedTab)?requestedTab:0):tools()?1:me.branches.length?0:3))
   }catch(e){fail(e.message)}finally{set(false)}
  }
  useEffect(()=>{refresh()},[])
@@ -136,10 +185,11 @@ function App(){
  const active=data.stores.find(s=>s.id===me.store_id)
  return <>{!embedded&&<header><div><small>Pasal Sathi / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
  {(owner||me.can_sell)&&<a href="/">{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</a>}<a target="_top" href="/account">{t('My account','मेरो खाता','Mero khata')}</a></div></header>}
- <nav>{labels.map((l,i)=>(i===3?!me.google_only:owner||i===1&&me.can_stock)&&<button key={i} aria-current={tab===i?'page':undefined} onClick={()=>open(i)}>{l}</button>)}
+ <nav>{labels.map((l,i)=>(i===3?!me.google_only:owner||i===1&&tools()||i===0&&me.branches.length>0)&&<button key={i} aria-current={tab===i?'page':undefined} onClick={()=>open(i)}>{l}</button>)}
  <button disabled={busy} onClick={()=>refresh()}>{busy?'…':'↻ '+t('Refresh','ताजा','Refresh')}</button></nav>
  {error&&<p role="alert" className="notice bad">{error}</p>}
  <main key={tab}>{tab===0&&owner&&<Stores stores={data.stores} period={days} refresh={refresh}/>}
+ {tab===0&&!owner&&<section>{data.stores.map(s=><button key={s.id} disabled={s.id===me.store_id} onClick={async()=>{try{await api('stores',{id:s.id});returnToShop()}catch(e){fail(e.message)}}}>{s.name}</button>)}</section>}
  {tab===1&&<Stock key={data.revision} {...data} refresh={refresh}/>}
  {tab===2&&owner&&<Staff stores={data.stores} team={team} refresh={refresh}/>}
  {tab===3&&!me.google_only&&<Password/>}</main></>

@@ -2104,6 +2104,7 @@ function compactHome(){
 }
 
 function backToCatalog(){mobile=false;render();document.querySelector('main').scrollTo(0,0)}
+const staffTools=()=>account?.can_stock||account?.permissions?.price||account?.permissions?.rates||account?.permissions?.void||account?.branches?.length>0
 window.shopSession=()=>account
 function manageShop(tab){
  if(writing||!postgres)return
@@ -2118,7 +2119,7 @@ function manageShop(tab){
  panel.showModal()
 }
 function phoneMenu(){
- if(isCashier())return account.can_stock?manageShop(1):location.assign('/account')
+ if(isCashier())return staffTools()?manageShop(1):location.assign('/account')
  const list=[0,5,1,2,3,6]
  pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="manageShop(0)">'+icon('store')+esc(db.shop?.name)+' · '+tr('Stores','पसलहरू','Pasal')+'</button><button onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button><button onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('My account','मेरो खाता','Mero khata')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
@@ -2152,8 +2153,8 @@ function frame(){
    $('actions').querySelector('.primary')?.remove()
    $('top').querySelector('.regMore')?.remove()
    $('top').querySelector('.profileQuick')?.remove()
-   $('phoneBar').style.gridTemplateColumns=account.can_stock?'repeat(3,1fr)':'1fr 1fr'
-   $('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+(account.can_stock?'<button onclick="manageShop(1)">'+icon('package')+t('Stock')+'</button>':'')+accountButton
+   $('phoneBar').style.gridTemplateColumns=staffTools()?'repeat(3,1fr)':'1fr 1fr'
+   $('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+(staffTools()?'<button onclick="manageShop(1)">'+icon('package')+t('Stock')+'</button>':'')+accountButton
   }else{
    const note=$('rail').querySelector('.foot small')
    if(note)note.textContent='PostgreSQL'
@@ -2164,7 +2165,7 @@ function frame(){
    }
   }
   if(!isCashier())nav.insertAdjacentHTML('beforeend','<button onclick="manageShop(0)">'+icon('store')+tr('Stores','पसलहरू','Pasal')+'</button><button class="staffLink" onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button>')
-  if(isCashier()&&account.can_stock)nav.insertAdjacentHTML('beforeend','<button onclick="manageShop(1)">'+icon('boxes')+t('Stock')+'</button>')
+  if(isCashier()&&staffTools())nav.insertAdjacentHTML('beforeend','<button onclick="manageShop(1)">'+icon('boxes')+t('Stock')+'</button>')
   nav.insertAdjacentHTML('beforeend',accountButton)
  }
  scrollActive()
@@ -2650,11 +2651,19 @@ const blankTicket=()=>({customer:'',phone:'',open:false,cashier:defaultCashier()
 let ticket=blankTicket()
 const cents=n=>Math.round((Number(n)+Number.EPSILON)*100)
 const gross=lines=>lines.reduce((s,l)=>s+cents(l.price)*l.qty,0)
+const mayDiscount=()=>!isCashier()||account.permissions?.discount&&db.discountRates?.length
+function discountControl(){
+ if(!mayDiscount())return ''
+ const rates=db.discountRates||[]
+ return '<label>'+tr('Discount (%)','छुट (%)','Chhut (%)')+(rates.length?
+  '<select id=discount onchange="updatePayment(&quot;discount&quot;,this.value)">'+[0,...rates].map(n=>'<option value="'+Number(n)+'" '+(Number(ticket.discount)===n?'selected':'')+'>'+digits(n)+'%</option>').join('')+'</select>':
+  '<input id=discount type=number min=0 max=100 step=0.01 placeholder="0" value="'+esc(ticket.discount)+'" oninput="updatePayment(&quot;discount&quot;,this.value)">')+'</label>'
+}
 function calculate(){
  const subtotal=gross(cart),pct=Number(ticket.discount)
- const discount=Math.round(subtotal*pct/100),due=subtotal-discount
+ const discount=Math.round(subtotal*Math.round(pct*100)/10000),due=subtotal-discount
  const paid=ticket.method==='Cash'&&ticket.received!==''?cents(ticket.received):due
- const invalid=(ticket.method==='Cash'&&Number(ticket.received)<0)||!Number.isFinite(pct)||pct<0||pct>100||!Number.isSafeInteger(due)||!Number.isSafeInteger(paid)
+ const invalid=(ticket.method==='Cash'&&Number(ticket.received)<0)||!!(pct&&(!mayDiscount()||db.discountRates?.length&&!db.discountRates.includes(pct)))||!Number.isFinite(pct)||pct<0||pct>100||!Number.isSafeInteger(due)||!Number.isSafeInteger(paid)
  return {subtotal,discount,due,paid,invalid,change:paid-due}
 }
 function priceSummary(){
@@ -2665,7 +2674,7 @@ function priceSummary(){
  paymentMessage(c)
 }
 function updatePayment(key,value){
- if(isCashier()&&key==='discount')return
+ if(!mayDiscount()&&key==='discount')return
  ticket[key]=value
  if(key==='method'){ticket.received='';render();return}
  const c=calculate()
@@ -2679,7 +2688,7 @@ function ticketPanel(){
  <details ${ticket.open?"open":""} ontoggle="if(this.isConnected)ticket.open=this.open"><summary>${t("Customer details")} · ${esc(ticket.customer||t("Walk-in"))}</summary><div class=fields><label>Customer<input placeholder="Walk-in" value="${esc(ticket.customer)}" oninput="ticket.customer=this.value"></label><label>Cashier<input ${account?'readonly':''} placeholder="Optional" value="${esc(ticket.cashier)}" oninput="ticket.cashier=this.value"></label><label>Phone<input type=tel value="${esc(ticket.phone)}" oninput="ticket.phone=this.value"></label></div></details>
  <div class=cartlines>${cart.map((l,i)=>`<div class=entry data-cart-id="${l.id}"><div class=row><b>${picture(get(l.id))}${esc(nameOf(l))}</b><b>${money(l.price*l.qty)}</b></div><div class=row><small>${money(l.price)} / ${esc(measure(l.unit))}</small><div class=stepper><button aria-label="Decrease quantity" onclick="setCount(${i},${l.qty-1})">−</button><input aria-label="Quantity" type=number min=0 max="${get(l.id).stock}" value="${l.qty}" onchange="setCount(${i},+this.value)"><button aria-label="Increase quantity" onclick="addCart(${l.id})">+</button><button aria-label="Remove line" onclick="setCount(${i},0)">${icon('trash-2')}</button></div></div></div>`).join('')||'<div class="empty compact">'+icon('shopping-basket')+'<p>Choose a product or scan a barcode to start a bill.</p></div>'}</div>
  <div class=modes>${['Cash','QR','Card'].map((m,i)=>`<button id="pay${m}" class="${ticket.method===m?'chosen':''}" onclick="updatePayment('method','${m}')">${icon(['banknote','qr-code','credit-card'][i])}${t(m)}</button>`).join('')}</div>
- <div class=fields style="${isCashier()?'grid-template-columns:1fr':''}">${isCashier()?'':`<label>Discount (%)<input id=discount type=number min=0 max=100 step=0.01 placeholder="0" value="${esc(ticket.discount)}" oninput="updatePayment('discount',this.value)"></label>`}${ticket.method==='Cash'?`<label>Cash received<input id=received type=number min=0 step=0.01 placeholder="Exact amount" value="${esc(ticket.received)}" oninput="updatePayment('received',this.value)"></label>`:'<p class=note>Verify payment separately before recording this sale.</p>'}</div>
+ <div class=fields style="${!mayDiscount()?'grid-template-columns:1fr':''}">${discountControl()}${ticket.method==='Cash'?`<label>Cash received<input id=received type=number min=0 step=0.01 placeholder="Exact amount" value="${esc(ticket.received)}" oninput="updatePayment('received',this.value)"></label>`:'<p class=note>Verify payment separately before recording this sale.</p>'}</div>
  ${ticket.method==='QR'&&db.shop?.qr?'<button class=qrshow onclick="showQR()">'+icon('qr-code')+tr('Show payment QR','क्यूआर देखाउनुहोस्','QR dekhaunuhos')+'</button>':''}
  <div id=cashPresets>${cashPresets()}</div><div id=summary aria-live=polite aria-atomic=true>${priceSummary()}</div></div><button id=charge class="primary wide" onclick="checkout()" ${!cart.length||c.invalid||c.change<0?'disabled':''}>Complete sale</button></section>`
 }
@@ -2753,7 +2762,7 @@ async function checkout(){
  const c=calculate()
  if(!cart.length||c.invalid||c.change<0)return
  if(cart.some(l=>!get(l.id)||get(l.id).archived||get(l.id).stock<l.qty||get(l.id).price!==l.price||get(l.id).name!==l.name||get(l.id).unit!==l.unit)){alert(t('Inventory changed. Check or remove affected lines before checkout.'));return}
- if(postgres)return submitRegister('sale',{lines:cart,method:ticket.method,discountPercent:isCashier()?0:ticket.discount,
+ if(postgres)return submitRegister('sale',{lines:cart,method:ticket.method,discountPercent:mayDiscount()?ticket.discount:0,
   received:ticket.received,phone:ticket.phone,customer:ticket.customer,cashier:ticket.cashier})
  for(let l of cart)get(l.id).stock-=l.qty
  const soldBy=ticket.cashier.trim();if(!db.profile?.asCashier)db.cashier=soldBy
