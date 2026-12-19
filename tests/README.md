@@ -4,7 +4,7 @@ From the repository root with Node 22 or newer, run
 
     npm install --prefix tests --no-save --package-lock=false playwright@1.66.1 @electric-sql/pglite@0.6.3
     npx --prefix tests playwright install chromium
-    node --test tests/shop.test.cjs tests/catalog.test.cjs
+    node --test tests/shop.test.cjs tests/catalog.test.cjs tests/mobile.test.cjs
 
 Set CHROME_PATH to an existing Chromium executable to skip the browser download.
 Tests use a fresh browser profile and in-memory PostgreSQL via PGlite. They do not call Gemini.

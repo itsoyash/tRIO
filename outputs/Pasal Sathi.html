@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasal Sathi</title><style>:root{--ink:#192f32;--pine:#123d39;--muted:#586e70;--line:#dce4e1;--paper:#f6f7f3;--leaf:#087361;--side:217px;--pad:clamp(18px,2.3vw,42px);font:15px/1.45 "Segoe UI",Nirmala UI,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pasal Sathi</title><style>:root{--ink:#192f32;--pine:#123d39;--muted:#586e70;--line:#dce4e1;--paper:#f6f7f3;--leaf:#087361;--side:217px;--pad:clamp(18px,2.3vw,42px);font:15px/1.45 "Segoe UI",Nirmala UI,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select{border:1px solid var(--line);border-radius:10px;min-height:42px;padding:9px 13px;font:inherit;color:inherit;background:white;min-width:0;max-width:100%}button{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}button:hover{background:#edf5f1}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus,select:focus{outline:3px solid #66cfb4;outline-offset:1px}svg{width:19px;height:19px;vertical-align:middle;flex:none;stroke-width:1.85}.primary,.chosen{background:var(--leaf);color:#fff;border-color:transparent}.primary:hover,.chosen:hover{background:#09594c}small,.note,.muted{font-size:13px;color:var(--muted);font-weight:450}.note{margin:9px 0 16px}.warning{color:#ac3b2c}.wide{width:100%;margin-top:16px}.row,header,.brand,.search,#toolbar,#actions,.tabs,.chips,.stepper,footer form,.identity{display:flex;align-items:center;gap:10px}.row,header{justify-content:space-between;flex-wrap:wrap}.row>*{min-width:0}h1{font-size:28px;letter-spacing:-.9px;line-height:1.25}h2{font-size:23px;letter-spacing:-.55px}h3{font-size:18px;letter-spacing:-.3px}html:lang(ne) {font-size:16px}html:lang(ne) :is(h1,h2,h3,.brand){letter-spacing:0}
 aside{position:fixed;inset:0 auto 0 0;background:#103733;color:white;width:var(--side);display:flex;flex-direction:column;z-index:4;overflow:auto;padding:25px 14px 14px}.brand{font-size:21px;font-weight:700;letter-spacing:-.65px;margin:0 6px 34px}.brand svg{width:40px;height:40px}.eyebrow{text-transform:uppercase;letter-spacing:1.55px;font-size:11px;font-weight:700;color:#95b6ae;margin:15px 14px 9px}aside button{background:none;border:0;color:#dbece6;justify-content:start;width:100%;margin:2px 0;font-weight:500;gap:13px;min-height:47px}aside button:hover{background:#ffffff14}aside button.active{background:#b4edcb;color:#103b32;font-weight:650}aside .foot{margin-top:auto;padding-top:18px}.foot small{color:#b8d0c9;display:block;margin:10px 12px}.foot button{border:1px solid #ffffff25}.hills{display:block;width:100%;height:auto;opacity:.92}
 main{margin-left:var(--side);padding:23px var(--pad) 145px}header{margin-bottom:22px}header .row{gap:12px}#language{font-weight:600;background:white;cursor:pointer}.langwrap{display:flex;align-items:center;background:white;border:1px solid var(--line);padding-left:12px;border-radius:10px}.langwrap select{border:none;padding-left:7px}.date{font-size:13px;margin-top:4px;color:var(--muted)}#toolbar{margin:0 0 18px}.search{flex:1;background:white;border:1px solid #d5dfda;padding:3px 5px 3px 16px;color:var(--muted);border-radius:12px;min-width:0}.search input{background:none;flex:1;border:none;padding:7px;color:var(--ink)}.search button,dialog>div:first-child>button,.flat{background:transparent;border:none}.search:focus-within{box-shadow:0 0 0 2px #9fcebd}.search input:focus{outline:none}.search button:hover,.flat:hover{background:#ecf3ee}#actions button{min-height:49px}#recent:empty,#actions:empty,#answer:empty,#paper,[hidden]{display:none!important}#recent{margin-bottom:18px}.recent{margin:0 4px;min-height:31px;font-size:13px;padding:4px 11px;border-radius:20px}
@@ -468,6 +468,86 @@ main{padding-top:28px}#toolbar{gap:12px}#toolbar .search{min-height:50px;border-
 #draftReview form{display:grid;gap:9px}#draftReview label{display:grid;gap:4px;min-width:0;font-size:14px}
 #draftReview input{width:100%;min-width:0;padding:9px;border-radius:9px;border:1px solid #ccd9d4;background:white;font-size:16px;color:#143e34}
 #draftReview .draftGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#draftReview .row{flex-wrap:wrap}#draftReview button{min-height:44px;white-space:normal}
+/* Warm paper, with the register action in its own row above navigation. */
+@media screen and (max-width:720px){
+ :root{--paper:#f7f5ed;--surface:#fffdf7;--ink:#233a35;--pine:#124b41;--muted:#536761;--line:#e1e3d8;--accent:#dcece1}
+ body{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23887857' opacity='.052' filter='url(%23n)' d='M0 0h148v148H0z'/%3E%3C/svg%3E");color:var(--ink)}
+ main{background:transparent;overscroll-behavior-y:contain}
+ #top .phoneNav,#top select,#top .regMore,.homeShort button,.compactHome section,.products,.products .tile,.catalogTable,.search,#toolbar .search,#toolbar .search input,#actions button:not(.primary),.ticket,body main section:not(.balance):not(.todayTotal),dialog,#pico.onair .phead{background-color:var(--surface);border-color:var(--line)}
+ #top .langwrap #language{width:fit-content;max-width:132px;padding-inline:9px 22px;min-height:44px}
+ #top .langwrap{max-width:136px}
+ #top .langwrap>svg{display:none}
+ #top .phoneNav,#top .regMore{border-radius:14px}
+ #top h1,.summaryLink b,.compactHome .row h3{color:var(--ink)}
+ .compactHome .balance{background:#12493f;border-radius:22px}
+ .compactHome .balance .hills{opacity:.8;width:52%}
+ .compactHome .balance strong{background:linear-gradient(90deg,#12493f 62%,transparent)}
+ #phoneBar .accountLink{overflow-wrap:anywhere}
+ #pico .phead button:focus:not(:focus-visible){outline:0}
+ .compactHome .balance .row button{background:#e5f1ce;color:#154537}
+ .compactHome .homeList .summaryLink{background:transparent;border-color:var(--line)}
+ .compactHome .homeList .summaryLink small{color:var(--muted)}
+ .compactHome .homeList .summaryLink>svg:first-child{border-radius:50%;background:#eaf0e5;color:var(--pine)}
+ .compactHome .homeList .summaryLink:nth-child(2)>svg:first-child{background:#f9eade;color:#9d4828}
+ #checkoutDock:not(:empty):not(:has([hidden])){background:var(--paper);padding-bottom:14px}
+ #phoneBar{--edge:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));padding:6px var(--edge) calc(6px + env(safe-area-inset-bottom));gap:clamp(2px,1.2vw,8px);border-top:1px solid #dcded1;background:#fffdf7;box-shadow:0 -4px 18px #3a4c3206;isolation:isolate}
+ #phoneBar button,#phoneBar button:last-child{min-width:0;min-height:60px;position:relative;justify-content:flex-end;padding:4px 0;gap:5px;background:none;color:#51655d;line-height:1.25;font-size:clamp(12px,3.4vw,14px);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #phoneBar button svg,#phoneBar button:last-child svg{width:23px;height:23px;stroke-width:1.85}
+ #phoneBar button span{display:block;white-space:nowrap}
+ #phoneBar button.current{color:#095b48;background:transparent;font-weight:750}
+ #phoneBar button.current::before{content:"";position:absolute;bottom:calc(1.25em + 5px);height:31px;width:min(48px,90%);border-radius:20px;background:#deeddf;z-index:-1}
+ #phoneBar .picoCenter{font-weight:750;color:#104c3d}
+ #phoneBar .picoCenter svg{width:48px;height:48px;position:absolute;bottom:calc(1.25em + 8px);border-radius:50%;background:#105345;box-shadow:0 0 0 4px var(--surface),0 3px 9px #17362c26}
+ #phoneBar .picoCenter svg rect{fill:#105345}
+ #phoneBar .picoCenter svg g{stroke:#e0f4cd}
+ #phoneBar button:focus-visible{outline:3px solid #267767;outline-offset:0}
+ #phoneBar button:active{background:#e9eee3}
+ #pico{margin:auto;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-bottom) - env(safe-area-inset-top));padding:19px 16px;border-radius:24px;overscroll-behavior:contain;background:var(--surface);box-shadow:0 16px 50px #142b2233}
+ #pico::backdrop{background:#102f2a63;backdrop-filter:blur(3px)}
+ #pico .phead h2{color:var(--pine)}
+ #pico .phead>svg{border-radius:50%}
+ #pico .assistTabs{background:#eeefe6}
+ #pico .assistTabs button[aria-pressed=true]{background:#fffef9}
+ #pico #assistant{background:#f1f3ea}
+ #pico .picoTools button{background:transparent;min-height:48px}
+ #pico .picoTools button,#pico .assistTabs button{color:var(--pine)}
+ #pico .picoHint{color:var(--muted)}
+ #pico #assistant input{font-size:16px;min-width:0}
+ #pico .phead button,#pico #assistant button{min-width:44px;min-height:44px}
+}
+@media screen and (max-width:370px){
+ #top .langwrap #language{font-size:13px;max-width:120px;padding-inline:6px 15px}
+ #top h1{font-size:17px}
+ #pico{padding:14px 11px;width:calc(100% - 16px)}
+ #pico .assistTabs button{font-size:13px;padding-inline:4px}
+ #pico #assistant{gap:2px}
+ #phoneBar{--edge:max(4px,env(safe-area-inset-left),env(safe-area-inset-right));gap:2px}
+}
+@media screen and (max-height:490px) and (max-width:720px){
+ #phoneBar{padding-block:3px max(3px,env(safe-area-inset-bottom))}
+ #phoneBar button,#phoneBar button:last-child{min-height:49px;gap:2px;font-size:12px}
+ #phoneBar button.current::before{bottom:18px}
+ #phoneBar .picoCenter svg{height:37px;width:37px;bottom:22px}
+}
+@media screen and (max-width:720px) and (prefers-reduced-motion:no-preference){
+ #phoneBar button{transition:background-color .15s,color .15s,transform .15s}
+ #phoneBar button:active{transform:scale(.95)}
+ #phoneBar .picoCenter:active svg{transform:scale(.94)}
+ #phoneBar .picoCenter svg{transition:transform .18s}
+ #phoneBar button.current::before{animation:navMark .2s ease-out}
+ #pico #assistant button:active,.homeShort button:active,.balance button:active{transform:scale(.97)}
+ .homeShort button,.balance button,#pico #assistant button{transition:transform .14s ease-out}
+ #pico[open]{animation:picoRise .22s cubic-bezier(.22,.75,.31,1)}
+ #pico[open]::backdrop{animation:picoShade .18s ease-out}
+ #pico[open] .phead>svg path{transform-box:fill-box;transform-origin:center;animation:picoSound .35s ease-in-out}
+ #pico[open] .phead>svg path:nth-child(2n){animation-delay:75ms}
+ #pico[open] .phead>svg path:nth-child(3){animation-delay:130ms}
+}
+@keyframes navMark{from{transform:scaleX(.68);opacity:.3}}
+@keyframes picoRise{from{translate:0 10px;opacity:.25}}
+@keyframes picoShade{from{opacity:0}}
+@keyframes picoSound{50%{transform:scaleY(.45)}}
+
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1318,7 +1398,7 @@ function translate(root){
 const mark=`<svg viewBox="0 0 44 44" fill="none"><rect width="44" height="44" rx="14" fill="#b7efc9"/><path d="M8 29 17 13l5 8 6-12 9 20" fill="#12433b"/><path d="M24 17l4-8 4 8-4-2z" fill="#fff"/><path d="M9 31q13 8 26 0" stroke="#12433b" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="11" r="3" fill="#ef7741"/></svg>`
 const landscape=`<svg class=hills viewBox="0 0 220 116"><circle cx="161" cy="37" r="19" fill="#efb57d"/><path d="M0 82 45 29l15 17L86 9l44 49 15-12 28 23 47-34v80H0" fill="#42786d"/><path d="m60 46 26-37 31 35-26-13-7 10-6-8zM24 53l21-24 15 17-18-4z" fill="#d5efde"/><path d="M0 75q51-44 122 9 61-44 98-25v57H0" fill="#205148"/><path d="M0 85q38-20 102 4t118-6" fill="none" stroke="#5b9081"/><path d="M0 97q38-20 102 4t118-6" fill="none" stroke="#5b9081"/><path d="M122 91V70h27v21m-24-26V51h21v14" fill="#da946d"/><path d="M110 72q16-3 25-16 10 13 27 16zm6-20q13-3 19-14 6 11 19 14z" fill="#102f30"/><path d="M131 91V77h9v14" fill="#ffdfaa"/></svg>`
 const boxes=`<svg class=drawing viewBox="0 0 205 145"><ellipse cx="102" cy="132" rx="87" ry="7" fill="#dce8df"/><circle cx="102" cy="70" r="65" fill="#e4f3e9"/><path d="M24 67V42l14-23h116l15 23v25" fill="#ecb270"/><rect x="28" y="42" width="137" height="84" rx="5" fill="#ffdfaa"/><rect x="41" y="58" width="84" height="55" rx="4" fill="#36625c"/><path d="M40 83h86" stroke="#fff2c8" stroke-width="4"/><path d="M47 72h32M87 101h34" stroke="#faaf73" stroke-width="15" stroke-dasharray="8 4"/><path d="M86 72h34M46 101h34" stroke="#a7dec2" stroke-width="14" stroke-dasharray="8 4"/><path d="M38 18h115l19 24H19Z" fill="#358a72"/><path d="m45 18-12 25m41-25-5 25m36-25 4 25m25-25 12 25" stroke="#fff9e8" stroke-width="15"/><rect x="19" y="40" width="153" height="13" rx="6" fill="#146858"/><path d="m124 91 30-15 31 14v35l-31 13-30-13z" fill="#da8c47"/><path d="m124 91 30-15 31 14-31 15" fill="#ffd397"/><path d="m124 91 30 14v33l-30-13" fill="#f7ae64"/><path d="m140 83 30 15v14" fill="none" stroke="#fff0c8" stroke-width="7"/></svg>`
-const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#103d37"/><g stroke="#b8f4d7" stroke-width="3.3" stroke-linecap="round"><path d="M10 20v5m6-11v16m6-21v26m6-20v14m6-10v6"/></g></svg>`
+const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#103d37"/><g stroke="#b8f4d7" stroke-width="3.3" stroke-linecap="round"><path d="M10 20v5"/><path d="M16 14v16"/><path d="M22 9v26"/><path d="M28 15v14"/><path d="M34 19v6"/></g></svg>`
 const picoName=()=>tr('Pico','पिको','Pico')
 const shortSearch=()=>tr('Find a product','सामान खोज्नुहोस्','Saman khojnuhos')
 const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
@@ -1718,7 +1798,17 @@ function quickAnswer(i){
 }
 function phoneBar(){
  const b=(i,ico,name)=>`<button onclick="go(${i})" class="${page===i?'current':''}" ${i===page?'aria-current="page"':''}>${icon(ico)}<span>${name}</span></button>`
- $('phoneBar').innerHTML=b(0,'house',tr('Home','गृह','Ghar'))+b(1,'package',tr('Stock','मौज्दात','Stock'))+b(5,'shopping-basket',tr('Sell','बिक्री','Bikri'))+b(3,'chart-no-axes-combined',tr('Stats','तथ्याङ्क','Tathyanka'))+`<button onclick="openPico()">${picoSymbol}<span>${picoName()}</span></button>`
+ const bar=$('phoneBar')
+ bar.setAttribute('aria-label',tr('Main navigation','मुख्य मेनु','Mukhya menu'))
+ if(isCashier())return
+ const key=lang+'-'+page
+ if(bar.dataset.active===key)return
+ bar.dataset.active=key
+ const pico=`<button class=picoCenter onclick="openPico()" aria-haspopup="dialog" aria-controls="pico">${picoSymbol}<span>${picoName()}</span></button>`
+ bar.innerHTML=b(0,'house',tr('Home','गृह','Ghar'))+
+  b(1,'package',tr('Stock','मौज्दात','Stock'))+pico+
+  b(5,'shopping-basket',tr('Sell','बिक्री','Bikri'))+
+  b(3,'chart-no-axes-combined',tr('Stats','तथ्याङ्क','Tathyanka'))
 }
 function accountOption(){
  return postgres?'<button type="button" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')+'</button>':''
