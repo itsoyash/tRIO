@@ -1,4 +1,4 @@
-"""Exercise an isolated pilot on port 8766 using a migrated test database."""
+﻿"""Exercise an isolated pilot on port 8766 using a migrated test database."""
 import asyncio
 import os
 import sys
@@ -22,7 +22,7 @@ async def check():
         child = await asyncio.create_subprocess_exec('node',str(ROOT/'tests/pilot.cjs'),
             env={k:v for k,v in os.environ.items() if not k.startswith('PASAL_')} | {'CODE':app['code']})
         assert await child.wait() == 0
-        assert shop.lookup('A')[0]['stock'] == 2
+        assert shop.lookup('A')[0]['stock'] == 3
         assert len(shop.read()['payload']['bills']) == 1
     finally:
         await runner.cleanup()

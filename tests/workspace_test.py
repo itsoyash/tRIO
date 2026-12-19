@@ -48,6 +48,8 @@ class ShopTest(unittest.TestCase):
         bill, = result['payload']['bills']
         self.assertEqual((bill['discount'],bill['change']),(9.03,18.78))
         self.assertEqual(shop.lookup('A')[0]['stock'],0)
+        with self.assertRaises(ValueError):
+            shop.write(2,result['payload'] | dict(bills=[]))
         with self.assertRaises(Conflict):
             shop.register(winner | dict(received='200'))
         undo = dict(action='void',requestId=str(uuid.uuid4()),revision=2,index=0,

@@ -54,6 +54,13 @@ class Workspace:
                          item.get('sku') or None, item['name'], item.get('np'), item.get('roman'),
                          item['unit'], int(price), item['stock'], item.get('shelf'), item.get('bestBefore')))
         with self.connection() as conn:
+            # Generic profile and catalog saves cannot create or rewrite receipts.
+            current = conn.execute("""SELECT revision,payload->'bills' AS bills
+                FROM workspaces WHERE store_id=%s FOR UPDATE""",(self.store,)).fetchone()
+            if not current or current['revision'] != revision:
+                raise Conflict
+            if data['bills'] != (current['bills'] or []):
+                raise ValueError
             new = conn.execute("""UPDATE workspaces SET revision=revision+1, payload=%s
                 WHERE store_id=%s AND revision=%s RETURNING revision""",
                 (Jsonb(data), self.store, revision)).fetchone()

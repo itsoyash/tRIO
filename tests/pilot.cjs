@@ -1,4 +1,4 @@
-const {chromium} = require('playwright')
+﻿const {chromium} = require('playwright')
 const assert = require('node:assert/strict')
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -21,7 +21,17 @@ const assert = require('node:assert/strict')
     await second.goto(home)
     await ready(second)
     assert.equal(await second.evaluate(()=>get(1).stock),3)
+    const posts=[]
+    await page.route('**/api/register',async route=>{
+      posts.push(route.request().postDataJSON())
+      if(posts.length===1){
+        assert.equal((await route.fetch()).status(),200)
+        await route.abort()
+      }else await route.continue()
+    })
     await page.evaluate(async()=>{go(5);addCart(1);await checkout()})
+    assert.equal(posts.length,2)
+    assert.deepEqual(posts[0],posts[1])
     assert.equal(await second.evaluate(async()=>{
       openPico()
       await ask('A')
@@ -30,6 +40,12 @@ const assert = require('node:assert/strict')
     await page.reload()
     await ready(page)
     assert.deepEqual(await page.evaluate(()=>[get(1).stock,db.bills.length,localStorage.getItem(key)]),[2,1,null])
-    console.log('PostgreSQL save, sale, second-tab Pico lookup and reload passed')
+    page.once('dialog', d=>d.accept())
+    await page.evaluate(()=>voidBill(0))
+    assert.equal(posts[2].action,'void')
+    await page.reload()
+    await ready(page)
+    assert.deepEqual(await page.evaluate(()=>[get(1).stock,!!db.bills[0].voided]),[3,true])
+    console.log('Lost response retry, second-tab Pico lookup, reload and void passed')
   } finally {await browser.close()}
 })()

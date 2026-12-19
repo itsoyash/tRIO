@@ -2230,10 +2230,53 @@ function setCount(i,n){
  render()
 }
 function clearTicket(){if(cart.length&&!confirm(t('Clear this bill?')))return;cart=[];mobile=false;ticket=blankTicket();render()}
+async function submitRegister(action,details){
+ if(writing)return
+ const body=JSON.stringify({...details,action,revision,requestId:crypto.randomUUID()})
+ writing=true
+ document.body.inert=true
+ try{
+  // A lost response can follow a successful commit. Reuse the exact request ID.
+  for(let attempt=0;attempt<2;attempt++){
+   let state
+   try{
+    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(15000)})
+    if(response.status===409){
+     alert(t('Inventory changed in another tab. Reload to use the latest data.'))
+     location.reload()
+     return
+    }
+    if(response.status===422){
+     alert(tr('Check quantities, discount and payment. Use up to two decimal places.','परिमाण, छुट र भुक्तानी जाँच्नुहोस्। दशमलवपछि दुई अङ्कसम्म राख्नुहोस्।','Pariman, chhut ra bhuktani jaanchnuhos. Dui dashamalav samma rakhnuhos.'))
+     return
+    }
+    if(!response.ok)throw Error('No register confirmation')
+    state=await response.json()
+   }catch{
+    if(!attempt)continue
+    alert(tr('Save unconfirmed. Check bills and stock before retrying.','बचत पुष्टि भएन। फेरि प्रयास गर्नुअघि बिल र मौज्दात जाँच्नुहोस्।','Save pakka bhaena. Bill ra stock jaanchnuhos.'))
+    location.reload()
+    return
+   }
+   db=state.payload
+   revision=state.revision
+   results=null
+   if(action==='sale'){cart=[];ticket=blankTicket();go(5)}
+   else render()
+   receipt(state.index)
+   return
+  }
+ }finally{
+  writing=false
+  document.body.inert=false
+ }
+}
 async function checkout(){
  const c=calculate()
  if(!cart.length||c.invalid||c.change<0)return
  if(cart.some(l=>!get(l.id)||get(l.id).archived||get(l.id).stock<l.qty||get(l.id).price!==l.price||get(l.id).name!==l.name||get(l.id).unit!==l.unit)){alert(t('Inventory changed. Check or remove affected lines before checkout.'));return}
+ if(postgres)return submitRegister('sale',{lines:cart,method:ticket.method,discountPercent:ticket.discount,
+  received:ticket.received,phone:ticket.phone,customer:ticket.customer,cashier:ticket.cashier})
  for(let l of cart)get(l.id).stock-=l.qty
  const soldBy=ticket.cashier.trim();if(!db.profile?.asCashier)db.cashier=soldBy
  db.bills.unshift({time:Date.now(),lines:cart,shop:{...db.shop,qr:undefined,logo:undefined},phone:ticket.phone.trim(),customer:ticket.customer.trim(),cashier:soldBy,method:ticket.method,discount:c.discount/100,paid:c.paid/100,change:c.change/100})
@@ -2243,6 +2286,7 @@ async function voidBill(i){
  const b=db.bills[i]
  if(b.voided||!confirm(t('Void this bill and return items to stock?')))return
  for(const l of b.lines){const x=get(l.id);if(!x||x.archived||l.unit&&x.unit!==l.unit)return alert(t('An item is missing or its unit has changed. Check inventory first.'))}
+ if(postgres)return submitRegister('void',{index:i,billTime:b.time})
  for(const l of b.lines)get(l.id).stock+=l.qty
  b.voided=Date.now();await save();render();receipt(i)
 }
