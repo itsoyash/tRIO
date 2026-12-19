@@ -668,6 +668,11 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
 .rackHit small{display:block}
 .rackHit:has(:checked){background:#e3f2e9}
 .rackPanel .rackHit input{width:22px;height:22px;min-height:22px;accent-color:#315752}
+#top .storeSwitch{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:0;background:transparent;color:#355b55;max-width:min(34vw,290px);min-height:34px;padding:2px}
+.storeSwitch span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#top .storeSwitch svg{width:15px;flex:none}
+#top:has(.storeSwitch) .date{display:none}
+@media(max-width:720px){#top .storeSwitch{display:none}}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -2029,9 +2034,9 @@ function compactHome(){
 
 function backToCatalog(){mobile=false;render();document.querySelector('main').scrollTo(0,0)}
 function phoneMenu(){
- if(isCashier())return location.assign('/account')
+ if(isCashier())return location.assign(account.can_stock?'/manage':'/account')
  const list=[0,5,1,2,3,6]
- pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
+ pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="location.assign(&quot;/manage&quot;)">'+icon('store')+esc(db.shop?.name)+' · '+tr('Stores','पसलहरू','Pasal')+'</button><button onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
 function frame(){
  phoneBar()
@@ -2051,6 +2056,10 @@ function frame(){
   const accountLabel=isCashier()?tr('My account','मेरो खाता','Mero khata'):tr('Account & staff','खाता र कर्मचारी','Khata ra karmachari')
   const accountButton='<button class="accountLink" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+accountLabel+'</button>'
   const nav=$('rail').querySelector('nav')
+  if(!isCashier()){
+   const title=$('top').querySelector('h1')
+   title.insertAdjacentHTML('afterend','<button class=storeSwitch onclick="location.assign(&quot;/manage&quot;)">'+icon('store')+'<span>'+esc(db.shop?.name||t('Shop'))+'</span>'+icon('chevron-down')+'</button>')
+  }
   if(isCashier()){
    nav.innerHTML=link(5,'shopping-basket')
    $('rail').querySelector('.foot').replaceChildren()
@@ -2068,7 +2077,7 @@ function frame(){
     menu.title=menu.ariaLabel=accountLabel
    }
   }
-  nav.insertAdjacentHTML('beforeend',accountButton)
+  nav.insertAdjacentHTML('beforeend','<button onclick="location.assign(&quot;/manage&quot;)">'+icon('store')+tr('Stores','पसलहरू','Pasal')+'</button>'+accountButton)
  }
  scrollActive()
 }

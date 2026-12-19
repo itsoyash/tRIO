@@ -207,7 +207,7 @@ body.member .layout{max-width:100%;min-height:0;padding:12px 0}
 <path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.9 10.9 0 0 0 1 12c0 1.78.43 3.46 1.18 4.95l3.66-2.84Z"/>
 <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg><span id="setupLabel"></span></button>
 <small id="googleHint"></small><div id="or"></div></div>
-<div id="signed" hidden><p id="who"><strong></strong><span></span><em></em></p><a id="back" href="/"></a><nav><button id="logout"></button></nav>
+<div id="signed" hidden><p id="who"><strong></strong><span></span><em></em></p><a id="back" href="/"></a><nav><a id="manage" href="/manage"></a><button id="logout"></button></nav>
 <details style="margin-top:18px"><summary id="recoveryTitle" style="cursor:pointer"></summary>
 <p id="instructions"></p><label><span id="currentLabel"></span><input id="current" type="password" autocomplete="current-password"></label>
 <button id="generate"></button><p><output id="savedCode" style="user-select:all"></output></p></details>
@@ -371,6 +371,8 @@ function draw(){
   $('who').querySelector('span').textContent=me.google_only?'Google':me.username
   $('recoveryTitle').parentElement.hidden=!!me.google_only
   $('who').querySelector('em').textContent=(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
+  $('manage').textContent=me.role==='owner'?t('Stores, stock & staff','पसल, मौज्दात र कर्मचारी','Pasal, stock ra staff'):t('Manage account','खाता व्यवस्थापन','Khata hernu')
+  $('back').hidden=me.role==='cashier'&&!me.can_sell
   $('staff').dataset.count=staff.length
   $('back').textContent=t('Open shop','पसल खोल्नुहोस्','Pasal kholnuhos')
   $('logout').textContent=t('Sign out','बाहिरिनुहोस्','Sign out')
@@ -391,7 +393,7 @@ function draw(){
  }else for(const m of ['login','register','claim','recover'].filter(m=>m!==mode&&(!hosted||m!=='claim')&&(!googleConfig?.sharing||m!=='register'))){
   if(onboarding&&m!=='login')continue
   const b=document.createElement('button');b.textContent=labels[m]
-  b.onclick=()=>{form.reset();mode=m;$('msg').textContent='';draw()};$('links').append(b)
+  b.onclick=()=>{if(m==='recover')return location.assign('/reset');form.reset();mode=m;$('msg').textContent='';draw()};$('links').append(b)
  }
  form.hidden=!!me&&mode!=='staff'
  const field=(id,show,label)=>{const l=$(id+'Label');l.hidden=!show;l.querySelector('input').disabled=!show;l.firstElementChild.textContent=label}

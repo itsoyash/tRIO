@@ -1,2 +1,3 @@
 *.pasal
 rack-usage.sqlite3*
+management/node_modules/
