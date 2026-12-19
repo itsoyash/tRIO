@@ -663,7 +663,7 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
 .rackPreview{position:relative;border-radius:14px;overflow:hidden;margin:8px auto;max-width:100%;width:fit-content}
 .rackPreview img{display:block;width:auto;max-width:100%;max-height:42vh;height:auto}
 .rackPin{position:absolute;display:block;border:3px solid #ffc533;box-shadow:0 0 0 1px #302815,0 0 0 1800px #142a2a70;border-radius:6px;pointer-events:none}
-#rackReview{max-height:22vh;overflow:auto}
+#manualItem{width:100%;max-width:100%}#rackPhoto{cursor:crosshair}#adjustRack{display:grid;gap:10px}#rackReview{max-height:22vh;overflow:auto}
 .rackPanel .rackHit{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px dashed #cadeda;cursor:pointer}
 .rackHit small{display:block}
 .rackHit:has(:checked){background:#e3f2e9}
@@ -2736,11 +2736,15 @@ function rackManager(){
  const items=results??active(),saved=db.racks||[]
  // No automatic scans on selection.
  pop(rackTitle(),`<div class=rackPanel>
- <label>${tr('Rack name','र्‍याकको नाम','Rack ko naam')}<input id=rackName maxlength=32 placeholder="Rack A"></label>
- <label>${tr('Full rack photo','पूरै र्‍याकको फोटो','Purai rack ko photo')}<input type=file accept="image/*" id=rackFile></label>
+ <label>${tr('Area or rack name','ठाउँ वा र्‍याकको नाम','Thau wa rack ko naam')}<input id=rackName maxlength=32 placeholder="Rack A" list=shopAreas></label>
+ <datalist id=shopAreas>${tr(['Glass counter','Behind counter','Hanging strips','Counter jars','Back shelves'],['सिसाको काउन्टर','काउन्टर पछाडि','झुन्डिएका प्याकेट','काउन्टरका बट्टा','पछाडिको र्‍याक'],['Sisa counter','Counter pachhadi','Jhundiyeka packet','Counter ko batta','Pachhadi rack']).map(v=>'<option value="'+v+'"></option>').join('')}</datalist>
+ <small>${tr('Take one close photo per area, such as the glass counter, hanging strips or shelves behind the till. Give each view a distinct name.','सिसाको काउन्टर, झुन्डिएका प्याकेट वा पछाडिको र्‍याकको नजिकबाट छुट्टाछुट्टै फोटो खिचेर फरक नाम दिनुहोस्।','Counter, jhundiyeka packet ra pachhadiko rack ko chhuttai photo ra naam rakhnu.')}</small>
+ <label>${tr('Area photo','ठाउँको फोटो','Thau ko photo')}<input type=file accept="image/*" id=rackFile></label>
  <div class=rackPreview hidden id=rackPhoto><img alt=""></div>
  <small>${tr('Scan sends the photo and matching inventory names and codes to Gemini. Up to 10 scans daily across this server.','स्क्यान गर्दा फोटो, सामानका नाम र कोड जेमिनीमा जान्छन्। सर्भरमा दैनिक १० स्क्यानसम्म।','Scan garda photo, naam ra code Gemini ma janchha. Server ma din ko 10 scan samma.')}</small>
  <button class=primary id=scanRack disabled>${icon('scan-line')}${tr('Scan rack','र्‍याक स्क्यान','Rack scan')} · ${digits(items.length)}</button>
+ <div id=adjustRack hidden><label>${tr('Choose an item, then tap its position in the photo','सामान छानेर फोटोमा त्यसको ठाउँ थिच्नुहोस्','Saman chhanera photoma thau thichnuhos')}<select id=manualItem><option value="">${t('Item')}</option>${items.map(x=>'<option value="'+x.id+'">'+esc(nameOf(x))+' '+esc(x.sku||'')+'</option>').join('')}</select></label>
+ <label>${tr('Nearby landmark (optional)','नजिकको चिनारी (ऐच्छिक)','Najikai ko chinari')}<input maxlength=50 id=landmark placeholder="${tr('Beside the red notebooks','रातो कापीको छेउमा','Rato copy ko chheuma')}"></label></div>
  <div id=rackNote role=status></div><div id=rackReview></div>
  <button class=primary id=saveRack hidden>${tr('Save checked locations','छानेका स्थान राख्नुहोस्','Chhaneka thau rakhnuhos')}</button>
  <div id=rackHistory></div></div>`)
@@ -2767,9 +2771,42 @@ function rackManager(){
   }
   section.append(remove);$('rackHistory').append(section)
  }
+ const chooser=$('manualItem'),landmark=$('landmark'),adjust=$('adjustRack')
  let image='',hits=[]
+ function focusHit(h){
+  preview.querySelector('i')?.remove()
+  if(h)preview.insertAdjacentHTML('beforeend',rackBox(h.box))
+  chooser.value=h?.id??''
+  landmark.value=h?.landmark||''
+ }
+ chooser.onchange=()=>{const id=chooser.value;focusHit(hits.find(h=>String(h.id)===id));chooser.value=id}
+ landmark.oninput=()=>{const hit=hits.find(h=>String(h.id)===chooser.value);if(hit)hit.landmark=landmark.value}
+ function showHits(){
+  review.replaceChildren()
+  for(const h of hits){
+   const label=document.createElement('label')
+   label.className='rackHit'
+   label.innerHTML='<input type=checkbox><span>'+esc(nameOf(get(h.id)))+'<small>'+esc(rackPlace('',h.box).slice(3))+'</small></span>'
+   const check=label.firstChild
+   check.checked=!!h.checked
+   check.onchange=()=>{h.checked=check.checked;focusHit(h);saveBtn.disabled=!hits.some(v=>v.checked)}
+   review.append(label)
+  }
+  saveBtn.hidden=!hits.length
+  saveBtn.disabled=!hits.some(v=>v.checked)
+ }
+ preview.onclick=e=>{
+  if(!chooser.value){chooser.focus();return}
+  const id=Number(chooser.value),rect=preview.getBoundingClientRect()
+  const x=Math.round(1000*(e.clientX-rect.left)/rect.width),y=Math.round(1000*(e.clientY-rect.top)/rect.height)
+  let hit=hits.find(h=>h.id===id)
+  if(!hit){hit={id};hits.push(hit)}
+  hit.box=[Math.max(0,y-45),Math.max(0,x-45),Math.min(1000,y+45),Math.min(1000,x+45)]
+  hit.checked=true;hit.landmark=landmark.value
+  showHits();focusHit(hit);scan.disabled=true
+ }
  input.onchange=async()=>{
-  hits=[];preview.hidden=true;scan.disabled=true;saveBtn.hidden=true;review.replaceChildren();note.textContent=''
+  hits=[];adjust.hidden=true;focusHit(null);preview.hidden=true;scan.disabled=true;saveBtn.hidden=true;review.replaceChildren();note.textContent=''
   const file=input.files[0];if(!file)return
   input.disabled=true
   try{
@@ -2778,7 +2815,7 @@ function rackManager(){
    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
    image=canvas.toDataURL('image/jpeg',.79)
    if(image.length>1500000)throw Error()
-   preview.replaceChildren(new Image());preview.firstChild.src=image;preview.hidden=false
+   preview.replaceChildren(new Image());preview.firstChild.src=image;preview.hidden=adjust.hidden=false
    scan.disabled=!items.length||items.length>200
    if(scan.disabled)note.textContent=tr('Filter inventory to 1–200 items first.','पहिले १–२०० सामान छान्नुहोस्।','Pahile 1–200 saman chhannuhos.')
   }catch{note.textContent=tr('Try a smaller photo.','सानो फोटो राख्नुहोस्।','Sano photo rakhnuhos.')}
@@ -2786,7 +2823,7 @@ function rackManager(){
  }
  scan.onclick=async()=>{
   if(!title.value.trim())return title.focus()
-  scan.disabled=input.disabled=true
+  scan.disabled=input.disabled=adjust.hidden=true
   note.textContent=tr('Checking the photo…','फोटो जाँचिँदै…','Photo janchdai…')
   try{
    const res=await shopFetch('/api/racks/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,revision:initial,ids:items.map(x=>x.id)}),signal:AbortSignal.timeout(40000)})
@@ -2796,18 +2833,9 @@ function rackManager(){
    if(data.error){note.textContent=liveError(data.error);return}
    hits=data.hits
    note.textContent=hits.length?tr('Check each match to save it. Only checked pins replace this rack.','मिल्ने सामान छान्नुहोस्। यस र्‍याकमा छानेका चिन्ह मात्र रहनेछन्।','Mileko saman chhannuhos. Chhaneka pin matra rahanchhan.'):tr('No clear match. Try a closer photo.','मिलेन। नजिकबाट फोटो खिच्नुहोस्।','Milena. Najik bata photo khichnuhos.')
-   for(const h of hits){
-    const label=document.createElement('label')
-    label.className='rackHit'
-    label.innerHTML='<input type=checkbox><span>'+esc(nameOf(get(h.id)))+'<small>'+esc(rackPlace('',h.box).slice(3))+'</small></span>'
-    label.onclick=()=>{preview.querySelector('i')?.remove();preview.insertAdjacentHTML('beforeend',rackBox(h.box))}
-    review.append(label)
-   }
-   if(hits.length)preview.insertAdjacentHTML('beforeend',rackBox(hits[0].box))
-   saveBtn.hidden=!hits.length;saveBtn.disabled=true
-   review.onchange=()=>{saveBtn.disabled=!review.querySelector('input:checked')}
+   showHits();focusHit(hits[0])
   }catch{note.textContent=tr('Refresh inventory and retry.','मौज्दात फेरि खोलेर प्रयास गर्नुहोस्।','Inventory refresh garnuhos.')}
-  finally{input.disabled=false;scan.disabled=!!hits.length}
+  finally{input.disabled=adjust.hidden=false;scan.disabled=!!hits.length}
  }
  saveBtn.onclick=async()=>{
   const name=title.value.trim(),chosen=hits.filter((h,i)=>review.children[i].querySelector('input').checked)
@@ -2816,7 +2844,7 @@ function rackManager(){
   const previous=saved.find(r=>norm(r.name)===norm(name))
   if(previous&&!confirm(tr('Replace the previous rack photo and pins?','पुरानो फोटो र चिन्ह बदल्ने?','Purano photo ra pin badalne?')))return
   const racks=saved.filter(r=>r!==previous).map(r=>({...r,hits:r.hits.filter(h=>!chosen.some(c=>c.id===h.id))})).filter(r=>r.hits.length)
-  const mapped=chosen.map(h=>{const x=get(h.id);return {...h,before:rackFor(x)?.hits.find(v=>v.id===x.id)?.before??x.shelf??'',location:rackPlace(name,h.box)}})
+  const mapped=chosen.map(h=>{const x=get(h.id);return {id:h.id,box:h.box,before:rackFor(x)?.hits.find(v=>v.id===x.id)?.before??x.shelf??'',location:rackPlace(name,h.box)+(h.landmark?.trim()?' · '+h.landmark.trim():'')}})
   racks.unshift({name,image,hits:mapped,time:Date.now()})
   if(new Blob([JSON.stringify({...db,racks})]).size>15*1024*1024){note.textContent=tr('Remove an older photo first.','पहिले पुरानो फोटो हटाउनुहोस्।','Purano photo hataunuhos.');return}
   for(const h of previous?.hits||[]){const x=get(h.id);if(x?.shelf===h.location)x.shelf=h.before}
