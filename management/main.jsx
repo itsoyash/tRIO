@@ -13,10 +13,21 @@ const reset=t('Reset password','पासवर्ड रिसेट','Password
 const empty=t('No records yet','विवरण छैन','Record chhaina')
 const username=t('Username','प्रयोगकर्ता नाम','Username')
 const newPass=t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar')
+const embedded=parent!==window
+const requestedTab=Number(new URLSearchParams(location.search).get('tab'))
+const returnToShop=()=>{if(embedded)parent.location.reload();else location.replace('/')}
+const roles=[
+ ['cashier',t('Cashier · POS only','क्यासियर · बिक्री मात्र','Cashier · POS matra')],
+ ['stock',t('Stock clerk · inventory only','भण्डार · मौज्दात मात्र','Stock · inventory matra')],
+ ['manager',t('Manager · POS and stock','प्रबन्धक · बिक्री र मौज्दात','Manager · POS ra stock')]
+]
+function Role({value='cashier'}){
+ return <label>{t('Access','पहुँच','Pahunch')}<select name="preset" defaultValue={value}>{roles.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+}
 let me
 async function api(path,body){
  const r=await fetch('/api/'+path,{cache:'no-store',method:body?'POST':'GET',headers:{'X-Shop-Session':me?.context||'','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
- if(r.status===401){location.replace('/');throw Error()}
+ if(r.status===401){returnToShop();throw Error()}
  if(!r.ok)throw Error(r.status===409?t('Refresh and check the username, SKU, unit and available quantity.','विवरण फेरि खोलेर नाम, कोड, एकाइ र परिमाण जाँच्नुहोस्।','Refresh garera username, SKU, unit ra stock hernuhos.'):
  r.status===403?t('Check your access, password or reset code.','अनुमति, पासवर्ड वा कोड जाँच्नुहोस्।','Access, password wa code jaanchnuhos.'):t('Could not complete the request. Check the details and retry.','विवरण जाँचेर फेरि प्रयास गर्नुहोस्।','Bibaran janchera feri prayas garnuhos.'))
  return r.json()
@@ -38,7 +49,7 @@ function Password({recover=false}){
   if(f.password!==f.repeat)throw Error(t('Passwords do not match','पासवर्ड मिलेन','Password milena'))
   if(recover)await api('auth',{mode:'recover',username:f.username,code:f.code.trim(),password:f.password})
   else await api('password',{current:f.current,password:f.password})
-  location.replace('/')
+  returnToShop()
  }}>
  {recover?<><label>{username}<input required name="username" autoComplete="username"/></label>
  <label>{t('One-time recovery code','एकपटक प्रयोग गर्ने कोड','Recovery code')}<input required name="code" autoComplete="one-time-code"/></label>
@@ -56,7 +67,7 @@ function Metrics({data}){
 function Stores({stores,period,refresh}){
  const [error,fail]=useState('')
  async function select(body){
-  try{await api('stores',body);location.replace('/')}catch(e){fail(e.message)}
+  try{await api('stores',body);returnToShop()}catch(e){fail(e.message)}
  }
  return <><section><div className="line"><h2>{t('All stores','सबै पसल','Sabai pasal')}</h2>
  <select aria-label="Period" value={period} onChange={e=>refresh(+e.target.value)}>{[1,7,30,90].map(n=><option key={n} value={n}>{n===1?t('Today','आज','Aaja'):t('Last '+n+' days','पछिल्ला '+n+' दिन',n+' din')}</option>)}</select></div>
@@ -66,7 +77,7 @@ function Stores({stores,period,refresh}){
  <div className="grid">{stores.map(s=><article className={s.id===me.store_id?'active':''} key={s.id}><div className="line"><h3>{s.name}</h3>{s.id===me.store_id&&<span className="pill">{t('Current','हालको','Ahile')}</span>}</div>
  <progress aria-label={s.name} value={s.sales} max={Math.max(1,...stores.map(x=>x.sales))}/><Metrics data={[s]}/>
  <small>{t('Highest demand','बढी माग','Dherai maag')} · {s.top||'—'}</small>
- <button className="solid gap" onClick={()=>s.id===me.store_id?location.assign('/'):select({id:s.id})}>{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</button></article>)}</div></>
+ <button className="solid gap" onClick={()=>s.id===me.store_id?returnToShop():select({id:s.id})}>{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</button></article>)}</div></>
 }
 function Staff({stores,team,refresh}){
  const [code,setCode]=useState('')
@@ -74,15 +85,17 @@ function Staff({stores,team,refresh}){
   if(!confirm(t('Sign this employee out and replace their password and Google link with a one-time reset code?','कर्मचारीलाई साइन आउट गरी पुरानो पासवर्ड र गुगल लिंक हटाएर कोड बनाउने?','Purano password ra Google link hataera reset code banaune?')))return
   try{setCode((await api('access',{action:'reset',id})).code)}catch(e){alert(e.message)}
  }
- return <><details><summary>＋ {t('Add cashier to this store','यस पसलमा क्यासियर थप्नुहोस्','Yo pasalma cashier thapnu')}</summary>
+ return <><p className="policy">{t('Only owners can change prices, discount sales, void receipts or manage staff.','मूल्य परिवर्तन, छुट, बिल रद्द र कर्मचारी व्यवस्थापन धनीले मात्र गर्न सक्छन्।','Mulya badalne, chhut, bill radda ra staff herne adhikar dhanilai matra chha.')}</p><details><summary>＋ {t('Add staff','कर्मचारी थप्नुहोस्','Staff thapnu')}</summary>
  <Form submit={async(f,form)=>{await api('team',f);form.reset();await refresh()}}>
+ <Role/>
  {['display_name','username','password'].map((k,i)=><label key={k}>{[t('Full name','पूरा नाम','Pura naam'),username,newPass][i]}<input required name={k} type={i===2?'password':'text'} minLength={[1,3,12][i]} maxLength={[80,64,256][i]} autoComplete={i===2?'new-password':'off'}/></label>)}</Form></details>
  {code&&<div className="notice" role="status">{t('Share privately once','निजी रूपमा दिनुहोस्','Niji rupma dinu')} <code>{code}</code> <button onClick={()=>setCode('')}>×</button></div>}
  {!team.length&&<section>{empty}</section>}<div className="grid">{team.map(x=><article key={x.id+x.store_id+x.enabled+x.can_sell+x.can_stock}>
  <div className="line"><h3>{x.display_name}</h3><small>@{x.username}</small></div><div className="gap"/>
- <Form submit={async f=>{await api('access',{id:x.id,store_id:f.store_id,enabled:!!f.enabled,can_sell:!!f.can_sell,can_stock:!!f.can_stock});await refresh()}}>
+ <Form submit={async f=>{await api('access',{id:x.id,store_id:f.store_id,enabled:!!f.enabled,can_sell:f.preset!=='stock',can_stock:f.preset!=='cashier'});await refresh()}}>
  <label>{t('Assigned store','तोकिएको पसल','Pasal')}<select name="store_id" defaultValue={x.store_id}>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
- {['can_sell','can_stock','enabled'].map((k,i)=><label key={k} className="check"><input type="checkbox" name={k} defaultChecked={x[k]}/>{[t('Record sales','बिक्री गर्न','Bikri garna'),t('Receive and remove stock','मौज्दात थपघट','Stock thapghat'),t('Account enabled','खाता सक्रिय','Khata sakriya')][i]}</label>)}</Form>
+ <Role value={x.can_stock?(x.can_sell?'manager':'stock'):'cashier'}/>
+ <label className="check"><input type="checkbox" name="enabled" defaultChecked={x.enabled}/>{t('Account enabled','खाता सक्रिय','Khata sakriya')}</label></Form>
  {x.enabled&&<button className="gap" onClick={()=>issue(x.id)}>{reset}</button>}</article>)}</div></>
 }
 function Stock({items,revision,history,stores,refresh}){
@@ -107,21 +120,22 @@ function App(){
  const [data,load]=useState(null),[team,setTeam]=useState([]),[tab,open]=useState(null),[days,period]=useState(7),[error,fail]=useState(''),[busy,set]=useState(false)
  const owner=me?.role==='owner'
  async function refresh(n=days){
+  if(busy)return
   set(true);fail('')
   try{
-   const current=await api('session')
-   if(me&&current.context!==me.context){location.reload();return}
+   const current=embedded?parent.shopSession():await api('session')
+   if(me&&current.context!==me.context){returnToShop();return}
    me=current
-   const result=await api('stores?days='+n)
-   if(me.role==='owner')setTeam(await api('access'))
-   period(n);load(result);open(old=>old??(me.role==='owner'?0:me.can_stock?1:3))
+   const [result,staff]=await Promise.all([api('stores?days='+n),me.role==='owner'?api('access'):[]])
+   setTeam(staff)
+   period(n);load(result);open(old=>old??(me.role==='owner'?([1,2].includes(requestedTab)?requestedTab:0):me.can_stock?1:3))
   }catch(e){fail(e.message)}finally{set(false)}
  }
  useEffect(()=>{refresh()},[])
- if(!data)return <section>{error||'Pasal Sathi…'} {error&&<a href="/account">{t('Account','खाता','Khata')}</a>}</section>
+ if(!data)return <section>{error||'Pasal Sathi…'} {error&&<a target="_top" href="/account">{t('Account','खाता','Khata')}</a>}</section>
  const active=data.stores.find(s=>s.id===me.store_id)
- return <><header><div><small>Pasal Sathi / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
- {(owner||me.can_sell)&&<a href="/">{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</a>}<a href="/account">{t('My account','मेरो खाता','Mero khata')}</a></div></header>
+ return <>{!embedded&&<header><div><small>Pasal Sathi / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
+ {(owner||me.can_sell)&&<a href="/">{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</a>}<a target="_top" href="/account">{t('My account','मेरो खाता','Mero khata')}</a></div></header>}
  <nav>{labels.map((l,i)=>(i===3?!me.google_only:owner||i===1&&me.can_stock)&&<button key={i} aria-current={tab===i?'page':undefined} onClick={()=>open(i)}>{l}</button>)}
  <button disabled={busy} onClick={()=>refresh()}>{busy?'…':'↻ '+t('Refresh','ताजा','Refresh')}</button></nav>
  {error&&<p role="alert" className="notice bad">{error}</p>}

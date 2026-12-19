@@ -370,7 +370,7 @@ function draw(){
   $('who').querySelector('strong').textContent=me.display_name
   $('who').querySelector('span').textContent=me.google_only?'Google':me.username
   $('recoveryTitle').parentElement.hidden=!!me.google_only
-  $('who').querySelector('em').textContent=(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
+  $('who').querySelector('em').textContent=(me.role==='owner'?t('Owner','धनी','Dhani'):me.can_stock?(me.can_sell?t('Manager','प्रबन्धक','Manager'):t('Stock clerk','भण्डार','Stock')):t('Cashier','क्यासियर','Cashier'))
   $('manage').textContent=me.role==='owner'?t('Stores, stock & staff','पसल, मौज्दात र कर्मचारी','Pasal, stock ra staff'):t('Manage account','खाता व्यवस्थापन','Khata hernu')
   $('back').hidden=me.role==='cashier'&&!me.can_sell
   $('staff').dataset.count=staff.length
