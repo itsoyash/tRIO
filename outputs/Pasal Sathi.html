@@ -636,6 +636,24 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
  main #toolbar .search,main #top .langwrap,main #language{background:white;border:0}
  #content .products .tile+.tile{border-top:1px dashed var(--line)}
 }
+#yieldVoice{width:100%;background:#355754;color:#fff;border-radius:25px;min-height:44px}
+#yieldVoice svg{color:#ffcc65}
+@media screen and (prefers-reduced-motion:no-preference){
+ @keyframes settleIn{from{opacity:.15;transform:translateY(9px)}}
+ @keyframes cartPulse{0%{transform:scale(.94)}55%{transform:scale(1.035)}}
+ @keyframes highlightRow{from{background-color:#fbe7af}}
+ #content.arrive,dialog[open] #draftReview form,.rackPreview,.rackHit{animation:settleIn .23s cubic-bezier(.2,.75,.35,1)}
+ .cartChange .quantity,.cartChange .qtyBadge,#charge.cartChange,#checkoutDock.cartChange,.ticket .tag.cartChange{animation:cartPulse .28s ease-out}
+ .entry.cartChange,.tile.cartChange .product{animation:highlightRow .55s ease-out}
+ #rail nav button svg,.product .visual,button.primary,.focusStat,.rankLink{transition:transform .18s ease,box-shadow .18s ease}
+ button.primary:active,.focusStat:active{transform:scale(.97)}
+ #yieldVoice svg{animation:cartPulse .85s infinite}
+ @media(hover:hover){
+  #rail nav button:hover svg,.rankLink:hover{transform:translateX(3px)}
+  .product:hover .visual{transform:scale(1.055)}
+  button.primary:hover,.focusStat:hover{transform:translateY(-2px);box-shadow:0 6px 16px #3049471a}
+ }
+}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1588,7 +1606,7 @@ function liveUI(){
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
  <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
- <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><div id=liveStatus role=status></div>`:localHint()}</div>`
+ <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><button id=yieldVoice hidden onclick="yieldVoice()">${icon('audio-lines')}${tr('Tap to speak','बोल्न थिच्नुहोस्','Bolna thichnuhos')}</button><div id=liveStatus role=status></div>`:localHint()}</div>`
 }
 function draftPhoto(c){
  const video=$('liveVideo')
@@ -1677,7 +1695,16 @@ function showDraft(c,draft,photo=draftPhoto(c)){
 
 let call=null
 const streamStop=stream=>stream?.getTracks().forEach(track=>track.stop())
+function yieldVoice(){
+ const c=call
+ if(!c?.ready)return
+ c.skipReply=!c.turnDone
+ stopPlayback(c)
+ if(c.muted)toggleMic()
+}
 function stopPlayback(c){
+ if($('yieldVoice'))$('yieldVoice').hidden=true
+ c.listenAt=0
  for(const src of c.audio){try{src.stop()}catch{}}
  c.audio.clear();c.next=0
 }
@@ -1692,13 +1719,20 @@ function stopLive(message=''){
  $('question').placeholder=shortSearch()
 }
 function playPcm(c,bytes){
- if(!pref().voice&&pref().voice!==undefined)return
+ if(c.skipReply||pref().voice===false)return
+ c.turnDone=false
  const a=new Int16Array(bytes),buf=c.ctx.createBuffer(1,a.length,24000)
  buf.copyToChannel(Float32Array.from(a,x=>x/32768),0)
  const source=c.ctx.createBufferSource();source.buffer=buf;source.connect(c.ctx.destination)
- c.audio.add(source);source.onended=()=>c.audio.delete(source)
- if(c.next<=c.ctx.currentTime)c.next=c.ctx.currentTime+.025
- source.start(c.next);c.next+=buf.duration
+ c.audio.add(source)
+ $('yieldVoice').hidden=false
+ source.onended=()=>{
+  c.audio.delete(source)
+  if(c===call&&!c.audio.size)$('yieldVoice').hidden=true
+ }
+ // Leave a small cushion for network jitter only at the start or after a gap.
+ if(c.next<=c.ctx.currentTime)c.next=c.ctx.currentTime+.085
+ source.start(c.next);c.next+=buf.duration;c.listenAt=c.next+.14
 }
 function transcript(c,who,text){
  if(pref().captions===false||!text)return
@@ -1748,7 +1782,7 @@ async function startLive(){
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
-   if(call!==c||!c.ready||c.muted||ws.readyState!==1||ws.bufferedAmount>100000)return
+   if(call!==c||!c.ready||c.muted||c.ctx.currentTime<c.listenAt||ws.readyState!==1||ws.bufferedAmount>24000)return
    const packet=new Uint8Array(1+e.data.byteLength);packet[0]=1;packet.set(new Uint8Array(e.data.buffer),1);ws.send(packet)
   }
   ws.onmessage=e=>{
@@ -1763,10 +1797,10 @@ async function startLive(){
     $('liveStatus').textContent=tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
    }
    if(m.draft)showDraft(c,m.draft)
-   if(m.interrupted)stopPlayback(c)
-   if(m.user)transcript(c,'user',m.user)
-   if(m.reply)transcript(c,'pico',m.reply)
-   if(m.complete)c.speaker=''
+   if(m.interrupted){c.skipReply=false;stopPlayback(c)}
+   if(m.user){c.skipReply=false;transcript(c,'user',m.user)}
+   if(m.reply&&!c.skipReply)transcript(c,'pico',m.reply)
+   if(m.complete){c.turnDone=true;c.skipReply=false;c.speaker=''}
   }
  }catch{if(call===c)stopLive(tr('Cannot start audio. Check microphone access in Chrome or Edge.','माइक्रोफोनको अनुमति जाँच्नुहोस्।','Microphone ko anumati jaanchnuhos.'))}
 }
@@ -2243,7 +2277,17 @@ async function save(){
  try{const next=JSON.stringify(db);localStorage.setItem(key,next);stored=next}
  catch{alert(t('Could not save. Check browser storage.'));location.reload();throw Error('Storage unavailable')}
 }
-function go(i){if(isCashier()&&i!==5&&i!==4)return;stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()}
+function go(i){if(isCashier()&&i!==5&&i!==4)return;stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;const moved=page!==i;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()
+ if(moved)animateOnce($('content'),'arrive')
+}
+function animateOnce(el,cls){
+ if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ el.classList.add(cls)
+ el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})
+}
+function cartMotion(id){
+ for(const el of document.querySelectorAll('[data-product-id="'+id+'"],[data-cart-id="'+id+'"],.ticket .tag,#checkoutDock'))animateOnce(el,'cartChange')
+}
 function render(){
 const restoreFocus=keepFocus()
 frame()
@@ -2540,13 +2584,14 @@ function addCart(id){
  const x=get(id),l=cart.find(a=>a.id===id)
  if(!x||x.archived||(l?.qty||0)>=x.stock)return alert(t('No further stock available.'))
  if(x.category!==category)category='';if(l)l.qty++;else cart.push({id,name:x.name,np:x.np,roman:x.roman,price:x.price,unit:x.unit,qty:1})
- $('q').value='';results=null;render()
+ $('q').value='';results=null;render();cartMotion(id)
 }
 function setCount(i,n){
+ const changedId=cart[i].id
  if(!Number.isSafeInteger(n)||n<0||n>get(cart[i].id).stock)alert(t('Enter a whole quantity within available stock.'))
  else if(!n)cart.splice(i,1);else cart[i].qty=n
  if(!cart.length){mobile=false;ticket.received='';ticket.discount=''}
- render()
+ render();cartMotion(changedId)
 }
 function clearTicket(){if(cart.length&&!confirm(t('Clear this bill?')))return;cart=[];mobile=false;ticket=blankTicket();render()}
 async function submitRegister(action,details){
