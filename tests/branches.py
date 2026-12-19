@@ -69,7 +69,30 @@ async def check():
             requestId=str(uuid.uuid4()),discountPercent=10,method='Cash',received=''))
         report=(await call('stores'))['stores'][0]
         assert report['sales']==2250 and report['units']==2 and report['value']==11250
-        clerk,=await call('access')
+        await call('team',dict(staff,preset='manager',username='lead'))
+        members=await call('access')
+        clerk=next(x for x in members if x['username']=='staff')
+        assert await login('staff')==home
+        state=(await call('session?bootstrap=1'))['state']
+        assert not state['payload']['bills']
+        sale=dict(action='sale',revision=state['revision'],lines=[dict(id=1,name='Tea',unit='box',qty=1,price=12.5)],
+                  requestId=str(uuid.uuid4()),discountPercent=0,method='Cash',received='')
+        await call('register',dict(sale,discountPercent=5),403)
+        await call('register',dict(sale,lines=[dict(sale['lines'][0],price=1)]),409)
+        await call('register',dict(sale,action='void'),403)
+        await call('register',sale)
+        assert await login('lead')==home
+        assert (await call('session'))['can_stock']
+        await call('access',status=403)
+        await login('main')
+        await call('stores',dict(id=west))
+        await current()
+        sale.update(revision=(await call('workspace'))['revision'],requestId=str(uuid.uuid4()))
+        await call('register',sale)
+        await login('main')
+        reports=(await call('stores'))['stores']
+        assert [(s['sales'],s['bills'],s['value']) for s in reports]==[(3500,2,10000),(1250,1,0)]
+        assert (await call('workspace'))['payload']['items'][0]['stock']==8
         await call('access',dict(clerk,store_id=outsider),403)
         await call('access',dict(clerk,store_id=west,can_stock=True,can_sell=False))
         assert await login('staff')==west

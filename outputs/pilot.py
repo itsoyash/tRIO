@@ -1,5 +1,6 @@
 """Shop registration, staff sessions and PostgreSQL API."""
 import asyncio
+import gzip
 import re
 import aiohttp
 import json
@@ -29,7 +30,10 @@ COOKIE = 'pasal_session'
 
 
 def reply(data):
-    return web.json_response(data, headers=HEADERS)
+    result = web.json_response(data, headers=HEADERS)
+    if len(result.body)>2048:
+        result.enable_compression()
+    return result
 
 
 async def account_page(req):
@@ -42,7 +46,7 @@ async def access(req, handler):
         if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
             raise web.HTTPForbidden()
     try:
-        if req.path in ('/api/auth','/api/google/config','/management.js','/reset'):
+        if req.path in ('/api/auth','/api/google/config','/management.js','/reset','/vision.js','/sheet.js'):
             return await handler(req)
         token = req.cookies.get(COOKIE)
         sessions = req.app['sessions']
@@ -221,7 +225,13 @@ async def issue_recovery(req):
 
 
 async def session(req):
-    return reply(dict(req['user'],store_id=req['active'],context=req['context']))
+    user = dict(req['user'],store_id=req['active'],context=req['context'])
+    if req.query.get('bootstrap')=='1':
+        if user['role']!='owner' and not user['can_sell']:
+            raise PermissionError
+        state = await asyncio.to_thread(req['workspace'].read)
+        return reply(dict(account=user,state=cashier_view(state) if user['role']=='cashier' else state))
+    return reply(user)
 
 
 async def logout(req):
@@ -233,6 +243,8 @@ async def logout(req):
 
 
 async def management(req):
+    if req.path=='/manage':
+        return web.FileResponse(pico.ROOT/'manage.html',headers={**HEADERS,'X-Frame-Options':'SAMEORIGIN'})
     return web.FileResponse(pico.ROOT/('management.js' if req.path=='/management.js' else 'manage.html'),headers=HEADERS)
 
 
@@ -302,7 +314,7 @@ async def workspace(req):
             return web.Response(status=204,headers=HEADERS)
     elif req.method == 'POST':
         body = await req.json()
-        if cashier and body['action'] != 'sale':
+        if cashier and (body['action'] != 'sale' or body.get('discountPercent') not in ('',0,'0')):
             raise web.HTTPForbidden()
         body['cashier'] = user['display_name']
         body['operator'] = user['id']
@@ -402,6 +414,34 @@ async def rack_scan(req):
 
 
 
+def shop_pages():
+    # The standalone file stays offline-capable. Defer heavy tools on the server.
+    page = (pico.ROOT/'Pasal Sathi.html').read_bytes()
+    assets = {}
+    for name in ('vision','sheet'):
+        marker = ('/*lazy-'+name+'*/').encode()
+        if marker in page:
+            before,script,after = page.split(marker)
+            assets['/'+name+'.js'] = script
+            page = before+after
+    assets['/'] = page
+    packed = {path:gzip.compress(body,compresslevel=5) for path,body in assets.items()}
+
+    async def serve(req):
+        if req.path not in assets:
+            raise web.HTTPNotFound()
+        headers = {**HEADERS,'Vary':'Accept-Encoding','X-Content-Type-Options':'nosniff',
+                   'Permissions-Policy':'camera=(self), microphone=(self)'}
+        if req.path!='/':
+            headers['Cache-Control']='private, max-age=3600'
+        use_gzip = 'gzip' in req.headers.get('Accept-Encoding','')
+        if use_gzip:
+            headers['Content-Encoding']='gzip'
+        return web.Response(body=(packed if use_gzip else assets)[req.path],headers=headers,
+            content_type='text/html' if req.path=='/' else 'application/javascript',charset='utf-8')
+    return serve
+
+
 def application(shop, *, sharing=False):
     a = web.Application(middlewares=[pico.local,access], client_max_size=16*1024**2)
     a['accounts'] = Accounts(shop)
@@ -425,7 +465,8 @@ def application(shop, *, sharing=False):
     if HOST and len(a['code']) < 16:
         raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()
-    a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
+    pages = shop_pages()
+    a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
                   web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),

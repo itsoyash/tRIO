@@ -54,10 +54,18 @@ class Accounts:
             else:
                 store = conn.execute("SELECT new_shop(%s) AS id",
                                      (label(form['shop']),)).fetchone()['id']
-            return conn.execute(f"""INSERT INTO shop_accounts
+            preset = form.get('preset','cashier') if owner else 'cashier'
+            if preset not in ('cashier','manager','stock'):
+                raise ValueError
+            created = conn.execute(f"""INSERT INTO shop_accounts
                 (store_id,username,display_name,password_hash,role)
                 VALUES (%s,%s,%s,%s,%s) RETURNING {identity}""",
                 (store,username,display,encoded,'cashier' if owner else 'owner')).fetchone()
+
+            if preset != 'cashier':
+                created = conn.execute(f"""UPDATE shop_accounts SET can_sell=%s,can_stock=true
+                    WHERE id=%s RETURNING {identity}""",(preset=='manager',created['id'])).fetchone()
+            return created
 
     def authenticate(self, form):
         username, password = credentials(form)
