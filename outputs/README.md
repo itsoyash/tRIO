@@ -8,11 +8,19 @@ The pilot starts with a separate empty shop. Use the Excel catalog transfer belo
 
 Local Pico questions refresh the workspace. In **Pico & API**, opt into catalog sharing to let Gemini Live request up to five matching products at a time. Only product names, SKU, price, unit, stock, shelf and best-before fields are returned. Changes to sharing take effect on a new call.
 
+### Checkout and upgrades
+
+Existing pilot databases created with migrations 001 through 003 need **db/004_register.sql** applied once by the database administrator. Restart the pilot and reload every open register tab before selling. This migration grants the provisioned owner roles permission to update product stock. It leaves existing receipts and quantities intact.
+
+Checkout and voids use POST /api/register. The server locks the shop workspace, checks its revision, validates quantities and prices, and calculates totals in paisa. It saves the receipt and changed product stock in the same transaction. A void restores the original quantities once. Generic workspace saves cannot replace receipts.
+
+If the response is lost, the browser automatically retries once using the same request ID. If confirmation still fails, check bill history before starting a fresh checkout. A new checkout has a new ID. If another register changed the shop, reload and review the new stock before rebuilding the cart. QR and card selections record the payment method only. Confirm payment with the provider before completing the sale.
+
 ### Provision another pilot
 
 1. Install Python dependencies with `python -m pip install -r requirements.txt`. Prepare an empty, dedicated PostgreSQL database. Run the numbered SQL files in ../db in ascending order as an administrator.
 2. Supply the admin connection string through the temporary PASAL_ADMIN_DSN environment variable in a private shell. Run `python create_store.py` once, then clear that variable. Provisioning needs permission to create a login. Keep the generated .env.pg private. The runtime uses the newly created role.
-3. Start the pilot. Only the configured owner is supported. Keep the server on loopback. The browser submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Do not write to that projection separately. Shared hosting needs authenticated accounts, server-side sale validation, incremental writes and separate media storage.
+3. Start the pilot. Only the configured owner is supported. Keep the server on loopback. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting needs authenticated staff accounts, a separate sales ledger, incremental catalog writes and separate media storage.
 
 ## Browser storage mode on Windows
 
