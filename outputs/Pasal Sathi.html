@@ -654,6 +654,20 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
   button.primary:hover,.focusStat:hover{transform:translateY(-2px);box-shadow:0 6px 16px #3049471a}
  }
 }
+.rackPanel{display:grid;gap:14px;min-width:0}
+.rackPanel>*{min-width:0;max-width:100%}
+.rackPanel input{width:100%;min-width:0}
+.rackPanel summary{cursor:pointer;padding:12px 4px;overflow-wrap:anywhere}
+.rackLaunch{margin-bottom:12px;border-radius:24px;background:#385452;color:white}
+.rackLaunch svg{color:#ffd479}
+.rackPreview{position:relative;border-radius:14px;overflow:hidden;margin:8px auto;max-width:100%;width:fit-content}
+.rackPreview img{display:block;width:auto;max-width:100%;max-height:42vh;height:auto}
+.rackPin{position:absolute;display:block;border:3px solid #ffc533;box-shadow:0 0 0 1px #302815,0 0 0 1800px #142a2a70;border-radius:6px;pointer-events:none}
+#rackReview{max-height:22vh;overflow:auto}
+.rackPanel .rackHit{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px dashed #cadeda;cursor:pointer}
+.rackHit small{display:block}
+.rackHit:has(:checked){background:#e3f2e9}
+.rackPanel .rackHit input{width:22px;height:22px;min-height:22px;accent-color:#315752}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1601,6 +1615,7 @@ function probeLive(){
 function liveUI(){
  return `<div id=liveBox><div class=row><b>${liveTitle()}</b><button type=button class=flat onclick="apiSettings()" aria-label="${apiTab()}">${icon('settings-2')}</button></div>
  ${served?`<div id=liveIntro><div class=replyTag>${icon("audio-lines")}${voiceLabel()} · ${picoLanguage()==="ne"?"नेपाली":"English"}</div><small>${replyNote()}</small><small>${tr('Gemini receives your microphone audio and live messages. Camera is optional. API usage may incur charges.','जेमिनीलाई तपाईंको आवाज र सन्देश पठाइन्छ। क्यामेरा ऐच्छिक छ। शुल्क लाग्न सक्छ।','Gemini lai aawaj ra sandesh pathainchha. Camera aichchhik chha. Shulka lagna sakchha.')}</small><small>${pref().share?tr('Catalog sharing on','सामानको सूची पठाइन्छ','Suchi pathainchha'):tr('Catalog sharing off','सामानको सूची पठाइँदैन','Suchi pathaindaina')}</small>
+ ${postgres&&!pref().share?'<label class=prefCheck><input type=checkbox id=callCatalog><span>'+tr('Let Pico look up inventory for this call','यो कलमा पिकोलाई मौज्दात हेर्न दिनुहोस्','Yo call ma Picolai stock herna dinuhos')+'</span></label>':''}
  <button type=button id=startLive class="primary wide" onclick="startLive()">${icon('audio-lines')}${(picoLanguage()==='ne'?tr('Start Nepali voice','नेपालीमा कुरा गर्नुहोस्','Nepali ma kura garnuhos'):tr('Start English voice','अङ्ग्रेजीमा कुरा गर्नुहोस्','English ma kura garnuhos'))}</button></div>
  <div id=liveSession hidden><div class=replyTag>${icon("audio-lines")}${picoLanguage()==="ne"?"नेपाली":"English"}</div><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
@@ -1778,7 +1793,7 @@ async function startLive(){
   ws.onopen=()=>{
    if(call!==c)return ws.close()
    const catalog=!postgres&&pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
-   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:!!pref().share,productDrafts:!isCashier(),catalog}))
+   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:!!pref().share||!!$('callCatalog')?.checked,productDrafts:!isCashier(),catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
@@ -2199,7 +2214,7 @@ async function ask(q){
 function explain(x){
  db.recent=[x.id,...db.recent.filter(i=>i!==x.id)].slice(0,4);if(!postgres)save()
  const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
- picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
+ picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
  if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?x.np+' को मूल्य '+x.price+' रुपैयाँ। तख्ता '+x.shelf+' मा '+x.stock+' बाँकी छ।':x.name+', '+x.price+' rupees. '+x.stock+' available on shelf '+x.shelf);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
@@ -2393,7 +2408,7 @@ function catalogRows(list){
  ${shown.length?`<div class=scroll><table><thead><tr>${['Item','Price','Stock','Shelf','Edit'].map(k=>'<th scope=col>'+t(k)+'</th>').join('')}</tr></thead><tbody>${shown.map(x=>`<tr data-itemid="${x.id}"><td><button class=itemLink onclick="detailsFor(${x.id})">${picture(x)}<div data-user><b>${esc(nameOf(x))}</b><small>${esc([x.sku,x.category].filter(Boolean).join(' · '))}</small>${dateBadge(x)}</div></button></td>
  <td><b>${money(x.price)}</b><small>/ ${esc(measure(x.unit))}</small></td>
  <td><div class=countEdit>${stockCell(x)}${badge(x)}</div></td>
- <td><span class=shelfLabel>${icon('map-pin')}${esc(x.shelf)}</span></td>
+ <td>${rackFor(x)?'<button class=shelfLabel onclick="explain(get('+x.id+'))">'+icon('map-pin')+esc(x.shelf)+'</button>':'<span class=shelfLabel>'+icon('map-pin')+esc(x.shelf)+'</span>'}</td>
  <td><button class=editBtn title="${t('Edit item')}" aria-label="${t('Edit item')} · ${esc(nameOf(x))}" onclick="edit(${x.id})">${icon('pencil')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty compact">${icon('search-x')}<p>${t('No matching products.')}</p><button onclick="go(1)">${t('Clear')}</button></div>`}
  ${pages>1?`<div class=pager><button aria-label="${tr('Previous','अघिल्लो','Aghillo')}" onclick="moveCatalog(-1)" ${!catalogPage?'disabled':''}>${icon('chevron-left')}</button>${digits(catalogPage+1)} / ${digits(pages)}<button aria-label="${tr('Next','अर्को','Arko')}" onclick="moveCatalog(1)" ${catalogPage===pages-1?'disabled':''}>${icon('chevron-right')}</button></div>`:''}</section>`
 }
@@ -2697,7 +2712,123 @@ function readCode(){
  }
 }
 
-function toolsRow(){return dateNotice()}
+const rackTitle=()=>tr('Rack photos','र्‍याकका फोटो','Rack photo')
+function rackFor(x){
+ return db.racks?.find(r=>r.hits.some(h=>h.id===x.id&&h.location===x.shelf))
+}
+function rackBox(box){
+ const [a,b,c,d]=box.map(Number)
+ return '<i class=rackPin style="top:'+a/10+'%;left:'+b/10+'%;width:'+(d-b)/10+'%;height:'+(c-a)/10+'%"></i>'
+}
+function rackView(x){
+ const r=rackFor(x)
+ if(!r||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(r.image))return ''
+ return '<div class=rackPreview><img alt="'+esc(r.name)+'" src="'+r.image+'">'+rackBox(r.hits.find(h=>h.id===x.id).box)+'</div><small>'+tr('Last seen','अन्तिम पटक देखिएको','Antim patak dekheko')+' · '+esc(new Date(r.time).toLocaleDateString())+'</small>'
+}
+function rackPlace(name,b){
+ const axis=(i)=>Math.min(2,Math.floor((b[i]+b[i+2])*3/2000))
+ const vertical=tr(['top','middle','bottom'],['माथि','बीचमा','तल'],['mathi','bichma','tala'])
+ const horizontal=tr(['left','center','right'],['बायाँ','बीच','दायाँ'],['baya','bich','daya'])
+ return name+' · '+vertical[axis(0)]+' '+horizontal[axis(1)]
+}
+function rackManager(){
+ if(isCashier())return
+ const items=results??active(),saved=db.racks||[]
+ // No automatic scans on selection.
+ pop(rackTitle(),`<div class=rackPanel>
+ <label>${tr('Rack name','र्‍याकको नाम','Rack ko naam')}<input id=rackName maxlength=32 placeholder="Rack A"></label>
+ <label>${tr('Full rack photo','पूरै र्‍याकको फोटो','Purai rack ko photo')}<input type=file accept="image/*" id=rackFile></label>
+ <div class=rackPreview hidden id=rackPhoto><img alt=""></div>
+ <small>${tr('Scan sends the photo and matching inventory names and codes to Gemini. Up to 10 scans daily across this server.','स्क्यान गर्दा फोटो, सामानका नाम र कोड जेमिनीमा जान्छन्। सर्भरमा दैनिक १० स्क्यानसम्म।','Scan garda photo, naam ra code Gemini ma janchha. Server ma din ko 10 scan samma.')}</small>
+ <button class=primary id=scanRack disabled>${icon('scan-line')}${tr('Scan rack','र्‍याक स्क्यान','Rack scan')} · ${digits(items.length)}</button>
+ <div id=rackNote role=status></div><div id=rackReview></div>
+ <button class=primary id=saveRack hidden>${tr('Save checked locations','छानेका स्थान राख्नुहोस्','Chhaneka thau rakhnuhos')}</button>
+ <div id=rackHistory></div></div>`)
+ const input=$('rackFile'),preview=$('rackPhoto'),scan=$('scanRack'),note=$('rackNote'),review=$('rackReview'),saveBtn=$('saveRack'),title=$('rackName')
+ const initial=revision
+ for(const r of saved){
+  const section=document.createElement('details')
+  section.innerHTML='<summary>'+esc(r.name)+' · '+esc(new Date(r.time).toLocaleDateString())+'</summary>'
+  for(const h of r.hits){
+   const x=get(h.id)
+   if(!x||x.archived||rackFor(x)!==r)continue
+   const line=document.createElement('details')
+   line.innerHTML='<summary>'+esc(nameOf(x))+' · '+esc(x.shelf)+'</summary>'
+   line.ontoggle=()=>{if(line.open&&!line.querySelector('img'))line.insertAdjacentHTML('beforeend',rackView(x))}
+   section.append(line)
+  }
+  const remove=document.createElement('button')
+  remove.textContent=tr('Remove rack and pins','र्‍याक र चिन्ह हटाउनुहोस्','Rack ra pin hataunuhos')
+  remove.onclick=async()=>{
+   if(!confirm(remove.textContent+' · '+r.name+'?'))return
+   for(const h of r.hits){const x=get(h.id);if(x?.shelf===h.location)x.shelf=h.before||''}
+   db.racks=saved.filter(v=>v!==r)
+   await save();$('modal').close();render()
+  }
+  section.append(remove);$('rackHistory').append(section)
+ }
+ let image='',hits=[]
+ input.onchange=async()=>{
+  hits=[];preview.hidden=true;scan.disabled=true;saveBtn.hidden=true;review.replaceChildren();note.textContent=''
+  const file=input.files[0];if(!file)return
+  input.disabled=true
+  try{
+   const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(bitmap.width,bitmap.height))
+   canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale)
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
+   image=canvas.toDataURL('image/jpeg',.79)
+   if(image.length>1500000)throw Error()
+   preview.replaceChildren(new Image());preview.firstChild.src=image;preview.hidden=false
+   scan.disabled=!items.length||items.length>200
+   if(scan.disabled)note.textContent=tr('Filter inventory to 1–200 items first.','पहिले १–२०० सामान छान्नुहोस्।','Pahile 1–200 saman chhannuhos.')
+  }catch{note.textContent=tr('Try a smaller photo.','सानो फोटो राख्नुहोस्।','Sano photo rakhnuhos.')}
+  finally{input.disabled=false}
+ }
+ scan.onclick=async()=>{
+  if(!title.value.trim())return title.focus()
+  scan.disabled=input.disabled=true
+  note.textContent=tr('Checking the photo…','फोटो जाँचिँदै…','Photo janchdai…')
+  try{
+   const res=await shopFetch('/api/racks/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,revision:initial,ids:items.map(x=>x.id)}),signal:AbortSignal.timeout(40000)})
+   if(res.status===429){note.textContent=tr('Daily scan limit reached.','आजको स्क्यान सीमा पुग्यो।','Aajako scan sima pugyo.');return}
+   if(!res.ok)throw Error()
+   const data=await res.json()
+   if(data.error){note.textContent=liveError(data.error);return}
+   hits=data.hits
+   note.textContent=hits.length?tr('Check each match to save it. Only checked pins replace this rack.','मिल्ने सामान छान्नुहोस्। यस र्‍याकमा छानेका चिन्ह मात्र रहनेछन्।','Mileko saman chhannuhos. Chhaneka pin matra rahanchhan.'):tr('No clear match. Try a closer photo.','मिलेन। नजिकबाट फोटो खिच्नुहोस्।','Milena. Najik bata photo khichnuhos.')
+   for(const h of hits){
+    const label=document.createElement('label')
+    label.className='rackHit'
+    label.innerHTML='<input type=checkbox><span>'+esc(nameOf(get(h.id)))+'<small>'+esc(rackPlace('',h.box).slice(3))+'</small></span>'
+    label.onclick=()=>{preview.querySelector('i')?.remove();preview.insertAdjacentHTML('beforeend',rackBox(h.box))}
+    review.append(label)
+   }
+   if(hits.length)preview.insertAdjacentHTML('beforeend',rackBox(hits[0].box))
+   saveBtn.hidden=!hits.length;saveBtn.disabled=true
+   review.onchange=()=>{saveBtn.disabled=!review.querySelector('input:checked')}
+  }catch{note.textContent=tr('Refresh inventory and retry.','मौज्दात फेरि खोलेर प्रयास गर्नुहोस्।','Inventory refresh garnuhos.')}
+  finally{input.disabled=false;scan.disabled=!!hits.length}
+ }
+ saveBtn.onclick=async()=>{
+  const name=title.value.trim(),chosen=hits.filter((h,i)=>review.children[i].querySelector('input').checked)
+  if(!name)return title.focus()
+  if(!chosen.length||writing||initial!==revision||!saveBtn.isConnected)return
+  const previous=saved.find(r=>norm(r.name)===norm(name))
+  if(previous&&!confirm(tr('Replace the previous rack photo and pins?','पुरानो फोटो र चिन्ह बदल्ने?','Purano photo ra pin badalne?')))return
+  const racks=saved.filter(r=>r!==previous).map(r=>({...r,hits:r.hits.filter(h=>!chosen.some(c=>c.id===h.id))})).filter(r=>r.hits.length)
+  const mapped=chosen.map(h=>{const x=get(h.id);return {...h,before:rackFor(x)?.hits.find(v=>v.id===x.id)?.before??x.shelf??'',location:rackPlace(name,h.box)}})
+  racks.unshift({name,image,hits:mapped,time:Date.now()})
+  if(new Blob([JSON.stringify({...db,racks})]).size>15*1024*1024){note.textContent=tr('Remove an older photo first.','पहिले पुरानो फोटो हटाउनुहोस्।','Purano photo hataunuhos.');return}
+  for(const h of previous?.hits||[]){const x=get(h.id);if(x?.shelf===h.location)x.shelf=h.before}
+  for(const h of mapped)get(h.id).shelf=h.location
+  db.racks=racks
+  await save();$('modal').close();results=null;render()
+ }
+}
+
+function toolsRow(){
+ return dateNotice()+(postgres&&!isCashier()&&active().length?'<button class=rackLaunch onclick="rackManager()">'+icon('scan-line')+rackTitle()+' · '+digits(db.racks?.length||0)+'</button>':'')
+}
 function voiceCommand(s){
  s=s.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[।.!?]+$/,'')
  // Interpret number words only in the quantity slot, preserving product names.
