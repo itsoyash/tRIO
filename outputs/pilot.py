@@ -1,5 +1,7 @@
 """Shop registration, staff sessions and PostgreSQL API."""
 import asyncio
+import re
+import aiohttp
 import json
 import os
 import secrets
@@ -75,7 +77,32 @@ async def access(req, handler):
         raise web.HTTPServiceUnavailable()
 
 
+async def exchange_google(project, key, code, verifier):
+    if not isinstance(code,str) or not 1 <= len(code) <= 512 or not isinstance(verifier,str) or not re.fullmatch(r'[A-Za-z0-9._~-]{43,128}',verifier):
+        raise PermissionError
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as client:
+        async with client.post(project+'/auth/v1/token?grant_type=pkce',
+                headers={'apikey':key},json={'auth_code':code,'code_verifier':verifier},
+                allow_redirects=False) as response:
+            if response.status != 200:
+                raise PermissionError
+            return (await response.json())['user']
+
+
+def google_identity(user):
+    # Only accept verified Google identities from a Google-only Supabase account.
+    if user.get('app_metadata',{}).get('providers') == ['google']:
+        for identity in user.get('identities',[]):
+            data = identity.get('identity_data') or {}
+            sub = data.get('sub')
+            if identity.get('provider') == 'google' and data.get('email_verified') is True and isinstance(sub,str) and sub:
+                return sub
+    raise PermissionError
+
+
 async def google_config(req):
+    if req.app['supabase']:
+        return reply({'supabase':req.app['supabase'][0]})
     client = req.app['google_client']
     if not client:
         return reply({'client':None,'sharing':req.app['sharing']})
@@ -87,6 +114,15 @@ async def google_config(req):
 
 
 async def google_subject(req, form):
+    if req.app['supabase']:
+        grant = form.get('credential')
+        if not isinstance(grant,dict):
+            raise PermissionError
+        try:
+            user = await exchange_google(*req.app['supabase'],grant.get('code'),grant.get('verifier'))
+            return google_identity(user)
+        except (aiohttp.ClientError,TimeoutError,KeyError,ValueError,TypeError,AttributeError):
+            raise PermissionError from None
     client = req.app['google_client']
     nonce = req.cookies.get('pasal_nonce')
     token = form.get('credential')
@@ -231,6 +267,13 @@ def application(shop, *, sharing=False):
     a['attempts'] = deque()
     a['hash_slots'] = asyncio.Semaphore(2)
     a['sharing'] = sharing
+    project = os.getenv('SUPABASE_URL','').rstrip('/')
+    key = os.getenv('SUPABASE_PUBLISHABLE_KEY')
+    a['supabase'] = None
+    if project and key and not sharing:
+        if not re.fullmatch(r'https://[a-z0-9-]+[.]supabase[.]co',project):
+            raise ValueError('Expected a hosted Supabase project URL')
+        a['supabase'] = (project,key)
     if sharing:
         a['google_client'] = None
     a['code'] = os.environ['PASAL_INVITE'] if HOST and not sharing else secrets.token_hex(8)
@@ -255,7 +298,7 @@ async def main():
     runner = web.AppRunner(app,access_log=None)
     await runner.setup()
     if HOST:
-        await web.TCPSite(runner,'0.0.0.0',int(os.getenv('PORT','8000'))).start()
+        await web.TCPSite(runner,os.getenv('PASAL_BIND','0.0.0.0'),int(os.getenv('PORT','8000'))).start()
     else:
         await web.TCPSite(runner,'127.0.0.1',pico.PORT).start()
         print('PostgreSQL pilot',pico.ORIGIN,'  Existing shop setup code:',app['code'],flush=True)

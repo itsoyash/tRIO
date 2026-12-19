@@ -262,15 +262,39 @@ function welcome(){
  $('unlink').textContent=t('Disconnect Google','Google हटाउनुहोस्','Google hataunuhos')
 }
 let googleConfig,googleReady=false
+let pendingGoogle
+async function startGoogle(){
+ if(pendingGoogle){
+  if(!$('googlePassword').value){$('googlePassword').focus();return}
+  const grant=pendingGoogle
+  pendingGoogle=null
+  await googleAction(grant)
+  renderGoogle()
+  return
+ }
+ const verifier=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ sessionStorage.setItem('shopGoogle',JSON.stringify({verifier,id:me?.id||null}))
+ const url=new URL(googleConfig.supabase+'/auth/v1/authorize')
+ url.search=new URLSearchParams({provider:'google',redirect_to:location.origin+'/account',code_challenge:challenge,code_challenge_method:'s256'})
+ location.assign(url)
+}
 function renderGoogle(){
  if(googleConfig?.sharing){$('googleBox').hidden=true;return}
- if(!googleConfig?.client&&!me?.google_linked){
+ if(!googleConfig?.client&&!googleConfig?.supabase&&!me?.google_linked){
   if(me)$('googleBox').hidden=true
   return
  }
  const linked=!!me?.google_linked
  $('unlink').hidden=!linked
- $('setup').hidden=true
+ $('setup').hidden=linked||!googleConfig?.supabase
+ if(googleConfig?.supabase&&!linked){
+  $('setup').disabled=false
+  $('setup').onclick=startGoogle
+  $('linkPassword').hidden=!pendingGoogle
+  $('setupLabel').textContent=pendingGoogle?t('Confirm Google link','Google जोड्नुहोस्','Google jodnuhos'):t('Continue with Google','Google बाट प्रवेश','Google bata sign in')
+ }
  $('googleButton').hidden=linked
  $('googleHint').textContent=linked?t('Google connected','Google जोडिएको छ','Google jodiyeko chha'):me?t('Enter your shop password and choose Google to link. You will sign in again.','पासवर्ड राखेर Google जोड्नुहोस्। फेरि प्रवेश गर्नुहोस्।','Password halera Google jodnuhos. Feri sign in garnuhos.'):t('First time? Sign in with your username and link Google in My account.','पहिले प्रयोगकर्ता नामबाट प्रवेश गरी मेरो खातामा Google जोड्नुहोस्।','Pahile username bata sign in garera My account ma Google jodnuhos.')
  if(!linked&&googleReady&&!$('googleBox').hidden){
@@ -291,6 +315,22 @@ async function initGoogle(){
  googleConfig=await request('google/config')
  if(googleConfig?.sharing){if(mode==='register')mode='login';draw();$('googleBox').hidden=true;return}
  renderGoogle()
+ if(googleConfig?.supabase){
+  const code=new URLSearchParams(location.search).get('code')
+  const saved=sessionStorage.getItem('shopGoogle')
+  sessionStorage.removeItem('shopGoogle')
+  if(code||location.hash.includes('error='))history.replaceState(null,'',location.pathname)
+  if(code&&saved){
+   const flow=JSON.parse(saved)
+   if(flow.id!==(me?.id||null))return
+   const grant={code,verifier:flow.verifier}
+   if(!me)return googleAction(grant)
+   pendingGoogle=grant
+   renderGoogle()
+   $('googlePassword').focus()
+  }
+  return
+ }
  if(!googleConfig?.client||me?.google_linked)return
  const script=document.createElement('script')
  script.src='https://accounts.google.com/gsi/client'

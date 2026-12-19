@@ -41,6 +41,19 @@ async def check():
             assert (await client.post('/api/auth',json=grant)).status==200
             linked = await (await client.get('/api/session')).json()
             assert linked['google_linked'] and linked['id']==session['id']
+            with patch.dict(os.environ,SUPABASE_URL='https://test.supabase.co',SUPABASE_PUBLISHABLE_KEY='test-key'):
+                oauth_app=pilot.application(shop)
+            async with TestClient(TestServer(oauth_app),headers=headers) as oauth_client:
+                assert (await (await oauth_client.get('/api/google/config')).json())=={'supabase':oauth_app['supabase'][0]}
+                identity=dict(provider='google',identity_data=dict(sub=claims['sub'],email_verified=False))
+                profile=dict(app_metadata=dict(providers=['google']),identities=[identity])
+                oauth=dict(mode='google',credential=dict(code='sample',verifier='a'*64))
+                with patch.object(pilot,'exchange_google',return_value=profile):
+                    assert (await oauth_client.post('/api/auth',json=oauth)).status==403
+                    identity['identity_data']['email_verified']=True
+                    assert (await oauth_client.post('/api/auth',json=oauth)).status==200
+                    oauth_user=await (await oauth_client.get('/api/session')).json()
+                    assert oauth_user['id']==session['id']
             assert (await client.post('/api/google/link',headers={'X-Shop-Session':linked['context']},
                     json=dict(unlink=True,password=password))).status==200
             claims['nonce']=(await (await client.get('/api/google/config')).json())['nonce']
