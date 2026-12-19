@@ -141,6 +141,9 @@ body[data-page="5"][data-bill="yes"] .cartOverview small{display:none}
 body[data-page="5"][data-bill="yes"] .ticket>.row:first-child{margin-bottom:4px}
 body[data-page="5"][data-bill="yes"] .ticket #summary .payable{font-size:18px}
 }
+.prefTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#edf3ef;gap:3px;padding:4px;border-radius:13px;margin-bottom:15px}.prefTabs button{padding:8px 5px;font-size:14px;background:none;border:0;line-height:1.25}.prefTabs .selected{background:white;color:var(--leaf);box-shadow:0 2px 6px #103d3712}.prefTabs svg{width:17px}#modal:has(.prefTabs){width:620px;max-height:91dvh;padding:0 22px 4px;scroll-padding:75px 0}.identityBox{display:flex;align-items:center;gap:15px;background:#ecf7f0;padding:18px;border-radius:16px}.identityBox>svg,.identityBox>img{height:54px;width:54px;padding:12px;background:white;border-radius:50%;color:var(--leaf)}.identityBox img.thumb{padding:0;object-fit:cover}.prefCheck{display:flex;gap:12px;align-items:flex-start;font-size:15px;padding:10px 0}.prefCheck small{display:block;margin-top:6px}.prefCheck input{height:20px;width:20px;min-height:20px;flex:none;margin-top:1px;accent-color:var(--leaf)}#apiForm .formbar .wide,#profileForm .formbar .wide{margin:0}.apiBox,#liveBox,.localHint{background:#f0f6f2;border-radius:15px;padding:15px;margin:12px 0}.apiBox{padding:18px}#connectionState{color:var(--leaf);font-weight:600}#connectionDetails{font-size:14px;overflow-wrap:anywhere;color:var(--muted);margin:6px 0 13px}.localHint p{font-size:14px;line-height:1.55;margin:8px 0}.localHint a{color:#056352;font-weight:650}.localHint{padding:0}.apiBox .localHint{margin-bottom:0}#liveBox>.row button{width:34px;min-height:32px;padding:4px}#liveBox small{display:block;margin-top:6px;line-height:1.5}#liveBox #liveStatus:not(:empty){margin-top:10px;font-size:14px;font-weight:600;color:#12604e}#liveVideo{display:block;background:black;width:100%;max-height:31dvh;object-fit:contain;border-radius:11px;margin-block:8px}.liveButtons{display:flex;gap:6px;margin-top:8px}.liveButtons button{font-size:13px;padding:9px 5px;flex:1;gap:5px;min-height:44px}.liveButtons .hangup{background:#b33f38;color:white;border-color:transparent}#liveTranscript{max-height:19dvh;overflow:auto;overflow-wrap:anywhere}#liveTranscript p{margin:9px 0 0;font-size:15px}#liveTranscript p b{font-size:12px;color:#42685a;display:block}.onair .picoTools,.onair .picoHint,.onair #assistant button:not(.primary){display:none}#pico.onair{width:min(520px,98vw)}#pico.onair .phead{position:sticky;top:-1px;z-index:4;background:white;padding-block:8px}#pico.onair #liveSession>.liveButtons{position:sticky;top:66px;background:#f0f6f2}#pico.onair #assistant{margin-top:8px}
+@media(max-width:720px){#modal:has(.prefTabs){max-width:100vw;width:100%;margin:auto 0 0;padding:0 15px 4px;border-radius:22px 22px 0 0;max-height:95dvh}.prefTabs button{flex-direction:column;gap:4px;font-size:13px}.liveButtons button{flex-direction:column;gap:4px}#pico.onair{width:100%}#pico #liveBox{padding:12px}#liveVideo{max-height:25dvh}.prefTabs{margin-bottom:10px}}
+
 </style></head>
 <body>
 <aside id=rail></aside>
@@ -995,19 +998,235 @@ const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" h
 const picoName=()=>tr('Pico','पिको','Pico')
 const shortSearch=()=>tr('Find a product','सामान खोज्नुहोस्','Saman khojnuhos')
 const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
+const serviceURL='http://127.0.0.1:8765',served=location.origin===serviceURL
+const pref=()=>db.picoPrefs||{}
+const liveTitle=()=>tr('Live voice & vision','प्रत्यक्ष आवाज र दृश्य','Live aawaj ra drishya')
+const apiTab=()=>tr('Pico & API','पिको र एपीआई','Pico ra API')
+const profileTitle=()=>tr('My profile','मेरो परिचय','Mero parichay')
+const saveBtn=()=>'<div class=formbar><button class="primary wide">'+icon('check')+t('Save')+'</button></div>'
+const localHint=()=>`<div class=localHint><b>${tr('Open the live app','प्रत्यक्ष सेवा खोल्नुहोस्','Live sewa kholnuhos')}</b><p>${tr('Run Start Pico.cmd on this computer, then open the local app. The file and the local app have separate browser storage.','यस कम्प्युटरमा Start Pico.cmd चलाएर स्थानीय एप खोल्नुहोस्। फाइल र एपको डाटा छुट्टाछुट्टै हुन्छ।','Start Pico.cmd chalaera local app kholnuhos. File ra app ko data chhuttai hunchha.')}</p><a href="${serviceURL}" target="_blank" rel="noopener noreferrer">${tr('Open Pico Live','पिको लाइभ खोल्नुहोस्','Pico Live kholnuhos')} ↗</a></div>`
+function settingsNav(tab){
+ const choices=[[t('Shop'),'store','settings()'],[profileTitle(),'user-round','profileSettings()'],[apiTab(),'audio-lines','apiSettings()']]
+ return '<div class=prefTabs>'+choices.map(([title,glyph,click],i)=>`<button type=button class="${i===tab?'selected':''}" onclick="${click}">${icon(glyph)}<span>${title}</span></button>`).join('')+'</div>'
+}
+function profileSettings(){
+ const p=db.profile||{}
+ pop(tr('Settings','सेटिङ','Settings'),settingsNav(1)+`<form id=profileForm>
+ <div class=identityBox>${p.picture?'<img class=thumb src="'+p.picture+'" alt="">':icon('user-round')}<div><h3 data-user>${esc(p.name||profileTitle())}</h3><small>${t('Saved on this device')}</small></div></div>
+ ${field('name',tr('Display name','नाम','Naam'),p.name,'required maxlength=64')}
+ ${field('email',tr('Email (optional)','इमेल (ऐच्छिक)','Email (aichchhik)'),p.email,'type=email maxlength=150')}
+ <label>${t('Language')}<select name=locale>${['English','नेपाली','Global Nepali'].map((x,i)=>'<option value="'+i+'" '+(lang===i?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+ <label class=prefCheck><input type=checkbox name=asCashier ${p.asCashier?'checked':''}><span>${tr('Use my name as cashier on new bills','नयाँ बिलमा मेरो नाम विक्रेताको रूपमा राख्नुहोस्','Naya bill ma mero naam bikreta rakhnu hos')}</span></label>
+ ${imagePicker('avatar',tr('Profile photo','प्रोफाइल तस्बिर','Profile tasbir'),tr('Only used on this device','यस उपकरणमा मात्र','Yahi upakaranma matra'))}
+ <p class=note>${tr('This profile is local. It does not create an online account.','यो विवरण स्थानीय हो। अनलाइन खाता बन्दैन।','Yo local profile ho. Online khata bandaina.')}</p>
+ ${saveBtn()}</form>`)
+ const avatar=setupImage('avatar',p.picture,144)
+ $('profileForm').onsubmit=e=>{
+  e.preventDefault();if(e.target.querySelector('[data-busy]'))return
+  const f=new FormData(e.target),name=f.get('name').trim()
+  if(!name)return e.target.elements.namedItem('name').focus()
+  db.profile={name,email:f.get('email').trim(),asCashier:f.has('asCashier'),picture:avatar()}
+  if(!cart.length)ticket.cashier=defaultCashier()
+  save();$('modal').close();language(f.get('locale'))
+ }
+ $('modal').scrollTop=0
+}
+function defaultCashier(){return db.profile?.asCashier?db.profile.name:db.cashier||''}
+function apiSettings(){
+ pop(tr('Settings','सेटिङ','Settings'),settingsNav(2)+`<form id=apiForm>
+ <div class=apiBox><div class=row><h3>Gemini Live</h3><small id=connectionState aria-live=polite></small></div><div id=connectionDetails></div>
+ ${served?'<button type=button id=checkService onclick="probeLive()">'+icon('plug-zap')+tr('Test connection','जडान जाँच्नुहोस्','Jadan jaanchnuhos')+'</button>':localHint()}</div>
+ <label class=prefCheck><input name=share type=checkbox ${pref().share?'checked':''}><span><b>${tr('Share catalog with Gemini','सामानको सूची जेमिनीलाई पठाउनुहोस्','Saman suchi Gemini lai pathaunuhos')}</b><small>${tr('At session start, send product names, SKUs, prices, units, stock, shelf and best-before dates. No profile, customer list, bills or product photos.','सत्र सुरु हुँदा नाम, सङ्केत, मूल्य, एकाइ, मौज्दात, तख्ता र मिति मात्र पठाइन्छ। व्यक्तिगत विवरण, बिल र तस्बिर पठाइँदैन।','Satra suru huda naam, code, mulya, ekai, maujdat, takhta ra miti matra pathainchha.')}</small></span></label>
+ <label class=prefCheck><input name=captions type=checkbox ${pref().captions===false?'':'checked'}><span>${tr('Show live transcript','कुराकानीको लेखाइ देखाउनुहोस्','Kurakani lekhera dekhaunuhos')}</span></label>
+ <label class=prefCheck><input name=voice type=checkbox ${pref().voice===false?'':'checked'}><span>${tr('Play spoken replies','आवाजमा जवाफ सुन्नुहोस्','Aawajma jawaf sunnuhos')}</span></label>
+ <details><summary>${tr('API configuration','एपीआई जडान','API configuration')}</summary><p class=note>${tr('Pico reads the existing server configuration. To change it, set GEMINI_API_KEY, GEMINI_MODEL and MOON_VOICE_NAME in the private .env file beside pico.py. Changes apply to new sessions.','पिकोले सर्भरको सेटिङ प्रयोग गर्छ। परिवर्तन गर्न pico.py सँगै रहेको निजी .env फाइलमा GEMINI_API_KEY, GEMINI_MODEL र MOON_VOICE_NAME राख्नुहोस्।','Pico le server settings prayog garchha. Naya configuration ko lagi pico.py najikako .env ma GEMINI_API_KEY, GEMINI_MODEL ra MOON_VOICE_NAME rakhnu hos.')}</p></details>
+ ${saveBtn()}</form>`)
+ $('modal').scrollTop=0
+ $('apiForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};save();$('modal').close();shell();draw()}
+ const c=$('apiForm').elements
+ c.captions.onchange=()=>{if(!c.captions.checked)c.voice.checked=true}
+ c.voice.onchange=()=>{if(!c.voice.checked)c.captions.checked=true}
+ if(served)loadStatus()
+}
+async function loadStatus(){
+ const state=$('connectionState'),box=$('connectionDetails')
+ try{
+  const s=await (await fetch('/api/status',{cache:'no-store'})).json()
+  state.textContent=s.configured?tr('Key configured','कुञ्जी उपलब्ध','Key jodiyeko chha'):liveError('missing')
+  box.textContent=s.model.replace(/^models\//,'')+' · '+s.voice
+ }catch{state.textContent=liveError('connection')}
+}
+const liveError=k=>({
+ missing:tr('API key missing','एपीआई कुञ्जी छैन','API key chhaina'),
+ busy:tr('Another session is active','अर्को सत्र चलिरहेको छ','Arko satra chaldai chha'),
+ auth:tr('Gemini rejected the key','कुञ्जी अस्वीकार भयो','Key swikar bhaena'),
+ model:tr('Check the Gemini model and voice','मोडेल र आवाज जाँच्नुहोस्','Model ra voice jaanchnuhos'),
+ quota:tr('Gemini quota reached','प्रयोग सीमा पुग्यो','Prayog sima pugyo'),
+ size:tr('Catalog too large. Turn sharing off.','सूची धेरै ठूलो छ। सूची पठाउने विकल्प बन्द गर्नुहोस्।','Suchi thulo chha. Sharing banda garnuhos.')
+}[k]||tr('Disconnected. Check Pico and your internet.','जडान छुट्यो। पिको र इन्टरनेट जाँच्नुहोस्।','Jadan chhutyo. Pico ra internet jaanchnuhos.'))
+function socketForLive(){return new WebSocket('ws://'+location.host+'/api/live')}
+function probeLive(){
+ const state=$('connectionState'),btn=$('checkService'),ws=socketForLive()
+ let finished=false
+ const end=result=>{if(finished)return;finished=true;state.textContent=result;btn.disabled=false;ws.close();clearTimeout(timer)}
+ const timer=setTimeout(()=>end(liveError()),20000)
+ state.textContent=tr('Connecting…','जोडिँदै…','Jodindai…');btn.disabled=true
+ ws.onopen=()=>ws.send(JSON.stringify({lang:'en'}))
+ ws.onmessage=e=>{const data=JSON.parse(e.data);end(data.ready?tr('Connected','जडान भयो','Jadan bhayo'):liveError(data.error))}
+ ws.onclose=()=>end(liveError())
+}
+function liveUI(){
+ return `<div id=liveBox><div class=row><b>${liveTitle()}</b><button type=button class=flat onclick="apiSettings()" aria-label="${apiTab()}">${icon('settings-2')}</button></div>
+ ${served?`<div id=liveIntro><small>${tr('Gemini receives your microphone audio and live messages. Camera is optional. API usage may incur charges.','जेमिनीलाई तपाईंको आवाज र सन्देश पठाइन्छ। क्यामेरा ऐच्छिक छ। शुल्क लाग्न सक्छ।','Gemini lai aawaj ra sandesh pathainchha. Camera aichchhik chha. Shulka lagna sakchha.')}</small><small>${pref().share?tr('Catalog sharing on','सामानको सूची पठाइन्छ','Suchi pathainchha'):tr('Catalog sharing off','सामानको सूची पठाइँदैन','Suchi pathaindaina')}</small>
+ <button type=button id=startLive class="primary wide" onclick="startLive()">${icon('audio-lines')}${tr('Start live voice','प्रत्यक्ष संवाद सुरु गर्नुहोस्','Live kura suru garnuhos')}</button></div>
+ <div id=liveSession hidden><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
+ <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
+ <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
+ <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
+ <div id=liveTranscript aria-live=polite></div></div><div id=liveStatus role=status></div>`:localHint()}</div>`
+}
+let call=null
+const streamStop=stream=>stream?.getTracks().forEach(track=>track.stop())
+function stopPlayback(c){
+ for(const src of c.audio){try{src.stop()}catch{}}
+ c.audio.clear();c.next=0
+}
+function stopLive(message=''){
+ const c=call
+ if(!c)return
+ call=null;clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
+ c.sender?.disconnect();c.source?.disconnect();stopPlayback(c);c.ctx?.close().catch(()=>{});c.ws?.close()
+ $('liveVideo').srcObject=null;$('liveVideo').hidden=true;$('liveSession').hidden=true;$('liveIntro').hidden=false;$('liveTranscript').replaceChildren()
+ $('liveStatus').textContent=message;$('pico').classList.remove('onair');$('talk').disabled=false
+ $('question').placeholder=shortSearch()
+}
+function playPcm(c,bytes){
+ if(!pref().voice&&pref().voice!==undefined)return
+ const a=new Int16Array(bytes),buf=c.ctx.createBuffer(1,a.length,24000)
+ buf.copyToChannel(Float32Array.from(a,x=>x/32768),0)
+ const source=c.ctx.createBufferSource();source.buffer=buf;source.connect(c.ctx.destination)
+ c.audio.add(source);source.onended=()=>c.audio.delete(source)
+ c.next=Math.max(c.next,c.ctx.currentTime+.025);source.start(c.next);c.next+=buf.duration
+}
+function transcript(c,who,text){
+ if(pref().captions===false||!text)return
+ const area=$('liveTranscript')
+ if(c.speaker!==who){
+  const line=document.createElement('p'),label=document.createElement('b')
+  label.textContent=who==='user'?tr('You','तपाईं','Tapai'):picoName()
+  line.append(label,document.createTextNode(''));area.append(line);c.speaker=who
+  if(area.children.length>10)area.firstChild.remove()
+ }
+ const node=area.lastChild.lastChild;node.data=(node.data+text).slice(-2400);area.scrollTop=area.scrollHeight
+}
+async function startLive(){
+ if(call||!served)return
+ if(rec)rec.abort()
+ window.speechSynthesis?.cancel()
+ const c=call={audio:new Set(),next:0,muted:false}
+ $('pico').classList.add('onair');$('liveSession').hidden=false;$('liveIntro').hidden=true;$('answer').replaceChildren()
+ $('liveStatus').textContent=tr('Connecting…','जोडिँदै…','Jodindai…')
+ $('liveCam').disabled=$('muteMic').disabled=$('talk').disabled=true
+ $('muteMic').innerHTML=icon('mic')+tr('Mute','मौन','Mute')
+ $('liveCam').innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw()
+ try{
+  c.ctx=new AudioContext({sampleRate:16000});await c.ctx.resume()
+  if(call!==c)return
+  const mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
+  if(call!==c){streamStop(mic);return}
+  c.mic=mic;mic.getAudioTracks()[0].onended=()=>{if(call===c)stopLive()}
+  const code=`class Sender extends AudioWorkletProcessor {
+   constructor(){super();this.chunk=new Int16Array(1024);this.i=0}
+   process(inputs){const data=inputs[0]?.[0];if(data)for(const v of data){
+    this.chunk[this.i++]=Math.max(-32768,Math.min(32767,v*32768))
+    if(this.i===1024){this.port.postMessage(this.chunk);this.i=0}
+   }return true}
+  }registerProcessor('pico-mic',Sender)`
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  try{await c.ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+  if(call!==c)return
+  c.source=c.ctx.createMediaStreamSource(mic);c.sender=new AudioWorkletNode(c.ctx,'pico-mic')
+  const ws=c.ws=socketForLive();ws.binaryType='arraybuffer'
+  c.timer=setTimeout(()=>{if(call===c&&!c.ready)stopLive(liveError())},25000)
+  ws.onopen=()=>{
+   if(call!==c)return ws.close()
+   const catalog=pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
+   ws.send(JSON.stringify({lang:['en','ne','ne-Latn'][lang],catalog}))
+  }
+  ws.onclose=()=>{if(call===c)stopLive(liveError())}
+  c.sender.port.onmessage=e=>{
+   if(call!==c||!c.ready||c.muted||ws.readyState!==1||ws.bufferedAmount>100000)return
+   const packet=new Uint8Array(1+e.data.byteLength);packet[0]=1;packet.set(new Uint8Array(e.data.buffer),1);ws.send(packet)
+  }
+  ws.onmessage=e=>{
+   if(call!==c)return
+   if(typeof e.data!=='string'){playPcm(c,e.data);return}
+   const m=JSON.parse(e.data)
+   if(m.error)return stopLive(liveError(m.error))
+   if(m.ready){
+    clearTimeout(c.timer);c.ready=true;c.source.connect(c.sender);c.sender.connect(c.ctx.destination)
+    $('liveCam').disabled=$('muteMic').disabled=false
+    $('question').placeholder=tr('Message Pico','पिकोलाई लेख्नुहोस्','Picolai lekhnuhos')
+    $('liveStatus').textContent=tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
+   }
+   if(m.interrupted)stopPlayback(c)
+   if(m.user)transcript(c,'user',m.user)
+   if(m.reply)transcript(c,'pico',m.reply)
+   if(m.complete)c.speaker=''
+  }
+ }catch{if(call===c)stopLive(tr('Cannot start audio. Check microphone access in Chrome or Edge.','माइक्रोफोनको अनुमति जाँच्नुहोस्।','Microphone ko anumati jaanchnuhos.'))}
+}
+function toggleMic(){
+ const c=call;if(!c?.ready)return
+ c.muted=!c.muted;c.mic.getAudioTracks()[0].enabled=!c.muted
+ if(c.muted&&c.ws.readyState===1)c.ws.send(JSON.stringify({endAudio:true}))
+ $('muteMic').innerHTML=icon(c.muted?'mic-off':'mic')+(c.muted?tr('Unmute','खोल्नुहोस्','Kholnuhos'):tr('Mute','मौन','Mute'))
+ $('liveStatus').textContent=c.muted?tr('Live · microphone muted','प्रत्यक्ष · माइक्रोफोन बन्द','Live · mic banda'):tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
+ draw()
+}
+async function toggleCam(){
+ const c=call;if(!c?.ready)return
+ const video=$('liveVideo'),button=$('liveCam')
+ if(c.cam){
+  clearInterval(c.frames);streamStop(c.cam);c.cam=null;video.srcObject=null;video.hidden=true
+  button.innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw();return
+ }
+ button.disabled=true
+ try{
+  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}},audio:false})
+  if(call!==c){streamStop(cam);return}
+  c.cam=cam;video.srcObject=cam;video.hidden=false;await video.play()
+  if(call!==c)return
+  button.innerHTML=icon('video-off')+tr('Stop video','रोक्नुहोस्','Roknuhos');draw()
+  const canvas=document.createElement('canvas')
+  function frame(){
+   if(call!==c||cam!==c.cam||video.readyState<2||c.ws.readyState!==1||c.ws.bufferedAmount>50000)return
+   const f=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight))
+   canvas.width=Math.round(video.videoWidth*f);canvas.height=Math.round(video.videoHeight*f)
+   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
+   canvas.toBlob(blob=>{if(blob&&c===call&&c.cam===cam&&c.ws.readyState===1)c.ws.send(new Blob([new Uint8Array([2]),blob]))},'image/jpeg',.72)
+  }
+  frame();c.frames=setInterval(frame,1050)
+  cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
+ }catch{if(call===c){streamStop(c.cam);c.cam=null;video.hidden=true;video.srcObject=null;$('liveStatus').textContent=tr('Camera unavailable. Voice session still active.','क्यामेरा उपलब्ध छैन। आवाज चालु छ।','Camera chalena. Aawaj chalu chha.')}}
+ finally{if(call===c)button.disabled=false}
+}
+window.addEventListener('pagehide',()=>stopLive())
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&call)stopLive()})
+
 function language(v){lang=+v;localStorage.setItem('psLang',lang);$('answer').replaceChildren();shell();render()}
 function shell(){
  document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
  <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
- <div id=answer role=status></div><div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
+ <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
  $('assistant').onsubmit=e=>{e.preventDefault();ask($('question').value)}
  $('photoSearch').title=t('Photo search')
 }
-function closePico(){if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
+function closePico(){stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
 function openPico(){
- if(!$('pico').open){$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
+ if(!$('pico').open){if($('liveStatus'))$('liveStatus').textContent='';$('answer').replaceChildren();$('question').value='';$('pico').showModal();$('pico').scrollTop=0}
 }
 function picoResult(title,body){
  openPico();$('answer').innerHTML='<div class=picoTitle>'+esc(title)+'</div>'+body;draw();$('pico').scrollTop=0
@@ -1134,7 +1353,7 @@ function setupImage(id,old,size){
 }
 function settings(){
  const x=db.shop||{}
- pop(t('Shop settings'),`<form id=shopForm>
+ pop(tr('Settings','सेटिङ','Settings'),settingsNav(0)+`<form id=shopForm>
  <div class=shophead>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Pasal Sathi'))}</b><small>${esc(dateToday())}</small></div></div>
  <div class=fields>${field('name',t('Shop name'),x.name,'maxlength=80')}${field('phone',t('Phone'),x.phone,'type=tel maxlength=30')}${field('address',t('Address'),x.address,'maxlength=140')}${field('cashier',t('Cashier'),db.cashier,'maxlength=60')}</div>
  ${field('note',tr('Receipt footer','रसिदको अन्तिम सन्देश','Rasidko antim sandesh'),x.note,'maxlength=180')}
@@ -1142,13 +1361,13 @@ function settings(){
  ${imagePicker('logo',tr('Shop logo','पसलको चिह्न','Pasal ko chinha'),tr('Shown on your receipts','रसिदमा देखिने चिह्न','Rasidma dekhine chinha'))}
  ${imagePicker('paymentQR',tr('Payment QR','भुक्तानी क्यूआर','Bhuktani QR'),tr('Upload your own code. Confirm payments separately.','आफ्नो क्यूआर राख्नुहोस्। रकम आएको छुट्टै जाँच्नुहोस्।','Aafno QR rakhnuhos. Rakam aayeko chhuttai jaanchnuhos.'))}
  <div class=formbar><button type=button onclick="exportFile()">${icon('download')}${t('Export')}</button><button class=primary>${icon('check')}${t('Save')}</button></div></form>`)
- const logo=setupImage('logo',x.logo,120),qr=setupImage('paymentQR',x.qr,720),form=$('shopForm')
+ $('modal').scrollTop=0;const logo=setupImage('logo',x.logo,120),qr=setupImage('paymentQR',x.qr,720),form=$('shopForm')
  form.elements.namedItem('name').oninput=e=>$('shopTitle').textContent=e.target.value||t('Pasal Sathi')
  form.onsubmit=e=>{
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const {cashier,...data}=Object.fromEntries(new FormData(form))
   if(!cart.length||ticket.cashier===db.cashier||!ticket.cashier)ticket.cashier=cashier
-  db.cashier=cashier;db.shop={...data,logo:logo(),qr:qr()};save();$('modal').close();render()
+  db.cashier=cashier;if(!cart.length)ticket.cashier=defaultCashier();db.shop={...data,logo:logo(),qr:qr()};save();$('modal').close();shell();render()
  }
 }
 function edit(id,draft={}){
@@ -1185,6 +1404,12 @@ function tell(message){
  let btn=document.createElement('button');btn.textContent='×';btn.ariaLabel=t('Close');btn.onclick=()=>closePico();$('answer').append(btn)
 }
 function ask(q){
+ if(call){
+  if(q.trim()&&call.ready&&call.ws.readyState===1){
+   transcript(call,'user',q.trim());call.ws.send(JSON.stringify({text:q.trim()}));$('question').value=''
+  }
+  return
+ }
  const s=norm(q);if(!s)return $('question').focus()
  if(voiceCommand(s))return
  const intents=[/today.?s sales|sales today|आजको बिक्री|aaja(?:ko)? bikri|आज कति बिक्री/,/low stock|कम मौज्दात|kam maujdat/,/best before|expir|मिति|म्याद|myad|miti/,/most demanded|most demand|बढी माग|धेरै माग|dherai maag|badhi maag/]
@@ -1213,9 +1438,9 @@ function listen(){
  if(rec)return rec.stop()
  rec=new R();rec.lang=lang?'ne-NP':'en-IN';let waiting=true
  $('talk').classList.add('listening');tell(t('Listening…'))
- rec.onresult=e=>{waiting=false;if(!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
- rec.onerror=()=>{waiting=false;if(!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
- rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting&&$('pico').open)tell(t('Try again.'))}
+ rec.onresult=e=>{waiting=false;if(call||!$('pico').open)return;$('question').value=e.results[0][0].transcript;ask($('question').value)}
+ rec.onerror=()=>{waiting=false;if(call||!$('pico').open)return;tell(t('Could not hear you. Check microphone permission and internet, or type.'))}
+ rec.onend=()=>{rec=null;$('talk').classList.remove('listening');if(waiting&&!call&&$('pico').open)tell(t('Try again.'))}
  rec.start()
 }
 Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
@@ -1422,7 +1647,7 @@ function requestForm(){
  $('request').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.requests.unshift({id:+f.get('id'),qty:+f.get('qty'),time:Date.now()});save();$('modal').close();render()}
 }
 let category='',historyMode=false
-const blankTicket=()=>({customer:'',phone:'',open:false,cashier:db.cashier||'',discount:'',method:'Cash',received:''})
+const blankTicket=()=>({customer:'',phone:'',open:false,cashier:defaultCashier(),discount:'',method:'Cash',received:''})
 let ticket=blankTicket()
 const cents=n=>Math.round((Number(n)+Number.EPSILON)*100)
 const gross=lines=>lines.reduce((s,l)=>s+cents(l.price)*l.qty,0)
@@ -1486,8 +1711,8 @@ function checkout(){
  if(!cart.length||c.invalid||c.change<0)return
  if(cart.some(l=>!get(l.id)||get(l.id).archived||get(l.id).stock<l.qty||get(l.id).price!==l.price||get(l.id).name!==l.name||get(l.id).unit!==l.unit)){alert(t('Inventory changed. Check or remove affected lines before checkout.'));return}
  for(let l of cart)get(l.id).stock-=l.qty
- db.cashier=ticket.cashier.trim()
- db.bills.unshift({time:Date.now(),lines:cart,shop:{...db.shop,qr:undefined,logo:undefined},phone:ticket.phone.trim(),customer:ticket.customer.trim(),cashier:db.cashier,method:ticket.method,discount:c.discount/100,paid:c.paid/100,change:c.change/100})
+ const soldBy=ticket.cashier.trim();if(!db.profile?.asCashier)db.cashier=soldBy
+ db.bills.unshift({time:Date.now(),lines:cart,shop:{...db.shop,qr:undefined,logo:undefined},phone:ticket.phone.trim(),customer:ticket.customer.trim(),cashier:soldBy,method:ticket.method,discount:c.discount/100,paid:c.paid/100,change:c.change/100})
  save();cart=[];ticket=blankTicket();go(5);receipt(0)
 }
 function voidBill(i){
@@ -1608,7 +1833,7 @@ function scan(){let refs=active().filter(x=>x.photo)
 pop('Photo search',refs.length?'<p>Photograph one product against a plain background. Confirm the closest match before using its price.</p><input style="width:100%" type=file accept="image/*" id=upload><div id=matches></div>':'<p>Add a reference photo to each item first. Use the pencil beside a product to edit it.</p><button onclick="modal.close();go(1)">Open inventory</button><button onclick="edit()">Add product with photo</button>')
 if(refs.length)$('upload').onchange=async e=>{let out=$('matches');out.textContent=t('Matching on this device…');try{let c=await photo(e.target.files[0]),v=await vector(c),scores=[];for(let x of refs){let img=new Image();img.src=x.photo;await img.decode();let u=await vector(img);scores.push([x,u.reduce((s,n,i)=>s+n*v[i],0)])}
 out.innerHTML='<p>Possible matches · tap to confirm</p>'+scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x])=>'<button onclick="modal.close();showItem('+x.id+')"><img class=pic src="'+x.photo+'">'+esc(nameOf(x))+'</button>').join('');translate(out);if(page!==5){let btn=document.createElement('button');btn.className='wide';btn.textContent=t('Add as new product');btn.onclick=()=>edit(null,{photo:c.toDataURL('image/jpeg',.8)});out.append(btn);translate(out)}}catch(err){console.error(err);out.textContent=t('Unable to compare this photo. Try a JPEG or search by name.')}}}
-$('pico').addEventListener('cancel',()=>{if(rec)rec.abort();window.speechSynthesis?.cancel()})
+$('pico').addEventListener('cancel',()=>{stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel()})
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
 shell();render()
 </script></body></html>
