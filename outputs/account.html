@@ -85,6 +85,70 @@ html:lang(ne) em{font-style:normal}
 }
 @keyframes morning{from{transform:translateY(45px);opacity:.4}}
 @keyframes enterShop{from{transform:translateY(6px);opacity:.6}}
+body.member{min-height:100svh;color:#294543;background:radial-gradient(circle at 2% 9%,#d9a524 0 11vw,transparent 11.1vw),radial-gradient(ellipse at 15% 0,#e7f3f2 0 69%,#cddfdf 69.1%)}
+.member main{width:min(1060px,100%);padding:0 24px 32px;max-width:none}
+.member header{height:80px;border:0}
+.member header svg{background:#385452;color:#fff}
+.member select{background:white;border:0;border-radius:30px}
+body.member .layout{max-width:100%;min-height:0;padding:12px 0}
+.member section{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,61fr);gap:0 26px;padding:0 26px 0 0;background:#dfebea;border:none;box-shadow:0 26px 44px -20px #25444259}
+.member .identity{display:flex;flex-direction:column;grid-column:1;grid-row:1/6;background:#3d5957;color:white;border-radius:23px;padding:34px 26px 24px;min-width:0;text-align:center;overflow:hidden}
+.member #intro:empty,.member #links:empty{display:none}
+.member #title{color:white;font-size:25px;letter-spacing:-.4px}
+#portrait{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 21px;border-radius:50%;background:#304b49;border:3px solid #405e5c;outline:2px solid #e3b649;color:#ffe29b;font-size:30px;font-weight:600}
+#who{color:#deedeb;margin:12px 0 24px;font-size:14px}
+#who strong,#who span{display:block}
+#who strong{font-size:18px;color:white}
+#who em{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:20px;background:#2e4947;color:#ffdb80;font-style:normal}
+.member #back,.member button[type=submit]{border-radius:32px;background:#e0b044;color:#233936;border:0;font-weight:700}
+.member #back:after{content:" →";display:inline-block;margin-left:10px}
+.member #logout{border-radius:32px;background:transparent;color:white;border:1px solid #8eaaa8}
+.member #logout:hover{background:#304c4a}
+.member details{text-align:left;padding:8px 4px;border-top:1px solid #ffffff36}
+.member summary{padding:12px 0;list-style:none;font-weight:600}
+.member summary:after{content:"+";float:right;color:#ffda7d}
+.member details[open] summary:after{content:"−"}
+.member details p,.member #googleHint{color:#e3efee}
+.member .identity :is(input,button:not(#logout)){color:#294543}
+.member section>:is(form,#team,#msg){grid-column:2;min-width:0}
+.member #team,.member form{border-radius:20px;background:white;padding:24px;margin:24px 0}
+.member #team{margin-bottom:0}
+.member #staff{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:20px}
+.member #staff:after{content:attr(data-count);background:#e3efed;border-radius:22px;padding:5px 15px;font-size:16px}
+.member .row{border-bottom:1px dashed #c9dbd8}
+.member .row:last-child{border:0;padding-bottom:0}
+.member .row button{border-radius:26px;color:#8c382b}
+.member #new{margin:0 0 18px;font-size:20px}
+.member input{border-radius:14px;background:#f1f6f5;border-color:#dce9e7}
+.member :focus-visible{outline:3px solid #bc8813;outline-offset:3px}
+.member #msg:not(:empty){margin:0 0 20px;background:#fff1ec;border-radius:14px;padding:12px}
+.member section:has(#team[hidden]){display:block;padding:0;max-width:460px;margin:auto}
+#signed{display:flex;flex-direction:column;flex:1}#ridge{display:block;width:calc(100% + 52px);height:auto;margin:auto -26px -24px;padding:0;background:none;border-radius:0}
+@media(max-width:760px){
+ .member main{padding:0 12px 18px;max-width:540px}
+ .member header{height:68px}
+ .member section{display:block;padding:0 0 12px}
+ .member .identity{padding:22px 18px 10px}
+ #portrait{width:56px;height:56px;margin-bottom:12px;font-size:24px}
+ .member #title{font-size:22px}
+ #who{margin:6px 0 16px}
+ #who em{margin-top:6px}
+ .member #team,.member form,.member #msg:not(:empty){margin:12px 12px 0;padding:18px}
+ #ridge{height:62px;width:calc(100% + 36px);margin:0 -18px -10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes accountIn{from{transform:translateY(10px);opacity:0}}
+ @keyframes sunrise{from{transform:translateY(42px);opacity:.2}}
+ .member .identity,.member #team,.member form,.member details[open]>:not(summary),.member .row{animation:accountIn .28s ease-out backwards}
+ .member #team{animation-delay:.05s}
+ .member form{animation-delay:.1s}
+ #ridge circle{animation:sunrise .85s ease-out backwards}
+ .member :is(button,#back,#back:after,input){transition:transform .18s,background-color .18s,box-shadow .18s}
+ .member #back:hover:after{transform:translateX(5px)}
+ .member :is(#back,button[type=submit]):hover{transform:translateY(-2px);background:#efc35d;box-shadow:0 5px 14px #172f3024}
+ .member button:active{transform:scale(.98)}
+}
+
 </style></head>
 <body><main><header><b><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg>Pasal Sathi</b>
 <select id="locale" aria-label="Language"><option>English</option><option>नेपाली</option><option>Global Nepali</option></select></header>
@@ -132,7 +196,7 @@ html:lang(ne) em{font-style:normal}
 </svg>
 
 <div id="tour"></div><p id="summary" aria-live="polite"></p></aside>
-<section><h1 id="title">Pasal Sathi</h1><p id="intro"></p>
+<section><div class="identity"><div id="portrait" aria-hidden="true" hidden></div><h1 id="title">Pasal Sathi</h1><p id="intro"></p>
 <div id="googleBox" hidden>
 <label id="linkPassword" hidden><span id="linkLabel"></span><input id="googlePassword" type="password" autocomplete="current-password"></label>
 <div id="googleButton"></div><button id="unlink" hidden></button>
@@ -143,12 +207,18 @@ html:lang(ne) em{font-style:normal}
 <path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.9 10.9 0 0 0 1 12c0 1.78.43 3.46 1.18 4.95l3.66-2.84Z"/>
 <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg><span id="setupLabel"></span></button>
 <small id="googleHint"></small><div id="or"></div></div>
-<div id="signed" hidden><p id="who"></p><a id="back" href="/"></a><nav><button id="logout"></button></nav>
+<div id="signed" hidden><p id="who"><strong></strong><span></span><em></em></p><a id="back" href="/"></a><nav><button id="logout"></button></nav>
 <details style="margin-top:18px"><summary id="recoveryTitle" style="cursor:pointer"></summary>
 <p id="instructions"></p><label><span id="currentLabel"></span><input id="current" type="password" autocomplete="current-password"></label>
-<button id="generate"></button><p><output id="savedCode" style="user-select:all"></output></p></details></div>
-<div id="team" hidden><h2 id="staff"></h2><div id="list"></div><h2 id="new"></h2></div>
-<form hidden>
+<button id="generate"></button><p><output id="savedCode" style="user-select:all"></output></p></details>
+<svg id="ridge" viewBox="0 0 360 114" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="262" cy="54" r="29" fill="#e2b046"/>
+<path fill="#688784" d="M0 87 54 41 87 65 154 9 224 72 257 60 303 83 360 41V114H0Z"/>
+<path fill="#dfedeb" d="m109 47 45-38 46 42-35-18-8 8-10-13-9 13-8-4Z"/>
+<path fill="#304b49" d="M0 64Q57 115 151 73T360 87V114H0Z"/>
+<path fill="#263f3e" d="M0 92Q86 71 182 96T360 72V114H0Z"/></svg></div></div>
+<div id="team" hidden><h2 id="staff"></h2><div id="list"></div></div>
+<form hidden><h2 id="new" hidden></h2>
 <label id="shopLabel"><span></span><input name="shop" required maxlength="80"></label>
 <label id="codeLabel"><span></span><input name="code" type="password" required autocomplete="off"></label>
 <label id="nameLabel"><span></span><input name="display_name" required maxlength="80" autocomplete="name"></label>
@@ -237,11 +307,17 @@ function draw(){
  document.documentElement.lang=['en','ne','ne-Latn'][$('locale').selectedIndex]
  const labels={recover:t('Reset password','पासवर्ड बदल्नुहोस्','Password badalnuhos'),login:t('Sign in','प्रवेश गर्नुहोस्','Sign in'),register:t('Register a new shop','नयाँ पसल दर्ता','Naya pasal darta'),claim:t('Set up my existing shop','पुरानो पसल जोड्नुहोस्','Purano pasal jodnuhos'),staff:t('Add cashier','क्यासियर थप्नुहोस्','Cashier thapnuhos')}
  $('title').textContent=me?t('My account','मेरो खाता','Mero khata'):labels[mode]
+ $('portrait').hidden=!me
+ $('new').hidden=mode!=='staff'
  $('signed').hidden=!me
  $('team').hidden=mode!=='staff'
  $('links').replaceChildren()
  if(me){
-  $('who').textContent=me.display_name+' · '+me.username+' · '+(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
+  $('portrait').textContent=Array.from(me.display_name.trim()||me.username)[0].toUpperCase()
+  $('who').querySelector('strong').textContent=me.display_name
+  $('who').querySelector('span').textContent=me.username
+  $('who').querySelector('em').textContent=(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
+  $('staff').dataset.count=staff.length
   $('back').textContent=t('Open shop','पसल खोल्नुहोस्','Pasal kholnuhos')
   $('logout').textContent=t('Sign out','बाहिरिनुहोस्','Sign out')
   $('recoveryTitle').textContent=t('Password recovery','पासवर्ड पुनःप्राप्ति','Password recovery')
