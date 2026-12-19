@@ -2,15 +2,34 @@
 
 ## PostgreSQL pilot on Windows
 
-Open **Start PostgreSQL.cmd**, keep the terminal open and enter its sign-in code in the browser at http://127.0.0.1:8766. The tab title includes PostgreSQL. The launcher on the configured pilot computer starts the private local cluster if necessary. This mode requires the ignored local configuration. Keep the work/postgres directory backed up and private.
+Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:8766 for the multi-user pilot. The original HTML and port 8765 still use independent browser storage and have no account system.
 
-The pilot starts with a separate empty shop. Use the Excel catalog transfer below to copy inventory after checking the preview. Existing sales, requests, photos and settings stay in the original browser. New saves in the pilot store the workspace in PostgreSQL. Every save uses a revision check. After a conflict or uncertain network result, verify the bill list before retrying a sale.
+### First sign-in
+
+- **Set up my existing shop** links the first owner login to the shop already configured on this computer. Enter the setup code from the current launcher window and choose a name, username and password. This preserves existing PostgreSQL stock and receipts. A second claim is rejected.
+- **Register a new shop** starts a different empty workspace with its own owner. Use the inventory transfer below if bringing a catalog over from browser storage. Historical browser records stay in that browser.
+- **Sign in** opens the shop associated with your username. Usernames are unique across this installation. Use 3–64 English letters, numbers or the symbols shown in the form. Passwords must be 12–256 characters. Keep a private copy in your password manager. The pilot has no password recovery yet.
+
+### Staff on a shared register
+
+Owners open **Account & staff** in the sidebar or mobile menu to create a cashier username and password. Use **Disable** to block a cashier on the next server request. Disabling keeps the original sales and reserves the username. Sign out before the next person uses the register. Use separate browser profiles for simultaneous sessions. Sessions last up to eight hours and end when the server restarts.
+
+| Action | Owner | Cashier |
+| --- | --- | --- |
+| Search active stock and scan products | Yes | Yes |
+| Complete sales and print the new receipt | Yes | Yes |
+| Change inventory, prices or shop settings | Yes | No |
+| View past bills, reports and customer history | Yes | No |
+| Void a sale or manage staff | Yes | No |
+| Use Gemini Live | Yes | No |
+
+The server records the signed-in operator on new sales. If a payment response is uncertain, ask the owner to check bill history before repeating a sale.
 
 Local Pico questions refresh the workspace. In **Pico & API**, opt into catalog sharing to let Gemini Live request up to five matching products at a time. Only product names, SKU, price, unit, stock, shelf and best-before fields are returned. Changes to sharing take effect on a new call.
 
 ### Checkout and upgrades
 
-Existing pilot databases created with migrations 001 through 003 need **db/004_register.sql** applied once by the database administrator. Restart the pilot and reload every open register tab before selling. This migration grants the provisioned owner roles permission to update product stock. It leaves existing receipts and quantities intact.
+For installations upgrading from Phase 2, install the updated requirements and apply **db/005_accounts.sql** once as the database administrator. Earlier pilots also need **db/004_register.sql** first. Restart the launcher after upgrades. Keep .env.pg and the local work/postgres directory private and backed up.
 
 Checkout and voids use POST /api/register. The server locks the shop workspace, checks its revision, validates quantities and prices, and calculates totals in paisa. It saves the receipt and changed product stock in the same transaction. A void restores the original quantities once. Generic workspace saves cannot replace receipts.
 
@@ -20,7 +39,7 @@ If the response is lost, the browser automatically retries once using the same r
 
 1. Install Python dependencies with `python -m pip install -r requirements.txt`. Prepare an empty, dedicated PostgreSQL database. Run the numbered SQL files in ../db in ascending order as an administrator.
 2. Supply the admin connection string through the temporary PASAL_ADMIN_DSN environment variable in a private shell. Run `python create_store.py` once, then clear that variable. Provisioning needs permission to create a login. Keep the generated .env.pg private. The runtime uses the newly created role.
-3. Start the pilot. Only the configured owner is supported. Keep the server on loopback. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting needs authenticated staff accounts, a separate sales ledger, incremental catalog writes and separate media storage.
+3. Start the pilot. Keep the server on loopback. Registration is available to anyone with local browser access. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting still needs HTTPS, shared session storage, account recovery, a separate sales ledger, incremental catalog writes and separate media storage.
 
 ## Browser storage mode on Windows
 
