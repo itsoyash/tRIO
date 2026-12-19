@@ -42,6 +42,29 @@ async def test():
 
     await pico.replies(Session(),socket,shop.lookup)
     assert stocks == [3,2]
+    assert pico.config('Zephyr',{},drafts=True).tools[0].function_declarations[0].name=='propose_product'
+    combined = pico.config('Zephyr',{},shop.lookup,True)
+    assert len(combined.tools[0].function_declarations)==2
+    assert pico.draft_fields({'price':140}) is None
+    assert pico.draft_fields({'name':'चीनी','stock':-1,'price':True})=={'name':'चीनी'}
+    messages = []
+    class DraftSession:
+        async def receive(self):
+            yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
+                function_calls=[types.FunctionCall(id='new',name='propose_product',
+                    args={'name':'Sample Tea','price':140,'store':'ignored'})]))
+            socket.closed = True
+
+        async def send_tool_response(self, function_responses):
+            assert function_responses[0].response=={'status':'pending_owner_review'}
+
+    async def receive_json(message):
+        messages.append(message)
+    socket = SimpleNamespace(closed=False,send_json=receive_json)
+    await pico.replies(DraftSession(),socket,drafts=True)
+    assert messages==[{'draft':{'name':'Sample Tea','price':140}}]
+    assert not shop.lookup('Sample Tea')
+    print('Pico proposal produced a review card without writing inventory')
     print('Live lookup refreshed across turns without sharing private fields')
 
 
