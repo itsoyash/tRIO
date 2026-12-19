@@ -1,4 +1,4 @@
-"""Provision an empty, dedicated owner pilot in a migrated PostgreSQL database."""
+﻿"""Provision an empty, dedicated owner pilot in a migrated PostgreSQL database."""
 import os
 from pathlib import Path
 import secrets
@@ -15,7 +15,7 @@ def provision(admin, name):
         conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
             sql.Identifier(role), sql.Literal(password)))
         for grant in ("SELECT ON stores, memberships",
-                      "SELECT,UPDATE ON workspaces", "SELECT,INSERT,DELETE ON products"):
+                      "SELECT,UPDATE ON workspaces", "SELECT,INSERT,DELETE,UPDATE(stock) ON products"):
             conn.execute(sql.SQL("GRANT " + grant + " TO {}").format(sql.Identifier(role)))
         store = conn.execute("INSERT INTO stores(name) VALUES (%s) RETURNING id",
                              (name,)).fetchone()[0]

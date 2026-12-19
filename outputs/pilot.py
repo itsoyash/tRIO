@@ -1,4 +1,4 @@
-"""Local PostgreSQL pilot. Keep the existing browser-only app independent."""
+﻿"""Local PostgreSQL pilot. Keep the existing browser-only app independent."""
 import asyncio
 import json
 import secrets
@@ -46,7 +46,10 @@ async def workspace(req):
             if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
                 raise web.HTTPForbidden()
             body = await req.json()
-            result = await asyncio.to_thread(shop.write, body['revision'], body['payload'])
+            if req.method == 'POST':
+                result = await asyncio.to_thread(shop.register, body)
+            else:
+                result = await asyncio.to_thread(shop.write, body['revision'], body['payload'])
         return web.json_response(result, headers=headers)
     except Conflict:
         raise web.HTTPConflict()
@@ -63,7 +66,7 @@ def application(shop):
     a['code'] = secrets.token_hex(8)
     a['busy'] = asyncio.Lock()
     a.add_routes([web.get('/',pico.home),web.post('/',pico.home),
-                  web.get('/api/workspace',workspace),web.put('/api/workspace',workspace),
+                  web.post('/api/register',workspace),web.get('/api/workspace',workspace),web.put('/api/workspace',workspace),
                   web.get('/api/live',pico.live),web.get('/api/status',pico.status)])
     return a
 

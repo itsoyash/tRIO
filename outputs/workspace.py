@@ -1,4 +1,4 @@
-"""Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
+﻿"""Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
 import uuid
 from decimal import Decimal
 from contextlib import contextmanager
@@ -8,8 +8,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 
-class Conflict(Exception):
-    pass
+from register import Conflict, apply
 
 
 class Workspace:
@@ -66,6 +65,26 @@ class Workspace:
                     (store_id,id,sku,name,nepali,roman,unit,price_paisa,stock,shelf,best_before)
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", rows)
             return new
+
+    def register(self, request):
+        with self.connection() as conn:
+            state = conn.execute("""SELECT revision,payload FROM workspaces
+                WHERE store_id=%s FOR UPDATE""", (self.store,)).fetchone()
+            if not state:
+                raise PermissionError
+            index, changes = apply(state, request)
+            if changes:
+                for key, stock in changes.items():
+                    product = uuid.uuid5(self.store, str(key))
+                    result = conn.execute("""UPDATE products SET stock=%s
+                        WHERE store_id=%s AND id=%s AND NOT archived""",
+                        (stock, self.store, product))
+                    if result.rowcount != 1:
+                        raise Conflict
+                state['revision'] += 1
+                conn.execute("""UPDATE workspaces SET revision=%s,payload=%s
+                    WHERE store_id=%s""", (state['revision'], Jsonb(state['payload']),self.store))
+            return dict(state, index=index)
 
     def lookup(self, term):
         if not isinstance(term, str) or not 1 <= len(term.strip()) <= 120:
