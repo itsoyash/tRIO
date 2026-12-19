@@ -11,10 +11,11 @@ Tests use a fresh browser profile and in-memory PostgreSQL via PGlite. They do n
 
 ## PostgreSQL pilot
 
-Install outputs/requirements.txt. Set PASAL_TEST_DSN to a disposable empty database with role creation privileges. Run these in order with port 8766 free.
+Install outputs/backup-requirements.txt, which includes the app dependencies. Set PASAL_TEST_DSN to a disposable empty database with role creation privileges. Run these in order with port 8766 free.
 
     python tests/workspace_test.py
     python tests/accounts_test.py
+    python tests/backup_test.py
     python tests/hosted_test.py
     python tests/live_lookup.py
     python tests/pilot_browser.py

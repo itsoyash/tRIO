@@ -2,6 +2,8 @@
 
 ## PostgreSQL pilot on Windows
 
+For local backup, preview and restore, see [Encrypted shop backups](../LOCAL-HANDOFF.md#encrypted-postgresql-shop-backups).
+
 Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:8766 for the multi-user pilot. The original HTML and port 8765 still use independent browser storage and have no account system.
 
 ### First sign-in
