@@ -1817,7 +1817,10 @@ function ask(q){
  const intents=[/today.?s sales|sales today|आजको बिक्री|aaja(?:ko)? bikri|आज कति बिक्री/,/low stock|कम मौज्दात|kam maujdat/,/best before|expir|मिति|म्याद|myad|miti/,/most demanded|most demand|बढी माग|धेरै माग|dherai maag|badhi maag/]
  const intent=intents.findIndex(re=>re.test(s))
  if(intent!==-1)return quickAnswer(intent)
- const matches=active().filter(x=>[x.name,x.np,x.roman,x.sku].some(w=>w&&(s.includes(norm(w))||norm(w).includes(s))))
+ const tokens=new Set(s.split(/[\s?।,!]+/).map(w=>w.replace(/\.$/,'')))
+ const items=active(),exact=items.find(x=>norm(x.sku)===s)
+ if(exact)return explain(exact)
+ const matches=items.filter(x=>(x.sku&&tokens.has(norm(x.sku)))||[x.name,x.np,x.roman].some(w=>w&&(s.includes(norm(w))||norm(w).includes(s))))
  if(matches.length===1)return explain(matches[0])
  if(!matches.length){
   const words=s.split(/[\s?।,]+/).filter(w=>w.length>1)
@@ -2258,6 +2261,12 @@ function readCode(){
 function toolsRow(){return dateNotice()}
 function voiceCommand(s){
  s=s.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[।.!?]+$/,'')
+ // Interpret number words only in the quantity slot, preserving product names.
+ const numbers='एक दुई तीन चार पाँच छ सात आठ नौ दस एघार बाह्र तेह्र चौध पन्ध्र सोह्र सत्र अठार उन्नाइस बीस'.split(' ')
+ s=s.replace(/\s+(\S+?)(?:\s*वटा)?(?=\s+(?:थप्नुहोस्|थप्नुहोस|थप|घटाउनुहोस्|घटाउ|price|mulya|मूल्य|मुल्य)(?:\s|$))/g,(phrase,word)=>{
+  const qty=numbers.indexOf(word==='दश'?'दस':word==='पांच'?'पाँच':word)+1
+  return qty?' '+qty:/^\d+$/.test(word)?' '+word:phrase
+ })
  let m=s.match(/^(?:new|नयाँ|naya)\s+(.+?)\s+(\d+)\s+(?:price|mulya|मूल्य|मुल्य)\s+(\d+(?:\.\d+)?)$/)
  if(m){edit(null,{name:m[1],np:m[1],stock:+m[2],price:+m[3]});return true}
  m=s.match(/^(add|remove)\s+(.+?)\s+(\d+)$/)
