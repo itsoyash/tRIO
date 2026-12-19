@@ -1,0 +1,19 @@
+[Unit]
+Description=Temporary Cloudflare URL for the shop
+After=network-online.target
+Wants=network-online.target
+Conflicts=trio-tunnel.service
+StartLimitIntervalSec=600
+StartLimitBurst=4
+
+[Service]
+User=ubuntu
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8080
+ExecStartPost=+/usr/local/sbin/trio-quick-host
+Restart=always
+RestartSec=20
+TimeoutStartSec=75
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

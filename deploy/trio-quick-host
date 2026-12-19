@@ -1,0 +1,16 @@
+#!/bin/bash
+# Only accept a hostname from this instance of cloudflared. Never log app secrets.
+set -eu
+for attempt in {1..30}; do
+  host=$(journalctl -q --no-pager -o cat "_SYSTEMD_INVOCATION_ID=$INVOCATION_ID" "_PID=$MAINPID" |
+    grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' | head -1 || true)
+  if [[ $host =~ ^https://([a-z0-9-]+\.trycloudflare\.com)$ ]]; then
+    next=${BASH_REMATCH[1]}
+    sed -i "s/^WEBSITE_HOSTNAME=.*/WEBSITE_HOSTNAME=$next/" /etc/trio.env
+    systemctl restart trio.service
+    echo "Shop URL $host"
+    exit 0
+  fi
+  sleep 2
+done
+exit 1
