@@ -1318,7 +1318,8 @@ const picoSymbol=`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" h
 const picoName=()=>tr('Pico','पिको','Pico')
 const shortSearch=()=>tr('Find a product','सामान खोज्नुहोस्','Saman khojnuhos')
 const bestDate=()=>tr('Best before','उत्तम प्रयोग मिति','Uttam prayog miti')
-const serviceURL='http://127.0.0.1:8765',served=location.origin===serviceURL
+const postgres=location.origin==='http://127.0.0.1:8766'
+const serviceURL='http://127.0.0.1:8765',served=postgres||location.origin===serviceURL
 const pref=()=>db.picoPrefs||{}
 const picoLanguage=()=>pref().replyLanguage==='en'?'en':'ne'
 const voiceLabel=()=>tr('Pico reply language','पिकोको जवाफको भाषा','Pico ko jawafko bhasha')
@@ -1344,13 +1345,13 @@ function profileSettings(){
  <p class=note>${tr('This profile is local. It does not create an online account.','यो विवरण स्थानीय हो। अनलाइन खाता बन्दैन।','Yo local profile ho. Online khata bandaina.')}</p>
  ${saveBtn()}</form>`)
  const avatar=setupImage('avatar',p.picture,144)
- $('profileForm').onsubmit=e=>{
+ $('profileForm').onsubmit=async e=>{
   e.preventDefault();if(e.target.querySelector('[data-busy]'))return
   const f=new FormData(e.target),name=f.get('name').trim()
   if(!name)return e.target.elements.namedItem('name').focus()
   db.profile={name,email:f.get('email').trim(),asCashier:f.has('asCashier'),picture:avatar()}
   if(!cart.length)ticket.cashier=defaultCashier()
-  save();$('modal').close();language(f.get('locale'))
+  await save();$('modal').close();language(f.get('locale'))
  }
  $('modal').scrollTop=0
 }
@@ -1367,7 +1368,7 @@ function apiSettings(){
  <details><summary>${tr('API configuration','एपीआई जडान','API configuration')}</summary><p class=note>${tr('Pico reads the existing server configuration. To change it, set GEMINI_API_KEY, GEMINI_MODEL and MOON_VOICE_NAME in the private .env file beside pico.py. Changes apply to new sessions.','पिकोले सर्भरको सेटिङ प्रयोग गर्छ। परिवर्तन गर्न pico.py सँगै रहेको निजी .env फाइलमा GEMINI_API_KEY, GEMINI_MODEL र MOON_VOICE_NAME राख्नुहोस्।','Pico le server settings prayog garchha. Naya configuration ko lagi pico.py najikako .env ma GEMINI_API_KEY, GEMINI_MODEL ra MOON_VOICE_NAME rakhnu hos.')}</p></details>
  ${saveBtn()}</form>`)
  $('modal').scrollTop=0
- $('apiForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={replyLanguage:f.get('replyLanguage'),share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};save();$('modal').close();shell();draw()}
+ $('apiForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={replyLanguage:f.get('replyLanguage'),share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};await save();$('modal').close();shell();draw()}
  const c=$('apiForm').elements
  c.captions.onchange=()=>{if(!c.captions.checked)c.voice.checked=true}
  c.voice.onchange=()=>{if(!c.voice.checked)c.captions.checked=true}
@@ -1607,12 +1608,12 @@ function paymentMessage(c){
 
 function shell(){
  $('pico').dataset.mode="lookup"
- document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')
+ document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')+(postgres?' · PostgreSQL':'')
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
  ${picoTabs()}<form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${tr('Quick item lookup','सामान खोज्न बोल्नुहोस्','Saman khojna bolnuhos')}" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
- $('assistant').onsubmit=e=>{e.preventDefault();ask($('question').value)}
+ $('assistant').onsubmit=async e=>{e.preventDefault();ask($('question').value)}
  $('photoSearch').title=t('Photo search')
 }
 function closePico(){stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel();$('pico').close()}
@@ -1754,11 +1755,11 @@ function settings(){
  <div class=formbar><button type=button onclick="exportFile()">${icon('download')}${t('Export')}</button><button class=primary>${icon('check')}${t('Save')}</button></div></form>`)
  $('modal').scrollTop=0;const logo=setupImage('logo',x.logo,120),qr=setupImage('paymentQR',x.qr,720),form=$('shopForm')
  form.elements.namedItem('name').oninput=e=>$('shopTitle').textContent=e.target.value||t('Pasal Sathi')
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const {cashier,...data}=Object.fromEntries(new FormData(form))
   if(!cart.length||ticket.cashier===db.cashier||!ticket.cashier)ticket.cashier=cashier
-  db.cashier=cashier;if(!cart.length)ticket.cashier=defaultCashier();db.shop={...data,logo:logo(),qr:qr()};save();$('modal').close();shell();render()
+  db.cashier=cashier;if(!cart.length)ticket.cashier=defaultCashier();db.shop={...data,logo:logo(),qr:qr()};await save();$('modal').close();shell();render()
  }
 }
 function itemError(name,message){
@@ -1794,7 +1795,7 @@ function edit(id,draft={}){
  const form=$('item'),pic=setupImage('ref',x.photo,380)
  const update=()=>$('valuation').textContent=money(+form.elements.price.value*+form.elements.stock.value)
  form.oninput=update;update()
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const y={...x,...Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])),photo:pic(),edited:true}
   y.price=+y.price;y.stock=+y.stock;y.minimum=+y.minimum;y.np=y.np||y.name
@@ -1804,7 +1805,7 @@ function edit(id,draft={}){
   const unitError=exists&&unitChangeError(x,y.unit)
   if(unitError)return itemError('unit',unitError)
   if(exists)Object.assign(x,y);else db.items.unshift(y)
-  save();$('modal').close();category='';go(page===5?5:1)
+  await save();$('modal').close();category='';go(page===5?5:1)
   if(e.submitter?.value==='next')edit(null,{unit:y.unit,category:y.category,shelf:y.shelf})
  }
 }
@@ -1814,12 +1815,16 @@ function tell(message){
  $('answer').textContent=message
  let btn=document.createElement('button');btn.textContent='×';btn.ariaLabel=t('Close');btn.onclick=()=>closePico();$('answer').append(btn)
 }
-function ask(q){
+async function ask(q){
  if(call){
   if(q.trim()&&call.ready&&call.ws.readyState===1){
    transcript(call,'user',q.trim());call.ws.send(JSON.stringify({text:q.trim()}));$('question').value=''
   }
   return
+ }
+ if(postgres){
+  if(writing)return
+  try{await readWorkspace()}catch{return tell(tr('Cannot check current stock.','मौज्दात जाँच्न सकिएन।','Stock jaanchna sakiena.'))}
  }
  const s=norm(q);if(!s)return $('question').focus()
  if(voiceCommand(s))return
@@ -1839,7 +1844,7 @@ function ask(q){
  pop(t('Search results'),matches.map(x=>'<button data-user onclick="modal.close();explain(get('+x.id+'))">'+esc(nameOf(x))+'</button>').join(' '))
 }
 function explain(x){
- db.recent=[x.id,...db.recent.filter(i=>i!==x.id)].slice(0,4);save()
+ db.recent=[x.id,...db.recent.filter(i=>i!==x.id)].slice(0,4);if(!postgres)save()
  const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
  picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
@@ -1873,16 +1878,16 @@ const headings=['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Catego
 
 
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=x=>'<i data-lucide="'+x+'"></i>',draw=()=>lucide.createIcons(),key='pasalSathi1',day=86400000
-let stored=localStorage.getItem(key)
+let revision=0,writing=false,stored=postgres?null:localStorage.getItem(key)
 let db=JSON.parse(stored||'null')||{items:[],recent:[],requests:[],bills:[]}
 db.requests??=[]
 for(let x of db.items)if(!x.unit){x.unit=x.emoji||'piece';x.emoji='📦'}
 function nextId(){return db.items.reduce((id,x)=>Math.max(id,x.id+1),Date.now())}
 function isLow(x){return x.stock>0&&x.stock<=Number(x.minimum||0)}
-function adjust(id,delta){
+async function adjust(id,delta){
  const x=get(id)
  if(!x||x.archived||x.stock+delta<0||!Number.isSafeInteger(x.stock+delta))return
- x.stock+=delta;x.edited=true;save();render()
+ x.stock+=delta;x.edited=true;await save();render()
  $('announce').textContent=nameOf(x)+' · '+t('Stock')+' '+digits(x.stock)
  const next=document.querySelector('[data-itemid="'+id+'"] .stepper button:'+(delta>0||!x.stock?'last':'first')+'-child')
  const target=next||document.querySelector('.stockFilters [aria-pressed=true]')
@@ -1896,7 +1901,24 @@ function stockCell(x){
 function catalogEmpty(){return '<div class=empty>'+boxes+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
 let page=0,period=7,results=null,cart=[]
 const pages=['Overview','Inventory','Bills','Sales','Photo search','Quick POS','Demand'],colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>(gross(b.lines)-cents(b.discount||0))/100,money=n=>tr('Rs. ','रु. ','Rs. ')+digits(Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))
-function save(){
+async function save(){
+ if(postgres){
+  if(writing)throw Error('Write pending')
+  writing=true
+  document.body.inert=true
+  try{
+   const response=await fetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,payload:db}),signal:AbortSignal.timeout(20000)})
+   if(!response.ok)throw Error(String(response.status))
+   revision=(await response.json()).revision
+   document.body.inert=false
+   writing=false
+  }catch(err){
+   alert(err.message==='409'?t('Inventory changed in another tab. Reload to use the latest data.'):tr('Save unconfirmed. Check bills and stock before retrying.','बचत पुष्टि भएन। फेरि प्रयास गर्नुअघि बिल र मौज्दात जाँच्नुहोस्।','Save pakka bhaena. Bill ra stock jaanchnuhos.'))
+   location.reload()
+   throw err
+  }
+  return
+ }
  const current=localStorage.getItem(key)
  if(current!==stored){alert(t('Inventory changed in another tab. Reload to use the latest data.'));location.reload();throw Error('Outdated inventory')}
  try{const next=JSON.stringify(db);localStorage.setItem(key,next);stored=next}
@@ -1927,7 +1949,7 @@ function dockCart(){
 }
 matchMedia('(max-width:720px)').addEventListener('change',()=>{if(page===5){mobile=false;render()}})
 
-function clearDemo(){if(confirm(t('Remove sample bills and unused sample products? Edited or sold products will stay.'))){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>!b.demo&&b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];save();go(0)}}
+async function clearDemo(){if(confirm(t('Remove sample bills and unused sample products? Edited or sold products will stay.'))){cart=[];db.requests=db.requests.filter(r=>!r.demo);db.items=db.items.filter(x=>!db.bills.filter(b=>b.demo).some(b=>b.lines.some(l=>l.id===x.id))||x.edited||db.requests.some(r=>r.id===x.id)||db.bills.some(b=>!b.demo&&b.lines.some(l=>l.id===x.id)));db.bills=db.bills.filter(b=>!b.demo);db.recent=[];await save();go(0)}}
 function showItem(id){if(page===5){historyMode=false;addCart(id);return}stockFilter="all";catalogPage=0;const x=get(id);results=[x];page=1;$('q').value=nameOf(x);render();explain(x)}
 function search(commit){catalogPage=0;if(page!==1)stockFilter='all';let s=$('q').value.toLowerCase().trim();if(page!==5)page=1;else if(s){category='';historyMode=false;}$('answer').innerHTML='';const exactCode=s&&active().find(x=>norm(x.sku)===s);results=exactCode?[exactCode]:s?active().filter(x=>[x.name,x.np,x.roman,x.shelf,x.sku,x.category].some(t=>norm(t).includes(s))||[x.name,x.np].join(' ').toLowerCase().split(/\s+/).some(w=>w.length>1&&s.split(/\s+/).includes(w))):null;if(commit&&s){let exact=active().find(x=>norm(x.sku)===s);if(exact){showItem(exact.id);return}if(voiceCommand(s))return}if(commit&&results?.length===1)showItem(results[0].id);else render()}
 $('q').oninput=()=>search(false);$('q').onkeydown=e=>{if(e.key==='Enter')search(true)}
@@ -1936,9 +1958,9 @@ function pop(title,h){$('modal').setAttribute('aria-label',t(title));if($('pico'
 async function photo(file){let img=await createImageBitmap(file,{resizeWidth:320});let c=document.createElement('canvas');c.width=c.height=224;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);img.close();return c}
 function active(){return db.items.filter(x=>!x.archived)}
 function norm(t){return String(t??'').trim().toLowerCase()}
-function archive(id){
+async function archive(id){
  if(!confirm(t('Remove this product from inventory? Past bills and requests are retained.')))return
- get(id).archived=true;cart=cart.filter(x=>x.id!==id);db.recent=db.recent.filter(i=>i!==id);save();$('modal').close();go(1)
+ get(id).archived=true;cart=cart.filter(x=>x.id!==id);db.recent=db.recent.filter(i=>i!==id);await save();$('modal').close();go(1)
 }
 function stats(){
  const now=Date.now(),today=new Date().setHours(0,0,0,0),since=startOfPeriod()
@@ -1986,7 +2008,7 @@ function moveCatalog(n){catalogPage+=n;render();document.querySelector('main').s
 function detailsFor(id){
  const x=get(id)
  if(!x||x.archived)return
- db.recent=[id,...db.recent.filter(i=>i!==id)].slice(0,4);save()
+ db.recent=[id,...db.recent.filter(i=>i!==id)].slice(0,4);if(!postgres)save()
  const row=(label,value)=>`<div><small>${label}</small><b data-user>${esc(value)}</b></div>`
  pop(t('Item details'),`<div class=detailIntro>${picture(x,'previewItem')}<div><h2 data-user>${esc(nameOf(x))}</h2><p data-user>${esc([x.category,x.sku].filter(Boolean).join(' · '))}</p>${badge(x)}</div></div>
  <div class=specs>${row(t('Price'),money(x.price)+' / '+measure(x.unit))}${row(t('Stock'),digits(x.stock)+' '+measure(x.unit))}${row(t('Shelf'),x.shelf)}${row(t('Low-stock level'),digits(x.minimum||0))}${x.bestBefore?row(bestDate(),digits(x.bestBefore)):''}${row(t('Stock value'),money(x.stock*x.price))}</div>
@@ -2142,10 +2164,10 @@ function showQR(){
 function demandView(d){
  return `<div class="row tools">${picker()}<button onclick="exportFile()">Download Excel</button><button class=primary onclick="requestForm()">Log unmet demand</button></div><div class=metrics>${leaders(d)}${metric('Missed sales',d.rows.reduce((s,r)=>s+r.missed,0),'Unfilled units')}${metric('Restock soon',d.orders.length,'Products short this week')}</div><div class=grid><div>${demandRanks(d)}<section><h3>Unfilled requests · all dates</h3>${db.requests.map((r,i)=>`<div class="row entry"><div><b>${esc(nameOf(get(r.id)))} × ${r.qty}</b><small>${r.demo?tr('Sample · ','नमुना · ','Namuna · '):''}${dateOf(r.time)}</small></div><button onclick="removeRequest(${i})">Undo</button></div>`).join('')||'<p class=note>No requests logged.</p>'}</section></div>${recommendations(d)}</div>`
 }
-function removeRequest(i){if(confirm(t('Remove this request from demand?'))){db.requests.splice(i,1);save();render()}}
+async function removeRequest(i){if(confirm(t('Remove this request from demand?'))){db.requests.splice(i,1);await save();render()}}
 function requestForm(){
  pop('Log unmet demand',`<form id=request><p>Record only the amount you could not sell. For a new product, first add it with zero stock.</p><label>Product<select required name=id><option value="">Choose product</option>${active().map(x=>`<option value="${x.id}">${esc(nameOf(x))} (${esc(measure(x.unit))})</option>`).join('')}</select></label><label>Unfilled quantity<input required name=qty type=number min=1 max=1000000 value=1></label><button class=primary>Save request</button></form>`)
- $('request').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.requests.unshift({id:+f.get('id'),qty:+f.get('qty'),time:Date.now()});save();$('modal').close();render()}
+ $('request').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);db.requests.unshift({id:+f.get('id'),qty:+f.get('qty'),time:Date.now()});await save();$('modal').close();render()}
 }
 let category='',historyMode=false
 const blankTicket=()=>({customer:'',phone:'',open:false,cashier:defaultCashier(),discount:'',method:'Cash',received:''})
@@ -2208,21 +2230,21 @@ function setCount(i,n){
  render()
 }
 function clearTicket(){if(cart.length&&!confirm(t('Clear this bill?')))return;cart=[];mobile=false;ticket=blankTicket();render()}
-function checkout(){
+async function checkout(){
  const c=calculate()
  if(!cart.length||c.invalid||c.change<0)return
  if(cart.some(l=>!get(l.id)||get(l.id).archived||get(l.id).stock<l.qty||get(l.id).price!==l.price||get(l.id).name!==l.name||get(l.id).unit!==l.unit)){alert(t('Inventory changed. Check or remove affected lines before checkout.'));return}
  for(let l of cart)get(l.id).stock-=l.qty
  const soldBy=ticket.cashier.trim();if(!db.profile?.asCashier)db.cashier=soldBy
  db.bills.unshift({time:Date.now(),lines:cart,shop:{...db.shop,qr:undefined,logo:undefined},phone:ticket.phone.trim(),customer:ticket.customer.trim(),cashier:soldBy,method:ticket.method,discount:c.discount/100,paid:c.paid/100,change:c.change/100})
- save();cart=[];ticket=blankTicket();go(5);receipt(0)
+ await save();cart=[];ticket=blankTicket();go(5);receipt(0)
 }
-function voidBill(i){
+async function voidBill(i){
  const b=db.bills[i]
  if(b.voided||!confirm(t('Void this bill and return items to stock?')))return
  for(const l of b.lines){const x=get(l.id);if(!x||x.archived||l.unit&&x.unit!==l.unit)return alert(t('An item is missing or its unit has changed. Check inventory first.'))}
  for(const l of b.lines)get(l.id).stock+=l.qty
- b.voided=Date.now();save();render();receipt(i)
+ b.voided=Date.now();await save();render();receipt(i)
 }
 function receipt(i){
  const b=db.bills[i],shop=b.shop||db.shop||{}
@@ -2247,7 +2269,7 @@ function readCode(){
  const stop=()=>stream?.getTracks().forEach(t=>t.stop())
  $('modal').addEventListener('close',stop,{once:true})
  function use(code){let x=active().find(x=>x.sku&&norm(x.sku)===norm(code));if(!x){feedback.textContent=t('No matching SKU.');return false}stop();$('modal').close();addCart(x.id);return true}
- $('codeForm').onsubmit=e=>{e.preventDefault();use($('codeText').value)}
+ $('codeForm').onsubmit=async e=>{e.preventDefault();use($('codeText').value)}
  $('cam').onclick=async()=>{
   try{
    if(!window.BarcodeDetector)throw Error()
@@ -2285,7 +2307,7 @@ function voiceCommand(s){
  if(matches.length!==1){tell(t('Use the exact item name to update stock.'));return true}
  let x=matches[0],v=x.stock+(m?(m[1]==='add'?1:-1)*Number(m[3]):(/^(थप|thap)/.test(n[3])?1:-1)*Number(n[2]))
  if(!Number.isSafeInteger(v)||v<0){tell(t('Invalid stock quantity.'));return true}
- if(confirm(x.name+' · '+x.stock+' → '+v+' '+x.unit+'?')){x.stock=v;x.edited=true;save();go(1)}
+ if(confirm(x.name+' · '+x.stock+' → '+v+' '+x.unit+'?')){x.stock=v;x.edited=true;save().then(()=>go(1))}
  return true
 }
 function importForm(){
@@ -2316,7 +2338,7 @@ function importForm(){
     codes.add(norm(x.sku))
    }
    out.innerHTML=`<p>${t('New')} ${digits(changes.length-updates)} · ${t('Updated')} ${digits(updates)}</p><div class=scroll style="max-height:220px"><table><tr><th>Item</th><th>Price</th><th>Stock</th></tr>${changes.map(x=>`<tr><td>${esc(nameOf(x))}</td><td>${money(x.price)}</td><td>${get(x.id)?get(x.id).stock+' → ':''}${x.stock}</td></tr>`).join('')}</table></div><button class="primary wide" id=apply>Confirm import</button>`
-   translate(out);$('apply').onclick=()=>{for(let x of changes){if(get(x.id))Object.assign(get(x.id),x);else db.items.push(x)}save();$('modal').close();go(1)}
+   translate(out);$('apply').onclick=async ()=>{for(let x of changes){if(get(x.id))Object.assign(get(x.id),x);else db.items.push(x)}await save();$('modal').close();go(1)}
   }catch(err){out.textContent=err.message}
  }
 }
@@ -2345,6 +2367,31 @@ if(refs.length)$('upload').onchange=async e=>{let out=$('matches');out.textConte
 out.innerHTML='<p>Possible matches · tap to confirm</p>'+scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x])=>'<button onclick="modal.close();showItem('+x.id+')"><img class=pic src="'+x.photo+'">'+esc(nameOf(x))+'</button>').join('');translate(out);if(page!==5){let btn=document.createElement('button');btn.className='wide';btn.textContent=t('Add as new product');btn.onclick=()=>edit(null,{photo:c.toDataURL('image/jpeg',.8)});out.append(btn);translate(out)}}catch(err){console.error(err);out.textContent=t('Unable to compare this photo. Try a JPEG or search by name.')}}}
 $('pico').addEventListener('cancel',()=>{stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel()})
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
-shell();render()
+async function readWorkspace(){
+ const startRevision=revision
+ const response=await fetch('/api/workspace',{cache:'no-store'})
+ if(!response.ok)throw Error('Workspace unavailable')
+ const state=await response.json()
+ if(writing||startRevision!==revision)throw Error("Changed during lookup")
+ if(state.revision!==revision){
+  db=state.payload
+  revision=state.revision
+  results=null
+  if(!cart.length)ticket=blankTicket()
+ }
+}
+async function boot(){
+ if(postgres){
+  document.body.inert=true
+  try{await readWorkspace()}
+  catch{
+   document.body.textContent=tr('Cannot load shop. Restart the pilot and reload.','पसल खोल्न सकिएन। सेवा फेरि सुरु गर्नुहोस्।','Pasal khulena. Service feri chalaunuhos.')
+   return
+  }
+  document.body.inert=false
+ }
+ shell();render()
+}
+boot()
 </script></body></html>
 
