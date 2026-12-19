@@ -41,7 +41,7 @@ async def access(req, handler):
         user = None
         if entry and entry['expires'] > time.monotonic():
             user = await asyncio.to_thread(req.app['accounts'].get, entry['id'])
-        if not user:
+        if not user or user['credential_version'] != entry['version']:
             sessions.pop(token,None)
             if req.path in ('/','/account'):
                 return await account_page(req)
@@ -51,7 +51,7 @@ async def access(req, handler):
             if context != entry['context']:
                 raise web.HTTPUnauthorized()
         if user['role'] != 'owner' and req.path not in (
-                '/', '/account','/api/session','/api/logout','/api/workspace','/api/register'):
+                '/', '/account','/api/session','/api/logout','/api/recovery','/api/workspace','/api/register'):
             raise web.HTTPForbidden()
         req['user'] = user
         req['context'] = entry['context']
@@ -83,6 +83,8 @@ async def auth(req):
     async with req.app['hash_slots']:
         if mode == 'login':
             user = await asyncio.to_thread(accounts.authenticate,form)
+        elif mode == 'recover':
+            user = await asyncio.to_thread(accounts.recover,form)
         elif mode in ('claim','register'):
             if mode == 'claim' and not secrets.compare_digest(
                     str(form.get('code','')).encode(),req.app['code'].encode()):
@@ -95,10 +97,18 @@ async def auth(req):
         if sessions[key]['expires'] <= now or key == req.cookies.get(COOKIE):
             sessions.pop(key,None)
     token = secrets.token_urlsafe(32)
-    sessions[token] = dict(id=user['id'],context=secrets.token_hex(16),expires=now+8*3600)
+    sessions[token] = dict(id=user['id'],version=user['credential_version'],context=secrets.token_hex(16),expires=now+8*3600)
     result = reply({'ok':True})
     result.set_cookie(COOKIE,token,httponly=True,samesite='Strict',max_age=8*3600)
     return result
+
+
+async def issue_recovery(req):
+    body = await req.json()
+    async with req.app['hash_slots']:
+        code = await asyncio.to_thread(req.app['accounts'].issue_recovery,
+                                       req['user'],body['password'])
+    return reply({'code':code})
 
 
 async def session(req):
@@ -172,7 +182,7 @@ def application(shop):
     a['code'] = secrets.token_hex(8)
     a['busy'] = asyncio.Lock()
     a.add_routes([web.get('/',pico.home),web.get('/account',account_page),
-                  web.post('/api/auth',auth),web.get('/api/session',session),
+                  web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),
                   web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),
                   web.post('/api/register',workspace),web.get('/api/workspace',workspace),
                   web.put('/api/workspace',workspace),web.get('/api/live',pico.live),

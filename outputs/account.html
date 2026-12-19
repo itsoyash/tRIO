@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pasal Sathi · Account</title>
 <style>
@@ -23,7 +23,10 @@ nav{display:grid;gap:8px;margin-top:12px}p,small{color:#49665e;overflow-wrap:any
 <body><main><header><b><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg>Pasal Sathi</b>
 <select id="locale" aria-label="Language"><option>English</option><option>नेपाली</option><option>Global Nepali</option></select></header>
 <section><h1 id="title">Pasal Sathi</h1>
-<div id="signed" hidden><p id="who"></p><a id="back" href="/"></a><nav><button id="logout"></button></nav></div>
+<div id="signed" hidden><p id="who"></p><a id="back" href="/"></a><nav><button id="logout"></button></nav>
+<details style="margin-top:18px"><summary id="recoveryTitle" style="cursor:pointer"></summary>
+<p id="instructions"></p><label><span id="currentLabel"></span><input id="current" type="password" autocomplete="current-password"></label>
+<button id="generate"></button><p><output id="savedCode" style="user-select:all"></output></p></details></div>
 <div id="team" hidden><h2 id="staff"></h2><div id="list"></div><h2 id="new"></h2></div>
 <form hidden>
 <label id="shopLabel"><span></span><input name="shop" required maxlength="80"></label>
@@ -41,7 +44,7 @@ const t=(...labels)=>labels[$('locale').selectedIndex]
 $('locale').onchange=()=>{localStorage.setItem('psLang',$('locale').selectedIndex);draw()}
 function draw(){
  document.documentElement.lang=['en','ne','ne-Latn'][$('locale').selectedIndex]
- const labels={login:t('Sign in','प्रवेश गर्नुहोस्','Sign in'),register:t('Register a new shop','नयाँ पसल दर्ता','Naya pasal darta'),claim:t('Set up my existing shop','पुरानो पसल जोड्नुहोस्','Purano pasal jodnuhos'),staff:t('Add cashier','क्यासियर थप्नुहोस्','Cashier thapnuhos')}
+ const labels={recover:t('Reset password','पासवर्ड बदल्नुहोस्','Password badalnuhos'),login:t('Sign in','प्रवेश गर्नुहोस्','Sign in'),register:t('Register a new shop','नयाँ पसल दर्ता','Naya pasal darta'),claim:t('Set up my existing shop','पुरानो पसल जोड्नुहोस्','Purano pasal jodnuhos'),staff:t('Add cashier','क्यासियर थप्नुहोस्','Cashier thapnuhos')}
  $('title').textContent=me?t('My account','मेरो खाता','Mero khata'):labels[mode]
  $('signed').hidden=!me
  $('team').hidden=mode!=='staff'
@@ -50,6 +53,10 @@ function draw(){
   $('who').textContent=me.display_name+' · '+me.username+' · '+(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
   $('back').textContent=t('Open shop','पसल खोल्नुहोस्','Pasal kholnuhos')
   $('logout').textContent=t('Sign out','बाहिरिनुहोस्','Sign out')
+  $('recoveryTitle').textContent=t('Password recovery','पासवर्ड पुनःप्राप्ति','Password recovery')
+  $('instructions').textContent=t('Save this single-use code privately. A new code replaces the previous one.','यो एकपटक प्रयोग गर्न मिल्ने कोड सुरक्षित राख्नुहोस्। नयाँ कोड लिएपछि पुरानो चल्दैन।','Yo code surakshit rakhnuhos. Naya code liye pachhi purano chaldaina.')
+  $('currentLabel').textContent=t('Current password','हालको पासवर्ड','Ahileko password')
+  $('generate').textContent=t('Generate recovery code','कोड बनाउनुहोस्','Code banaunuhos')
   $('staff').textContent=t('Cashiers','क्यासियरहरू','Cashier haru')
   $('new').textContent=labels.staff
   $('list').replaceChildren()
@@ -60,17 +67,17 @@ function draw(){
    button.onclick=async()=>{if(confirm(button.textContent+' '+x.username+'?')){const list=await request('team',{disable:x.id});if(list){staff=list;draw()}}}
    row.append(name,button);$('list').append(row)
   }
- }else for(const m of ['login','register','claim'].filter(m=>m!==mode)){
+ }else for(const m of ['login','register','claim','recover'].filter(m=>m!==mode)){
   const b=document.createElement('button');b.textContent=labels[m]
   b.onclick=()=>{form.reset();mode=m;$('msg').textContent='';draw()};$('links').append(b)
  }
  form.hidden=!!me&&mode!=='staff'
  const field=(id,show,label)=>{const l=$(id+'Label');l.hidden=!show;l.querySelector('input').disabled=!show;l.firstElementChild.textContent=label}
  field('shop',mode==='register',t('Shop name','पसलको नाम','Pasal ko naam'))
- field('code',mode==='claim',t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
- field('name',mode!=='login',t('Full name','पूरा नाम','Pura naam'))
+ field('code',mode==='claim'||mode==='recover',mode==='recover'?t('Recovery code','पुनःप्राप्ति कोड','Recovery code'):t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
+ field('name',mode!=='login'&&mode!=='recover',t('Full name','पूरा नाम','Pura naam'))
  field('user',true,t('Username','प्रयोगकर्ता नाम','Username'))
- field('pass',true,t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
+ field('pass',true,mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
  form.elements.password.autocomplete=mode==='login'?'current-password':'new-password'
  form.querySelector('button').textContent=labels[mode]
 }
@@ -88,6 +95,13 @@ form.onsubmit=async e=>{
  const result=await request(me?'team':'auth',{mode,...Object.fromEntries(new FormData(form))})
  b.disabled=false
  if(result){form.reset();if(!me)return location.replace('/');staff=result;draw()}
+}
+$('generate').onclick=async()=>{
+ $('generate').disabled=true
+ const result=await request('recovery',{password:$('current').value})
+ $('current').value=''
+ $('savedCode').textContent=result?.code||''
+ $('generate').disabled=false
 }
 $('logout').onclick=async()=>{if(await request('logout',{}))location.replace('/')}
 ;(async()=>{me=await request('session');if(me?.role==='owner'){mode='staff';staff=await request('team')||[]}draw()})()

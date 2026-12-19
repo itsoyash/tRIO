@@ -36,6 +36,15 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(service.get(clerk['id']),clerk)
         with self.assertRaises(PermissionError):
             service.staff(clerk)
+        code = service.issue_recovery(clerk,form['password'])
+        updated = dict(username='clerk',code=code,password=secrets.token_urlsafe())
+        recovered = service.recover(updated)
+        self.assertEqual(recovered['credential_version'],1)
+        self.assertEqual(service.authenticate(updated),recovered)
+        with self.assertRaises(PermissionError):
+            service.recover(updated)
+        with self.assertRaises(PermissionError):
+            service.authenticate(dict(form,username='clerk'))
         service.staff(owner,clerk['id'])
         self.assertIsNone(service.get(clerk['id']))
 

@@ -1,11 +1,12 @@
 """Shop sign-in and owner-managed staff accounts for the local pilot."""
 import re
+import secrets
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from workspace import Workspace
 
 hasher = PasswordHasher()
-identity = "id::text,store_id::text,username,display_name,role"
+identity = "id::text,store_id::text,username,display_name,role,credential_version"
 
 
 def label(value):
@@ -67,6 +68,42 @@ class Accounts:
         except VerifyMismatchError:
             raise PermissionError from None
         return row
+
+    def issue_recovery(self, user, password):
+        verified = self.authenticate(dict(username=user['username'],password=password))
+        if verified != user:
+            raise PermissionError
+        code = secrets.token_urlsafe(24)
+        encoded = hasher.hash(code)
+        with self.home.connection() as conn:
+            result = conn.execute("""UPDATE shop_accounts SET recovery_hash=%s
+                WHERE id=%s AND enabled AND credential_version=%s""",
+                (encoded,user['id'],user['credential_version']))
+            if not result.rowcount:
+                raise PermissionError
+        return code
+
+    def recover(self, form):
+        username, password = credentials(form)
+        code = form['code']
+        if not isinstance(code,str) or len(code) != 32:
+            raise PermissionError
+        with self.home.connection() as conn:
+            row = conn.execute("""SELECT recovery_hash FROM shop_accounts
+                WHERE username=%s AND enabled""",(username,)).fetchone()
+            if not row or not row['recovery_hash']:
+                raise PermissionError
+            try:
+                hasher.verify(row['recovery_hash'],code)
+            except VerifyMismatchError:
+                raise PermissionError from None
+            changed = conn.execute(f"""UPDATE shop_accounts SET password_hash=%s,
+                recovery_hash=NULL,credential_version=credential_version+1
+                WHERE username=%s AND enabled AND recovery_hash=%s RETURNING {identity}""",
+                (hasher.hash(password),username,row['recovery_hash'])).fetchone()
+            if not changed:
+                raise PermissionError
+            return changed
 
     def get(self, account_id):
         with self.home.connection() as conn:
