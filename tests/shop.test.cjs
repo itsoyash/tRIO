@@ -31,3 +31,26 @@ test('Pico matches complete SKUs and confirms spoken Nepali quantities', async t
     assert.equal(await page.evaluate(q => {ask(q);return get(1).stock},command), expected)
   }
 })
+
+test('sales and unmet demand protect units in forms and imports', async t => {
+  const page = await shop(t)
+  assert.equal(await page.evaluate(() => {
+    const rice = get(1)
+    if (unitChangeError(rice,'packet')) return false
+    db.requests.push({id:1,time:Date.now(),qty:2})
+    if (!unitChangeError(rice,'packet') || unitChangeError(rice,'kg')) return false
+    db.requests = []
+    db.bills.push({time:Date.now(),lines:[{...rice,qty:2}]})
+    edit(1)
+    $('item').elements.unit.value = 'packet'
+    $('item').requestSubmit()
+    return Boolean($('itemFeedback')?.textContent.includes('history'))
+  }),true)
+  await page.evaluate(() => {$('modal').close();importForm()})
+  await page.locator('#file').setInputFiles({
+    name:'stock.csv', mimeType:'text/csv',
+    buffer:Buffer.from('Item,Nepali,Price NPR,Stock,Unit,Shelf\nRice,चामल,90,10,packet,S')
+  })
+  await page.locator('#preview').filter({hasText:'history'}).waitFor()
+  assert.deepEqual(await page.evaluate(() => [get(1).unit,get(1).stock,!!$('apply')]),['kg',3,false])
+})

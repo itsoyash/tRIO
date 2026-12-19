@@ -1772,6 +1772,13 @@ function itemError(name,message){
  field.addEventListener('input',()=>{error.remove();field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby')},{once:true})
  field.focus();field.scrollIntoView({block:'center'})
 }
+function unitChangeError(x,unit){
+ if(!x||x.unit===unit)return ''
+ if(db.bills.some(b=>b.lines.some(l=>l.id===x.id))||db.requests.some(r=>r.id===x.id)){
+  return tr('This item has sales or demand history. Add a separate item for the new unit.','यो सामानको बिक्री वा मागको अभिलेख छ। नयाँ एकाइका लागि छुट्टै सामान थप्नुहोस्।','Yo saman ko bikri wa maag ko abhilekh chha. Naya ekai ko lagi chhuttai saman thapnuhos.')
+ }
+ return ''
+}
 function edit(id,draft={}){
  const exists=!!get(id),x=get(id)||{id:nextId(),unit:tr('piece','गोटा','gota'),minimum:db.shop?.minimum||'',...draft}
  const input=(k,l,attrs='')=>field(k,t(l),x[k],attrs)
@@ -1794,6 +1801,8 @@ function edit(id,draft={}){
   for(const k of ['name','unit','shelf'])if(!y[k])return itemError(k,tr('Enter a value.','विवरण लेख्नुहोस्।','Bibaran lekhnuhos.'));if(!Number.isSafeInteger(y.stock)||!Number.isSafeInteger(y.minimum)||!Number.isSafeInteger(cents(y.price)*Math.max(1,y.stock)))return itemError(!Number.isSafeInteger(y.minimum)?'minimum':'stock',t('Enter a valid stock count.'))
   if(y.sku&&active().some(z=>z.id!==y.id&&norm(z.sku)===norm(y.sku)))return itemError('sku',t('This SKU already belongs to another item.'))
   if(active().some(z=>z.id!==y.id&&norm(z.name)===norm(y.name)))return itemError('name',t('Item already exists. Edit that item instead.'))
+  const unitError=exists&&unitChangeError(x,y.unit)
+  if(unitError)return itemError('unit',unitError)
   if(exists)Object.assign(x,y);else db.items.unshift(y)
   save();$('modal').close();category='';go(page===5?5:1)
   if(e.submitter?.value==='next')edit(null,{unit:y.unit,category:y.category,shelf:y.shelf})
@@ -2293,6 +2302,8 @@ function importForm(){
     let [name,np,p,q,unit,shelf]=idx.map(j=>String(row[j]).trim()),price=Number(p),stock=Number(q);np=np||name
     if(!name||!np||!p||!q||!unit||!shelf||!Number.isFinite(price)||price<0||!Number.isSafeInteger(stock)||stock<0||seen.has(norm(name)))throw Error(t('Invalid or duplicate item in row')+' '+(i+2))
     seen.add(norm(name));let x=active().find(y=>norm(y.name)===norm(name));if(x)updates++
+    const unitError=unitChangeError(x,unit)
+    if(unitError)throw Error(name+' · '+unitError)
     const field=(h,old)=>headers.includes(h)?String(row[headers.indexOf(h)]??'').trim():old
     const bestBefore=parseBest(field('best before',x?.bestBefore||'')),roman=field('roman',x?.roman||''),sku=field('sku',x?.sku||''),category=field('category',x?.category||''),minimum=Number(field('minimum',x?.minimum||0))
     if(!Number.isSafeInteger(minimum)||minimum<0)throw Error(t('Invalid minimum in row')+' '+(i+2))
