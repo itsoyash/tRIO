@@ -224,6 +224,13 @@ async def issue_recovery(req):
     return reply({'code':code})
 
 
+async def product(req):
+    rows = await asyncio.to_thread(req['workspace'].product,int(req.match_info['item']))
+    if not rows:
+        raise web.HTTPNotFound()
+    return reply(rows[0])
+
+
 async def session(req):
     user = dict(req['user'],store_id=req['active'],context=req['context'])
     if req.query.get('bootstrap')=='1':
@@ -472,7 +479,7 @@ def application(shop, *, sharing=False):
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),
                   web.post('/api/move',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),
-                  web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),
+                  web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),web.get('/api/product/{item}',product),
                   web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),
                   web.post('/api/register',workspace),web.get('/api/workspace',workspace),
                   web.put('/api/workspace',workspace),web.get('/api/live',pico.live),

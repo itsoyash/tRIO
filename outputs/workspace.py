@@ -1,5 +1,7 @@
 """Owner-only PostgreSQL pilot. Never accept store or principal from the browser."""
 import uuid
+import re
+from difflib import SequenceMatcher
 from decimal import Decimal
 from contextlib import contextmanager
 
@@ -110,14 +112,39 @@ class Workspace:
                     WHERE store_id=%s""", (state['revision'], Jsonb(state['payload']),self.store))
             return dict(state, index=index)
 
+    def product(self, item_id):
+        if type(item_id) is not int:
+            return []
+        with self.connection() as conn:
+            return conn.execute("""SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+                FROM products WHERE store_id=%s AND id=%s AND NOT archived""",
+                (self.store,uuid.uuid5(self.store,str(item_id)))).fetchall()
+
     def lookup(self, term):
         if not isinstance(term, str) or not 1 <= len(term.strip()) <= 120:
             return []
         with self.connection() as conn:
-            return conn.execute("""WITH q AS (SELECT lower(trim(%s::text)) AS term)
+            matches = conn.execute("""WITH q AS (SELECT lower(trim(%s::text)) AS term)
                 SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
                 FROM products,q WHERE store_id=%s AND NOT archived AND
                 (lower(sku)=term OR strpos(lower(name),term)>0 OR
                  strpos(lower(nepali),term)>0 OR strpos(lower(roman),term)>0)
                 ORDER BY (lower(sku)=term) DESC NULLS LAST, name LIMIT 5""",
                 (term,self.store)).fetchall()
+            if matches or len(term.strip())<4:
+                return matches
+            # Speech can split compound names. Rank candidates without changing the catalog.
+            words = [w for w in re.split(r'[\s.,?!।-]+',term.casefold()) if len(w)>=3]
+            if not words:
+                return []
+            rows = conn.execute("""SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+                FROM products WHERE store_id=%s AND NOT archived AND
+                EXISTS(SELECT 1 FROM unnest(%s::text[]) w WHERE
+                    strpos(lower(name),w)>0 OR strpos(lower(nepali),w)>0 OR strpos(lower(roman),w)>0)
+                ORDER BY name LIMIT 100""",(self.store,words)).fetchall()
+        phrase = ''.join(words)
+        def score(row):
+            return max(SequenceMatcher(None,phrase,''.join((row[k] or '').casefold().split())).ratio()
+                       for k in ('name','nepali','roman'))
+        ranked = sorted(((score(r),r) for r in rows),key=lambda x:-x[0])
+        return [dict(r,possible_match=True) for s,r in ranked if s>=0.6][:5]

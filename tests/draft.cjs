@@ -64,6 +64,14 @@ const assert=require('node:assert/strict')
   await p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)
   assert.ok(await p.evaluate(()=>active()[0].photo.startsWith('data:image/jpeg;base64,')))
   assert.deepEqual(await p.evaluate(()=>active().map(x=>[x.price,x.stock])),[[140,4]])
+  assert.equal(await p.evaluate(async()=>await matchPhoto(active()[0].photo)),await p.evaluate(()=>active()[0].id))
+  assert.equal(await p.evaluate(async()=>{
+    const img=new Image();img.src=active()[0].photo;await img.decode()
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height
+    c.getContext('2d').drawImage(img,0,0)
+    return matchPhoto(c.toDataURL('image/jpeg',.87))
+  }),await p.evaluate(()=>active()[0].id))
+  assert.equal(await p.evaluate(async()=>(await (await shopFetch('/api/product/'+active()[0].id)).json()).price_paisa),14000)
   if(process.env.RACK_DEMO){
    p.setDefaultTimeout(45000)
    await p.evaluate(async()=>{db.items[0].name=db.items[0].np='Pin holder';await save();go(1)})

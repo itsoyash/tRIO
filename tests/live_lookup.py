@@ -64,6 +64,14 @@ async def test():
     await pico.replies(DraftSession(),socket,drafts=True)
     assert messages==[{'draft':{'name':'Sample Tea','price':140}}]
     assert not shop.lookup('Sample Tea')
+    data['items'].append(dict(id=4,name='Chromart Glasses',price=1000,unit='piece',stock=1))
+    shop.write(2,data)
+    assert shop.lookup('Chrome smart glasses')[0]['price_paisa']==100000
+    async def camera():
+        return shop.product(4)
+    fc=types.FunctionCall(id='pic',name='lookup_product',args={'term':'camera','camera':True})
+    reply=await pico.product_response(fc,shop.lookup,camera)
+    assert reply.response['matches'][0]['price_npr']==1000
     print('Pico proposal produced a review card without writing inventory')
     print('Live lookup refreshed across turns without sharing private fields')
 
