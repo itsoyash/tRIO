@@ -75,12 +75,17 @@ const assert=require('node:assert/strict')
    console.log(await p.locator('#rackNote').innerText())
    assert.equal(await p.locator('.rackHit').count(),1)
    await p.click('.rackHit')
+   if(process.env.RACK_STUB){
+    await p.locator('#rackPhoto').click({position:{x:70,y:70}})
+    await p.fill('#landmark','By the notebooks')
+   }
    await p.click('#saveRack')
    await p.waitForFunction(()=>!document.querySelector('#modal').open&&!document.body.inert)
    await p.reload()
    await p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)
    await p.evaluate(()=>ask('Where is the pin holder?'))
    await p.locator('#answer .rackPin').waitFor()
+   if(process.env.RACK_STUB)assert.match(await p.evaluate(()=>active()[0].shelf),/By the notebooks/)
    console.log(await p.evaluate(()=>[active()[0].shelf,db.racks[0].hits[0].box]))
    if(process.env.RACK_SCREENSHOT)await p.locator('#answer .rackPreview').screenshot({path:process.env.RACK_SCREENSHOT})
   }
