@@ -673,6 +673,36 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
 #rail:has(.staffLink) nav button{min-height:clamp(41px,5.25vh,52px);justify-content:flex-start}
 #rail:has(.staffLink) nav svg{width:20px;flex:none}
 @media(max-height:850px){#rail:has(.staffLink) .brand{padding:14px;margin-bottom:8px}#rail:has(.staffLink) .brand :is(svg,img){width:48px;height:48px}}
+#top .stockBell{position:relative;padding:0;width:42px;min-height:42px;flex:none;border:0;background:#e3eeea;color:#264d48;border-radius:50%;justify-content:center}
+.stockBell b{position:absolute;right:-4px;top:-5px;background:#ebbd53;color:#263e3a;border-radius:20px;font-size:11px;line-height:18px;min-width:18px;padding:0 4px}
+.alertTabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.alertTabs [aria-pressed=true]{background:#395855;color:white}
+.alertsPage .stockAlert{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,auto) 20px;align-items:center;text-align:left;gap:14px;padding:16px 0;border:0;border-top:1px solid #dae7e4;border-radius:0;width:100%}
+.alertsPage .stockAlert{background:transparent;white-space:normal}
+.stockAlert>span:not(.thumb)>:is(b,small){display:block;line-height:1.4}
+.stockAlert small{font-size:13px;margin-top:3px;background:transparent!important}
+.stockAlert span:last-of-type{text-align:right}.stockAlert span{min-width:0;overflow-wrap:anywhere}.stockAlert .low{color:#85590e}.stockAlert .out{color:#aa422b}
+#content .trendCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;background:#385653;color:#fff;margin-bottom:16px}
+.trendCards small{color:#e2eeeb;display:block;font-size:13px}.trendCards strong{display:block;color:#ffda81;font-size:clamp(19px,2vw,26px);margin:6px 0;line-height:1.25;overflow-wrap:anywhere}
+.revenueRank{min-width:0}.revenueRank>div{margin-top:14px}.revenueRank b{min-width:0;overflow-wrap:anywhere}.revenueRank progress{display:block;appearance:none;border:0;border-radius:8px;height:7px;margin:7px 0;width:100%;overflow:hidden}
+.revenueRank progress::-webkit-progress-bar{background:#e6eeec}.revenueRank progress::-webkit-progress-value{background:#47716a;border-radius:6px}.revenueRank:last-child progress::-webkit-progress-value{background:#d4a23e}
+body[data-page="3"] #content .metrics section:first-child{background:#385653!important;color:white}
+body[data-page="3"] #content .metrics section:first-child :is(strong,div){color:white}
+body[data-page="3"] #content .metrics section:first-child strong{color:#ffda81}
+#content .metrics strong,.logline b,.payrow b{overflow-wrap:anywhere;white-space:normal}
+#top>div,#content .split>*,#content .metrics>*,.logline>div{min-width:0}
+.ticket #discount{width:100%;min-width:0;color:#233e3c;background:white}
+@media(max-width:1050px){#content .trendCards{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){
+ #top .stockBell{width:34px;min-height:34px}#top .stockBell svg{width:18px}
+ #top:has(.stockBell)>.row{gap:8px}#top:has(.stockBell) h1{overflow-wrap:anywhere;font-size:17px}
+ #top:has(.stockBell) .langwrap #language{max-width:98px}
+ .alertsPage .stockAlert{grid-template-columns:36px minmax(0,1fr) minmax(0,35%) 14px;gap:8px}
+ .alertsPage .stockAlert :is(img,.thumb){width:36px;height:36px}
+ #content .trendCards{gap:14px;padding:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #content .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rankingGrid{grid-template-columns:1fr}
+}
 #shopPanel{margin:auto 0 auto auto;padding:0;border:0;width:min(820px,100vw);max-width:100%;height:100dvh;max-height:100dvh;background:#e7efed;border-radius:22px 0 0 22px;overflow:hidden;color:#203e3b}
 #shopPanel[open]{display:flex;flex-direction:column}
 #shopPanel::backdrop{background:#122a2a66}
@@ -1765,7 +1795,7 @@ function showDraft(c,draft,photo=draftPhoto(c)){
     return
    }
    const id=nextId()
-   db.items.unshift({id,name,np:name,sku,shelf,stock,price,unit,photo,minimum:0,emoji:'📦',edited:true})
+   db.items.unshift({id,name,np:name,sku,shelf,stock,price,unit,photo,minimum:Number(db.shop?.minimum||0),emoji:'📦',edited:true})
    await save()
    if(postgres){
     const product=await (await shopFetch('/api/product/'+id,{cache:'no-store'})).json()
@@ -2094,8 +2124,8 @@ function toggleUnits(){
 }
 function chooseUnit(n){$('item').elements.unit.value=groceryUnits[n][lang];toggleUnits()}
 function unitChoices(){return `<div id=units hidden>${groceryUnits.map((u,i)=>`<button type=button onclick="chooseUnit(${i})">${u[lang]}</button>`).join('')}</div>`}
-function compactHome(){
- const d=stats(),items=active(),soon=dateNotice(),count=db.bills.filter(b=>!b.voided&&b.time>=new Date().setHours(0,0,0,0)).length
+function compactHome(d){
+ const items=active(),soon=dateNotice(),count=db.bills.filter(b=>!b.voided&&b.time>=new Date().setHours(0,0,0,0)).length
  const small=(sym,label,v,action)=>`<button class=summaryLink onclick="${action}">${icon(sym)}<div><small>${label}</small><b data-user>${esc(v)}</b></div>${icon('chevron-right')}</button>`
  return `<div class=compactHome><div class=balance>${landscape}<div class=row><span>${t('Today’s sales')}</span></div><strong>${money(d.daily)}</strong><div class=row><span>${t('Bills')} · ${digits(count)}</span><button onclick="go(5)">${icon('plus')}${t('New sale')}</button></div></div>${soon}
  <div class=homeShort><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button><button onclick="scan()">${icon('scan-line')}${t('Photo search')}</button></div>
@@ -2113,7 +2143,7 @@ function manageShop(tab){
  panel.id='shopPanel'
  const title=[tr('Stores','पसलहरू','Pasal'),t('Stock'),tr('Staff','कर्मचारी','Karmachari')][tab]
  panel.setAttribute('aria-label',title)
- panel.innerHTML='<div><strong>'+esc(title)+' · '+esc(db.shop.name)+'</strong><button aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">×</button></div><iframe title="'+esc(title)+'" src="/manage?tab='+tab+'"></iframe>'
+ panel.innerHTML='<div><strong>'+esc(title)+' · '+esc(db.shop?.name||t('Shop'))+'</strong><button aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">×</button></div><iframe title="'+esc(title)+'" src="/manage?tab='+tab+'"></iframe>'
  panel.onclose=()=>{panel.remove();syncShop()}
  document.body.append(panel)
  panel.showModal()
@@ -2123,11 +2153,30 @@ function phoneMenu(){
  const list=[0,5,1,2,3,6]
  pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="manageShop(0)">'+icon('store')+esc(db.shop?.name)+' · '+tr('Stores','पसलहरू','Pasal')+'</button><button onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button><button onclick="location.assign(&quot;/account&quot;)">'+icon('users')+tr('My account','मेरो खाता','Mero khata')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
+function bell(){
+ if(isCashier()||page===5)return ''
+ const n=active().filter(x=>x.stock===0||isLow(x)).length
+ return '<button class="stockBell" aria-label="'+t('Alerts')+' · '+digits(n)+'" onclick="go(7)">'+icon('bell')+(n?'<b>'+digits(n)+'</b>':'')+'</button>'
+}
+let alertFilter='all'
+function alertItem(id){
+ go(1)
+ results=[get(id)]
+ $('q').value=nameOf(get(id))
+ render()
+}
+function alertPage(d){
+ const items=d.rows.filter(x=>!x.archived&&(x.stock===0||isLow(x))).sort((a,b)=>a.stock-b.stock||b.demand-a.demand)
+ const shown=items.filter(x=>alertFilter==='all'||stateOf(x)===alertFilter)
+ return '<section class="alertsPage"><div class=row><h3>'+tr('Stock notifications','मौज्दात सूचना','Stock suchana')+'</h3><small>'+esc(db.shop?.name||t('Shop'))+'</small></div><div class=alertTabs>'+
+ ['all','out','low'].map((k,i)=>'<button aria-pressed="'+(alertFilter===k)+'" onclick="alertFilter=&quot;'+k+'&quot;;render()">'+[t('All'),noneLeft(),t('Low stock')][i]+' · '+digits(items.filter(x=>!i||stateOf(x)===k).length)+'</button>').join('')+'</div>'+
+ (shown.map(x=>'<button class=stockAlert onclick="alertItem('+x.id+')">'+picture(x)+'<span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.shelf||x.sku||measure(x.unit))+' · '+tr('Alert at','सीमा','Sima')+' '+digits(x.minimum||0)+'</small></span><span><b>'+digits(x.stock)+' '+esc(measure(x.unit))+'</b><small class="'+stateOf(x)+'">'+stockName(x)+'</small></span>'+icon('chevron-right')+'</button>').join('')||'<p class=note>'+tr('No stock alerts here.','मौज्दातको कुनै सूचना छैन।','Stock suchana chhaina.')+'</p>')+'</section>'
+}
 function frame(){
  phoneBar()
  const link=(i,symbol)=>`<button class="${page===i?'active':''}" onclick="go(${i})">${icon(symbol)}${t(pages[i])}</button>`
  $('rail').innerHTML=`<button class=brand onclick="profileSettings()">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(db.profile?.name||account?.display_name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><button class=picoRail onclick="openPico()">${picoSymbol}<span>${picoName()}</span>${icon("arrow-up-right")}</button><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
- $('top').innerHTML=`<div><button class=phoneNav onclick="phoneMenu()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div>${page!==5?'<button class="primary goPos" onclick="go(5)">'+icon('plus')+t('New sale')+'</button>':''}<button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
+ $('top').innerHTML=`<div><button class=phoneNav onclick="phoneMenu()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}${bell()}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div>${page!==5?'<button class="primary goPos" onclick="go(5)">'+icon('plus')+t('New sale')+'</button>':''}<button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
  $('toolbar').hidden=![0,1,5].includes(page)||page===5&&(historyMode||mobile&&matchMedia('(max-width:720px)').matches)
  $('q').placeholder=t(page===5?'Scan a barcode or find an item':'Search items, shelf or code')
  $('q').setAttribute('aria-label',$('q').placeholder)
@@ -2306,6 +2355,7 @@ async function ask(q){
   const words=s.split(/[\s?।,]+/).filter(w=>w.length>1)
   for(const x of active())if([x.np,x.roman,x.name].some(v=>norm(v).split(/\s+/).some(w=>words.includes(w))))matches.push(x)
  }
+ if(matches.length===1)return explain(matches[0])
  if(!matches.length)return tell(t('No matching item. Try a shorter name.'))
  pop(t('Search results'),matches.map(x=>'<button data-user onclick="modal.close();explain(get('+x.id+'))">'+esc(nameOf(x))+'</button>').join(' '))
 }
@@ -2315,7 +2365,7 @@ function explain(x){
  picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
- if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?x.np+' को मूल्य '+x.price+' रुपैयाँ। तख्ता '+x.shelf+' मा '+x.stock+' बाँकी छ।':x.name+', '+x.price+' rupees. '+x.stock+' available on shelf '+x.shelf);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+ if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?(x.np||x.name)+' को मूल्य '+x.price+' रुपैयाँ।':x.name+', '+x.price+' rupees.');u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
 }
 function listen(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition
@@ -2367,7 +2417,9 @@ function stockCell(x){
 }
 function catalogEmpty(){if(isCashier())return '<p>'+tr('Ask the owner to add stock.','धनीलाई सामान थप्न भन्नुहोस्।','Dhanilai saman thapna bhannuhos.')+'</p>';return '<div class=empty>'+boxes+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
 let page=0,period=7,results=null,cart=[]
-const pages=['Overview','Inventory','Bills','Sales','Photo search','Quick POS','Demand'],colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>(gross(b.lines)-cents(b.discount||0))/100,money=n=>tr('Rs. ','रु. ','Rs. ')+digits(Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))
+const pages=['Overview','Inventory','Bills','Analytics','Photo search','Quick POS','Demand','Alerts']
+Object.assign(messages,{Analytics:['विश्लेषण','Bisleshan'],Alerts:['सूचना','Suchana']})
+const colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>(gross(b.lines)-cents(b.discount||0))/100,money=n=>tr('Rs. ','रु. ','Rs. ')+digits(Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))
 async function save(){
  if(postgres){
   if(writing)throw Error('Write pending')
@@ -2408,8 +2460,8 @@ frame()
 let list=results??active()
 document.body.dataset.page=page;document.body.dataset.history=String(page===5&&historyMode)
 let table=page===1?catalogRows(list):''
-let data=stats()
-$('content').innerHTML=[()=>compactHome()+'<div class=bigHome>'+dateNotice()+dashboard(data,table)+'</div>',()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
+const data=[0,3,6,7].includes(page)?stats():null
+$('content').innerHTML=[()=>compactHome(data)+'<div class=bigHome>'+dateNotice()+dashboard(data,table)+'</div>',()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data),()=>alertPage(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
 translate($('content'));draw();dockCart();polish();restoreFocus()}
 function dockCart(){
  const dock=$('checkoutDock')
@@ -2447,9 +2499,9 @@ function stats(){
   if(b.time>=today)daily+=total(b)
   if(b.time<since)continue
   sales+=total(b)
-  for(const l of b.lines)map.get(l.id).sold+=l.qty
+  for(const l of b.lines)if(map.has(l.id))map.get(l.id).sold+=l.qty
  }
- for(const r of db.requests)if(r.time>=since)map.get(r.id).missed+=r.qty
+ for(const r of db.requests)if(r.time>=since&&map.has(r.id))map.get(r.id).missed+=r.qty
  const rows=[...map.values()].filter(x=>!x.archived||x.sold||x.missed)
  for(const r of rows){
   r.demand=r.sold+r.missed
@@ -2583,10 +2635,35 @@ function ledger(){
  return rows
 }
 let logItem='',logDay='',logMethod=''
-function resetLogs(){logDay='';logItem='';logMethod=''}
+function resetLogs(){logLimit=50;logDay='';logItem='';logMethod=''}
 function calendarKey(time){const d=new Date(time);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
 function setDay(k){logDay=logDay===k?'':k;render();$('saleslog').scrollIntoView({block:'nearest'})}
 function itemLog(id){resetLogs();go(3);logItem=String(id);render();$('saleslog').scrollIntoView({block:'start'})}
+function breakdown(d,rows){
+ const since=startOfPeriod(),before=since-period*86400000
+ let prior=0,voids=0,discount=0
+ const staff=new Map(),products=new Map()
+ for(const b of db.bills){
+  if(b.time<before)continue
+  if(b.voided){if(b.time>=since)voids++;continue}
+  if(b.time<since){prior+=cents(total(b));continue}
+  discount+=cents(b.discount||0)
+  const k=b.cashier||'—'
+  staff.set(k,(staff.get(k)||0)+cents(total(b)))
+ }
+ for(const r of rows)products.set(r.l.id,(products.get(r.l.id)||0)+r.amount)
+ const net=cents(d.sales),delta=prior?Math.round((net-prior)*1000/prior)/10:null
+ const card=(label,v,sub)=>'<div><small>'+label+'</small><strong>'+v+'</strong><small>'+sub+'</small></div>'
+ const ranking=(title,entries,name)=>'<section class=revenueRank><h3>'+title+'</h3>'+([...entries].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>'<div><div class=row><b>'+esc(name(k))+'</b><span>'+money(n/100)+'</span></div><progress value="'+n+'" max="'+Math.max(net,1)+'"></progress></div>').join('')||'<p>'+t('No sales recorded.')+'</p>')+'</section>'
+ const lost=d.rows.reduce((s,x)=>s+x.missed,0)
+ return '<section class=trendCards>'+
+ card(tr('Sales change','बिक्री परिवर्तन','Bikri pariwartan'),delta===null?'—':(delta>0?'+':'')+digits(delta)+'%',tr('Previous period','अघिल्लो अवधि','Aghillo awadhi')+' · '+money(prior/100))+
+ card(t('Discount'),money(discount/100),tr('Gross sales','कुल बिक्री','Kul bikri')+' · '+money((net+discount)/100))+
+ card(tr('Voided bills','रद्द बिल','Radda bill'),digits(voids),tr('By sale date','बिक्री मिति अनुसार','Bikri miti anusar'))+
+ card(tr('Missed units','नपुगेको परिमाण','Napugeko sankhya'),digits(lost),tr('Unfilled demand','अपुरो माग','Apuro maag'))+'</section>'+
+ '<div class="split rankingGrid">'+ranking(tr('Revenue by product','सामान अनुसार आय','Saman anusar bikri'),products,k=>nameOf(get(k)||rows.find(x=>x.l.id===k).l))+ranking(tr('Sales by cashier','क्यासियर अनुसार बिक्री','Cashier anusar bikri'),staff,k=>k)+'</div>'
+}
+let logLimit=50
 function salesView(d){
  const rows=ledger(),bills=db.bills.filter(b=>!b.voided&&b.time>=startOfPeriod())
  const counts=new Map(),payments=new Map(),units=rows.reduce((s,r)=>s+r.l.qty,0)
@@ -2607,11 +2684,13 @@ function salesView(d){
  <div class=split><section><div class=row><h3>${tr('Daily sales','दैनिक बिक्री','Dainik bikri')}</h3><small>${tr('Select a day to filter','दिन छान्नुहोस्','Din chhannuhos')}</small></div>
  <div class=month>${bars}</div><div class=row><small>${digits(calendarKey(startOfPeriod()))}</small><small>${tr('Peak','उच्चतम','Uchchatam')} · ${money(Math.max(0,...counts.values())/100)}</small></div></section>
  <section><h3>${tr('Payment breakdown','भुक्तानीको विवरण','Bhuktani bibaran')}</h3>${['Cash','QR','Card'].map((m,i)=>`<div class=payrow><div class=row><span>${icon(['banknote','qr-code','credit-card'][i])} ${t(m)}</span><b>${money((payments.get(m)||0)/100)}</b></div><div class=bar><div style="width:${(payments.get(m)||0)/Math.max(cents(d.sales),1)*100}%;background:var(--leaf)"></div></div></div>`).join('')}</section></div>
+ ${breakdown(d,rows)}
  <section id=saleslog><div class=row><h3>${tr('Item sales log','सामान बिक्री अभिलेख','Saman bikri abhilekh')}</h3><b>${money(visible.reduce((s,r)=>s+r.amount,0)/100)}</b></div>
  <div class=logfilters><select aria-label="${t('Product')}" onchange="logItem=this.value;render()"><option value="">${t('All')} · ${t('Product')}</option>${[...new Map(rows.map(r=>[r.l.id,r.l])).values()].map(l=>`<option value="${l.id}" ${+logItem===l.id&&logItem!==''?'selected':''}>${esc(nameOf(l))}</option>`).join('')}</select>
  <select aria-label="${t('Payment')}" onchange="logMethod=this.value;render()"><option value="">${t('Payment')}</option>${['Cash','QR','Card'].map(m=>`<option value="${m}" ${m===logMethod?'selected':''}>${t(m)}</option>`).join('')}</select>
  ${logDay?'<span class=tag>'+digits(logDay)+'</span>':''}<button onclick="resetLogs();render()">${t('Clear')}</button></div>
- ${visible.map(({i,b,l,amount})=>`<button class=logline onclick="receipt(${i})">${picture(get(l.id))}<div data-user><b>${esc(nameOf(l))}</b><small>${dateOf(b.time)} · ${esc(billCode(b,i))} · ${t(b.method||'Cash')}</small></div><div><b>${money(amount/100)}</b><small>${digits(l.qty)} × ${money(l.price)}</small></div>${icon('chevron-right')}</button>`).join('')||'<div class="empty compact">'+icon('chart-no-axes-column')+'<p>'+t('No sales recorded.')+'</p></div>'}
+ ${visible.slice(0,logLimit).map(({i,b,l,amount})=>`<button class=logline onclick="receipt(${i})">${picture(get(l.id))}<div data-user><b>${esc(nameOf(l))}</b><small>${dateOf(b.time)} · ${esc(billCode(b,i))} · ${t(b.method||'Cash')}</small></div><div><b>${money(amount/100)}</b><small>${digits(l.qty)} × ${money(l.price)}</small></div>${icon('chevron-right')}</button>`).join('')||'<div class="empty compact">'+icon('chart-no-axes-column')+'<p>'+t('No sales recorded.')+'</p></div>'}
+ ${visible.length>logLimit?'<button onclick="logLimit+=50;render()">'+tr('Show more','थप देखाउनुहोस्','Thap dekhaunu')+'</button>':''}
  <p class=note>${tr('Line totals include each item’s share of the bill discount. Voided bills are excluded.','छुट मिलाएर खुद रकम देखाइएको छ। रद्द बिल गनिँदैन।','Chhut milaera khud rakam dekhainchha. Radda bill ganindaina.')}</p></section>`
 }
 function demandRanks(d){
@@ -2635,7 +2714,7 @@ function card(x){
 function showQR(){
  const qr=db.shop?.qr
  if(!qr)return
- pop(t('QR'),`<div class=qrpay><img src="${qr}" alt="QR"><h2>${money(calculate().due/100)}</h2><p>${esc(db.shop.name)}</p><small>${t('Verify payment separately before recording this sale.')}</small></div>`)
+ pop(t('QR'),`<div class=qrpay><img src="${qr}" alt="QR"><h2>${money(calculate().due/100)}</h2><p>${esc(db.shop?.name||t('Shop'))}</p><small>${t('Verify payment separately before recording this sale.')}</small></div>`)
 }
 
 function demandView(d){
@@ -2731,6 +2810,10 @@ async function submitRegister(action,details){
     if(response.status===409){
      alert(t('Inventory changed in another tab. Reload to use the latest data.'))
      location.reload()
+     return
+    }
+    if(response.status===403){
+     alert(tr('This action or discount is not permitted. Refresh to check access.','यो कार्य वा छुटको अनुमति छैन। पुनः लोड गर्नुहोस्।','Yo kaam wa chhut ko anumati chhaina. Refresh garnuhos.'))
      return
     }
     if(response.status===422){
