@@ -12,10 +12,12 @@ const assert=require('node:assert/strict')
    const response=await route.fetch({maxRedirects:0})
    await route.fulfill({response,body:(await response.text()).replaceAll('127.0.0.1:8766','127.0.0.1:8767')})
   })
-  let socket
+  let socket,audioBytes,videoBytes
   await p.routeWebSocket('**/api/live*',ws=>{
    socket=ws
    ws.onMessage(raw=>{
+    if(raw[0]===1)audioBytes=raw.length-1
+    if(raw[0]===2)videoBytes=raw.length-1
     if(typeof raw==='string'&&JSON.parse(raw).productDrafts)ws.send('{"ready":true}')
    })
   })
@@ -50,6 +52,8 @@ const assert=require('node:assert/strict')
   draft()
   await box.locator('[type=submit]').click()
   await box.getByText(/already exists/).waitFor()
+  assert.equal(audioBytes,1024)
+  assert.ok(videoBytes>0)
   await p.click('#endLive')
   await p.reload()
   await p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)

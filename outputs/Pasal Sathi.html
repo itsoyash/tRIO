@@ -1609,7 +1609,8 @@ function playPcm(c,bytes){
  buf.copyToChannel(Float32Array.from(a,x=>x/32768),0)
  const source=c.ctx.createBufferSource();source.buffer=buf;source.connect(c.ctx.destination)
  c.audio.add(source);source.onended=()=>c.audio.delete(source)
- c.next=Math.max(c.next,c.ctx.currentTime+.025);source.start(c.next);c.next+=buf.duration
+ if(c.next<=c.ctx.currentTime)c.next=c.ctx.currentTime+.025
+ source.start(c.next);c.next+=buf.duration
 }
 function transcript(c,who,text){
  if(pref().captions===false||!text)return
@@ -1620,7 +1621,7 @@ function transcript(c,who,text){
   line.append(label,document.createTextNode(''));area.append(line);c.speaker=who
   if(area.children.length>10)area.firstChild.remove()
  }
- const node=area.lastChild.lastChild;node.data=(node.data+text).slice(-2400);area.scrollTop=area.scrollHeight
+ const node=area.lastChild.lastChild;node.data=(node.data+text).slice(-2400);if(!c.scroll)c.scroll=requestAnimationFrame(()=>{c.scroll=0;if(c===call)area.scrollTop=area.scrollHeight})
 }
 async function startLive(){
  if(call||!served)return
@@ -1640,10 +1641,10 @@ async function startLive(){
   if(call!==c){streamStop(mic);return}
   c.mic=mic;mic.getAudioTracks()[0].onended=()=>{if(call===c)stopLive()}
   const code=`class Sender extends AudioWorkletProcessor {
-   constructor(){super();this.chunk=new Int16Array(1024);this.i=0}
+   constructor(){super();this.chunk=new Int16Array(512);this.i=0}
    process(inputs){const data=inputs[0]?.[0];if(data)for(const v of data){
     this.chunk[this.i++]=Math.max(-32768,Math.min(32767,v*32768))
-    if(this.i===1024){this.port.postMessage(this.chunk);this.i=0}
+    if(this.i===this.chunk.length){this.port.postMessage(this.chunk);this.i=0}
    }return true}
   }registerProcessor('pico-mic',Sender)`
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
@@ -1704,12 +1705,15 @@ async function toggleCam(){
   if(call!==c)return
   button.innerHTML=icon('video-off')+tr('Stop video','रोक्नुहोस्','Roknuhos');draw()
   const canvas=document.createElement('canvas')
+  let encoding=false
   function frame(){
-   if(call!==c||cam!==c.cam||video.readyState<2||c.ws.readyState!==1||c.ws.bufferedAmount>50000)return
+   if(encoding||document.hidden||call!==c||cam!==c.cam||video.readyState<2||c.ws.readyState!==1||c.ws.bufferedAmount>4096)return
    const f=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight))
-   canvas.width=Math.round(video.videoWidth*f);canvas.height=Math.round(video.videoHeight*f)
+   const w=Math.round(video.videoWidth*f),h=Math.round(video.videoHeight*f)
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
-   canvas.toBlob(blob=>{if(blob&&c===call&&c.cam===cam&&c.ws.readyState===1)c.ws.send(new Blob([new Uint8Array([2]),blob]))},'image/jpeg',.72)
+   encoding=true
+   canvas.toBlob(blob=>{encoding=false;if(blob&&c===call&&c.cam===cam&&c.ws.readyState===1&&c.ws.bufferedAmount<=4096)c.ws.send(new Blob([new Uint8Array([2]),blob]))},'image/jpeg',.72)
   }
   frame();c.frames=setInterval(frame,1050)
   cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
