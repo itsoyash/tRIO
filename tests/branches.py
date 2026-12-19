@@ -94,6 +94,37 @@ async def check():
         assert [(s['sales'],s['bills'],s['value']) for s in reports]==[(3500,2,10000),(1250,1,0)]
         assert (await call('workspace'))['payload']['items'][0]['stock']==8
         await call('access',dict(clerk,store_id=outsider),403)
+        await call('access',dict(clerk,branches=[outsider]),403)
+        await call('access',dict(clerk,branches=[west],permissions={'discount':True}))
+        await login('lead')
+        view=await call('stores')
+        await call('configure',dict(action='rates',rates=[5,7.5,101],revision=view['revision']),422)
+        await call('configure',dict(action='rates',rates=[5,7.5],revision=view['revision']))
+        view=await call('stores')
+        await call('configure',dict(action='price',id=1,price=14,revision=view['revision']))
+        await login('staff')
+        await call('configure',dict(action='price'),403)
+        await call('configure',dict(action='rates'),403)
+        state=await call('workspace')
+        assert state['payload']['discountRates']==[5,7.5] and state['payload']['items'][0]['price']==14
+        sale.update(lines=[dict(sale['lines'][0],price=14)],revision=state['revision'],requestId=str(uuid.uuid4()))
+        await call('register',dict(sale,discountPercent=7.51),403)
+        paid=await call('register',dict(sale,discountPercent=7.5))
+        assert paid['payload']['bills'][0]['discount']==1.05
+        await call('stores',dict(id=west))
+        await current()
+        assert (await call('workspace'))['payload']['discountRates']==[]
+        await call('stores',dict(action='create',name='No'),403)
+        await login('main')
+        await call('access',dict(clerk,permissions={'void':True}))
+        await login('staff')
+        view=await call('stores')
+        assert len(view['stores'])==1
+        bill=view['receipts'][0]
+        await call('register',dict(action='void',revision=view['revision'],index=bill['index'],
+                                  billTime=bill['time'],requestId=str(uuid.uuid4())))
+        assert (await call('workspace'))['payload']['items'][0]['stock']==8
+        await login('main')
         await call('access',dict(clerk,store_id=west,can_stock=True,can_sell=False))
         assert await login('staff')==west
         await call('workspace',status=403)

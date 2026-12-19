@@ -64,7 +64,7 @@ async def access(req, handler):
             if context != entry['context']:
                 raise web.HTTPUnauthorized()
         if user['role'] != 'owner' and req.path not in (
-                '/', '/account','/manage','/api/stores','/api/move','/api/password','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
+                '/', '/account','/manage','/api/stores','/api/move','/api/configure','/api/password','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
             raise web.HTTPForbidden()
         active = entry.get('active',user['store_id'])
         if active not in [user['store_id'],*user['branches']]:
@@ -268,12 +268,14 @@ async def manage_api(req):
         async with req.app['hash_slots']:
             await asyncio.to_thread(service.change_password,user,body)
         return await logout(req)
+    if req.path=='/api/configure':
+        return reply(await asyncio.to_thread(req['workspace'].configure,user,body))
     if req.path=='/api/move':
         await asyncio.to_thread(stores.move,service,user,active,body)
         return reply({'ok':True})
-    if user['role']!='owner':
-        raise PermissionError
     if body.get('action')=='create':
+        if user['role']!='owner':
+            raise PermissionError
         target = await asyncio.to_thread(service.add_branch,user,body['name'])
     else:
         target = body['id']
@@ -307,7 +309,7 @@ def cashier_view(result):
         'id','name','np','roman','sku','unit','stock','shelf','price','category','emoji','photo','bestBefore'
     )} for x in data['items'] if not x.get('archived')]
     return dict(revision=result['revision'], index=0,
-                payload=dict(shop=shop,items=items,bills=bills,recent=[],requests=[],
+                payload=dict(shop=shop,items=items,bills=bills,recent=[],requests=[],discountRates=data.get('discountRates',[]),
                              nextBill=len(data['bills'])+1))
 
 
@@ -321,11 +323,11 @@ async def workspace(req):
             return web.Response(status=204,headers=HEADERS)
     elif req.method == 'POST':
         body = await req.json()
-        if cashier and (body['action'] != 'sale' or body.get('discountPercent') not in ('',0,'0')):
+        if cashier and body['action']!='sale' and not (body['action']=='void' and user['permissions'].get('void')):
             raise web.HTTPForbidden()
         body['cashier'] = user['display_name']
         body['operator'] = user['id']
-        result = await asyncio.to_thread(shop.register,body)
+        result = await asyncio.to_thread(shop.register,body,user)
     else:
         if cashier:
             raise web.HTTPForbidden()
@@ -477,7 +479,7 @@ def application(shop, *, sharing=False):
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
                   web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),
-                  web.post('/api/move',manage_api),web.post('/api/password',manage_api),
+                  web.post('/api/move',manage_api),web.post('/api/configure',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),
                   web.post('/api/recovery',issue_recovery),web.post('/api/auth',auth),web.get('/api/session',session),web.get('/api/product/{item}',product),
                   web.post('/api/logout',logout),web.get('/api/team',team),web.post('/api/team',team),

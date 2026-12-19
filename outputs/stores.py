@@ -49,7 +49,7 @@ def overview(service,user,active,days):
                 'items',COALESCE((SELECT jsonb_agg(x-'photo'-'vector') FROM jsonb_array_elements(payload->'items') AS x),'[]'),
                 'bills',payload->'bills','requests',payload->'requests',
                 'shop',jsonb_build_object('name',payload->'shop'->'name'),
-                'movements',payload->'movements') AS data FROM workspaces WHERE store_id=%s""",(store,)).fetchone()
+                'discountRates',payload->'discountRates','movements',payload->'movements') AS data FROM workspaces WHERE store_id=%s""",(store,)).fetchone()
         data = row['data']
         if user['role']=='owner':
             stores.append(summary(store,data,int(start.timestamp()*1000)))
@@ -60,9 +60,18 @@ def overview(service,user,active,days):
                          for x in data['items'] if not x.get('archived')]
             revision = row['revision']
             history = data['movements'] or []
-            if user['role']!='owner' and not user['can_stock']:
-                inventory, history = [], []
-    return dict(stores=stores,items=inventory,revision=revision,history=history[:50])
+            rates = data['discountRates'] or []
+            receipts = []
+            if user['role']!='owner':
+                if not user['can_stock']:
+                    history = []
+                    if not user['permissions'].get('price'):
+                        inventory = []
+                if user['permissions'].get('void'):
+                    receipts = [dict(index=i,time=b['time'],number=len(data['bills'])-i,
+                        total=sum(paisa(l['price'])*l['qty'] for l in b['lines'])-paisa(b.get('discount') or 0))
+                        for i,b in enumerate(data['bills']) if not b.get('voided')][:100]
+    return dict(stores=stores,items=inventory,revision=revision,history=history[:50],rates=rates,receipts=receipts)
 
 
 def move(service,user,active,body):
@@ -70,7 +79,7 @@ def move(service,user,active,body):
     if not owner and not user['can_stock']:
         raise PermissionError
     dest = body.get('destination')
-    if dest and (not owner or dest==active or dest not in [user['store_id'],*user['branches']]):
+    if dest and (dest==active or dest not in [user['store_id'],*user['branches']]):
         raise PermissionError
     amount = quantity(body['quantity'])
     reason = label(body['reason'])

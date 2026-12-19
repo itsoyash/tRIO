@@ -4,9 +4,10 @@ import secrets
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from workspace import Workspace
+from psycopg.types.json import Jsonb
 
 hasher = PasswordHasher()
-identity = ("id::text,store_id::text,username,display_name,role,credential_version,branches::text[] AS branches,can_sell,can_stock,"
+identity = ("id::text,store_id::text,username,display_name,role,credential_version,permissions,branches::text[] AS branches,can_sell,can_stock,"
             "(google_subject IS NOT NULL) AS google_linked,(password_hash='!') AS google_only")
 
 
@@ -24,6 +25,21 @@ def credentials(form):
     if not isinstance(password, str) or not 12 <= len(password) <= 256:
         raise ValueError
     return username, password
+
+
+def staff_rights(form,owner,store,preset='cashier'):
+    branches=form.get('branches',[])
+    if not isinstance(branches,list) or any(x not in [owner['store_id'],*owner['branches']] for x in branches):
+        raise PermissionError
+    rights=form.get('permissions',dict(price=True,discount=True,rates=True) if preset=='manager' else {})
+    sell=form.get('can_sell',preset!='stock')
+    stock=form.get('can_stock',preset!='cashier')
+    if (not isinstance(rights,dict) or set(rights)-{'price','discount','rates','void'} or
+        any(type(v) is not bool for v in [sell,stock,*rights.values()]) or
+        (not sell and (rights.get('discount') or rights.get('void'))) or
+        (form.get('enabled',True) and not (sell or stock or rights.get('price') or rights.get('rates')))):
+        raise ValueError
+    return sell,stock,Jsonb(rights),list(dict.fromkeys(b for b in branches if b!=store))
 
 
 class Accounts:
@@ -62,9 +78,10 @@ class Accounts:
                 VALUES (%s,%s,%s,%s,%s) RETURNING {identity}""",
                 (store,username,display,encoded,'cashier' if owner else 'owner')).fetchone()
 
-            if preset != 'cashier':
-                created = conn.execute(f"""UPDATE shop_accounts SET can_sell=%s,can_stock=true
-                    WHERE id=%s RETURNING {identity}""",(preset=='manager',created['id'])).fetchone()
+            if owner:
+                sell,stock,rights,branches = staff_rights(form,owner,store,preset)
+                created = conn.execute(f"""UPDATE shop_accounts SET can_sell=%s,can_stock=%s,permissions=%s,branches=%s::uuid[]
+                    WHERE id=%s RETURNING {identity}""",(sell,stock,rights,branches,created['id'])).fetchone()
             return created
 
     def authenticate(self, form):
@@ -199,17 +216,17 @@ class Accounts:
                 dest = form['store_id']
                 if dest not in stores:
                     raise PermissionError
-                flags = [form[k] for k in ('can_sell','can_stock','enabled')]
-                if any(type(x) is not bool for x in flags) or (flags[2] and not any(flags[:2])):
+                flags = staff_rights(form,owner,dest)
+                if type(form['enabled']) is not bool:
                     raise ValueError
                 result = conn.execute("""UPDATE shop_accounts SET store_id=%s,can_sell=%s,
-                    can_stock=%s,enabled=%s,credential_version=credential_version+1
+                    can_stock=%s,permissions=%s,branches=%s::uuid[],enabled=%s,credential_version=credential_version+1
                     WHERE id=%s AND role='cashier' AND store_id=ANY(%s::uuid[])""",
-                    (dest,*flags,target,stores))
+                    (dest,*flags,form['enabled'],target,stores))
                 if not result.rowcount:
                     raise PermissionError
             return conn.execute("""SELECT id::text,store_id::text,display_name,username,
-                enabled,can_stock,can_sell FROM shop_accounts
+                enabled,can_stock,can_sell,permissions,branches::text[] AS branches FROM shop_accounts
                 WHERE role='cashier' AND store_id=ANY(%s::uuid[]) ORDER BY display_name""",
                 (stores,)).fetchall()
 

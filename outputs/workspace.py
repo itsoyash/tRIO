@@ -10,7 +10,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 
-from register import Conflict, apply
+from register import Conflict, apply, paisa
 
 
 class Workspace:
@@ -77,6 +77,9 @@ class Workspace:
             elif data['bills'] != (previous.get('bills') or []):
                 raise ValueError
             if not restoring:
+                data.pop('discountRates',None)
+                if previous.get('discountRates'):
+                    data['discountRates']=previous['discountRates']
                 data.pop('movements',None)
                 if previous.get('movements'):
                     data['movements'] = previous['movements']
@@ -92,12 +95,47 @@ class Workspace:
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", rows)
             return new
 
-    def register(self, request):
+    def configure(self,user,body):
+        owner = user['role']=='owner'
+        action = body['action']
+        if action not in ('price','rates') or not (owner or user['permissions'].get(action)):
+            raise PermissionError
+        if action=='price':
+            state=self.read()
+            if body['revision']!=state['revision']:
+                raise Conflict
+            item=next((x for x in state['payload']['items'] if x['id']==body['id'] and not x.get('archived')),None)
+            if not item:
+                raise Conflict
+            item['price']=paisa(body['price'])/100
+            return self.write(state['revision'],state['payload'])
+        values=body['rates']
+        if not isinstance(values,list) or len(values)>25:
+            raise ValueError
+        rates=sorted(set(paisa(x) for x in values))
+        if rates and not 0<rates[0]<=rates[-1]<=10000:
+            raise ValueError
+        with self.connection() as conn:
+            row=conn.execute("""UPDATE workspaces SET revision=revision+1,
+                payload=jsonb_set(payload,'{discountRates}',%s)
+                WHERE store_id=%s AND revision=%s RETURNING revision""",
+                (Jsonb([n/100 for n in rates]),self.store,body['revision'])).fetchone()
+            if not row:
+                raise Conflict
+            return row
+
+    def register(self, request, user=None):
         with self.connection() as conn:
             state = conn.execute("""SELECT revision,payload FROM workspaces
                 WHERE store_id=%s FOR UPDATE""", (self.store,)).fetchone()
             if not state:
                 raise PermissionError
+            if user and request['action']=='sale':
+                rate=paisa(request['discountPercent'] or 0)
+                allowed=state['payload'].get('discountRates',[])
+                if rate and (user['role']!='owner' or allowed):
+                    if (user['role']!='owner' and not user['permissions'].get('discount')) or rate not in [paisa(x) for x in allowed]:
+                        raise PermissionError
             index, changes = apply(state, request)
             if changes:
                 for key, stock in changes.items():
