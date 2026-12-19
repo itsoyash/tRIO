@@ -34,7 +34,7 @@ def settings():
             value("MOON_VOICE_NAME", "Zephyr"))
 
 
-def config(voice, prefs):
+def config(voice, prefs, lookup=None):
     # Older clients sent their screen language as "lang". It is not a voice preference.
     english = prefs.get("replyLanguage") == "en"
     language_rule = (
@@ -59,10 +59,21 @@ def config(voice, prefs):
         "Never invent a price, shelf, stock or date. Do not identify people. "
         "If no catalog is shared, say when local shop details are unavailable."
     )
-    if prefs.get("catalog"):
+    tools = None
+    if lookup:
+        prompt += (" Live catalog lookup is enabled. For EVERY question about stock, price, "
+                   "shelf or date, call lookup_product again using just the product name or SKU. "
+                   "Use only the latest result. Prices are in paisa, 100 paisa per rupee. "
+                   "For multiple matches ask which product. If unavailable, say you cannot verify.")
+        tools = [types.Tool(function_declarations=[types.FunctionDeclaration(
+            name="lookup_product", description="Read current shop facts for one item.",
+            parameters=types.Schema(type="OBJECT", required=["term"], properties={
+                "term":types.Schema(type="STRING", description="Product name or SKU")
+            }))])]
+    elif prefs.get("catalog"):
         prompt += "\nCatalog snapshot at session start: " + json.dumps(prefs["catalog"], ensure_ascii=False)
     return types.LiveConnectConfig(
-        response_modalities=["AUDIO"],
+        response_modalities=["AUDIO"], tools=tools,
         media_resolution="MEDIA_RESOLUTION_MEDIUM",
         speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
             prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice))),
@@ -92,11 +103,27 @@ async def relay(session, socket):
             break
 
 
-async def replies(session, socket):
+async def product_response(call, lookup):
+    result = {"error":"Lookup unavailable"}
+    if lookup and call.name == "lookup_product":
+        try:
+            term = (call.args or {}).get("term")
+            result = {"matches":await asyncio.wait_for(asyncio.to_thread(lookup, term), 8)}
+        except Exception:
+            # Never send database details to the model.
+            pass
+    return types.FunctionResponse(id=call.id, name=call.name, response=result)
+
+
+async def replies(session, socket, lookup=None):
     while not socket.closed:
         received = False
         async for msg in session.receive():
             received = True
+            if msg.tool_call and msg.tool_call.function_calls:
+                responses = [await product_response(fc, lookup)
+                             for fc in msg.tool_call.function_calls]
+                await session.send_tool_response(function_responses=responses)
             c = msg.server_content
             if not c:
                 continue
@@ -117,11 +144,11 @@ async def replies(session, socket):
             return
 
 
-async def bridge(ws, prefs, api_key, model, voice):
+async def bridge(ws, prefs, api_key, model, voice, lookup=None):
     async with genai.Client(api_key=api_key, http_options={"api_version": "v1beta"}).aio as client:
-        async with client.live.connect(model=model, config=config(voice, prefs)) as session:
+        async with client.live.connect(model=model, config=config(voice, prefs, lookup)) as session:
             await ws.send_json({"ready": True})
-            tasks = [asyncio.create_task(relay(session, ws)), asyncio.create_task(replies(session, ws))]
+            tasks = [asyncio.create_task(relay(session, ws)), asyncio.create_task(replies(session, ws, lookup))]
             try:
                 done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
                 for task in done:
@@ -151,6 +178,11 @@ async def live(req):
     await ws.prepare(req)
     try:
         prefs = await ws.receive_json(timeout=10)
+        lookup = None
+        if "workspace" in req.app:
+            prefs.pop("catalog", None)
+            if prefs.get("share") is True:
+                lookup = req.app["workspace"].lookup
         api_key, model, voice = settings()
         if not api_key:
             await ws.send_json({"error": "missing"})
@@ -160,7 +192,7 @@ async def live(req):
             await ws.send_json({"error": "size"})
         else:
             async with req.app["busy"]:
-                await asyncio.wait_for(bridge(ws, prefs, api_key, model, voice), timeout=900)
+                await asyncio.wait_for(bridge(ws, prefs, api_key, model, voice, lookup), timeout=900)
     except Exception as exc:
         if not ws.closed:
             await ws.send_json({"error": reason(exc)})

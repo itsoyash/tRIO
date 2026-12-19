@@ -1362,7 +1362,7 @@ function apiSettings(){
  ${served?'<button type=button id=checkService onclick="probeLive()">'+icon('plug-zap')+tr('Test connection','जडान जाँच्नुहोस्','Jadan jaanchnuhos')+'</button>':localHint()}</div>
  <label>${voiceLabel()}<select name=replyLanguage id=replyLanguage><option value=ne ${picoLanguage()==='ne'?'selected':''}>नेपाली</option><option value=en ${picoLanguage()==='en'?'selected':''}>English</option></select></label>
  <small>${tr('Independent of the app language. Applies to the next session.','एपको भाषा बदल्दा यो बदलिँदैन। अर्को सत्रदेखि लागू हुन्छ।','App ko bhasha badalda yo badlidaina. Arko satra dekhi lagu hunchha.')}</small>
- <label class=prefCheck><input name=share type=checkbox ${pref().share?'checked':''}><span><b>${tr('Share catalog with Gemini','सामानको सूची जेमिनीलाई पठाउनुहोस्','Saman suchi Gemini lai pathaunuhos')}</b><small>${tr('At session start, send product names, SKUs, prices, units, stock, shelf and best-before dates. No profile, customer list, bills or product photos.','सत्र सुरु हुँदा नाम, सङ्केत, मूल्य, एकाइ, मौज्दात, तख्ता र मिति मात्र पठाइन्छ। व्यक्तिगत विवरण, बिल र तस्बिर पठाइँदैन।','Satra suru huda naam, code, mulya, ekai, maujdat, takhta ra miti matra pathainchha.')}</small></span></label>
+ <label class=prefCheck><input name=share type=checkbox ${pref().share?'checked':''}><span><b>${tr('Share catalog with Gemini','सामानको सूची जेमिनीलाई पठाउनुहोस्','Saman suchi Gemini lai pathaunuhos')}</b><small>${postgres?tr('During live calls Gemini can request matching product names, codes, prices, stock, units, shelf and dates.','प्रत्यक्ष कुराकानीमा जेमिनीले मिल्ने सामानको नाम, कोड, मूल्य, मौज्दात, एकाइ, तख्ता र मिति हेर्न सक्छ।','Live kura garda Gemini le milne saman ko naam, code, mulya, stock, ekai, takhta ra miti herna sakchha.'):tr('At session start, send product names, SKUs, prices, units, stock, shelf and best-before dates. No profile, customer list, bills or product photos.','सत्र सुरु हुँदा नाम, सङ्केत, मूल्य, एकाइ, मौज्दात, तख्ता र मिति मात्र पठाइन्छ। व्यक्तिगत विवरण, बिल र तस्बिर पठाइँदैन।','Satra suru huda naam, code, mulya, ekai, maujdat, takhta ra miti matra pathainchha.')}</small></span></label>
  <label class=prefCheck><input name=captions type=checkbox ${pref().captions===false?'':'checked'}><span>${tr('Show live transcript','कुराकानीको लेखाइ देखाउनुहोस्','Kurakani lekhera dekhaunuhos')}</span></label>
  <label class=prefCheck><input name=voice type=checkbox ${pref().voice===false?'':'checked'}><span>${tr('Play spoken replies','आवाजमा जवाफ सुन्नुहोस्','Aawajma jawaf sunnuhos')}</span></label>
  <details><summary>${tr('API configuration','एपीआई जडान','API configuration')}</summary><p class=note>${tr('Pico reads the existing server configuration. To change it, set GEMINI_API_KEY, GEMINI_MODEL and MOON_VOICE_NAME in the private .env file beside pico.py. Changes apply to new sessions.','पिकोले सर्भरको सेटिङ प्रयोग गर्छ। परिवर्तन गर्न pico.py सँगै रहेको निजी .env फाइलमा GEMINI_API_KEY, GEMINI_MODEL र MOON_VOICE_NAME राख्नुहोस्।','Pico le server settings prayog garchha. Naya configuration ko lagi pico.py najikako .env ma GEMINI_API_KEY, GEMINI_MODEL ra MOON_VOICE_NAME rakhnu hos.')}</p></details>
@@ -1477,8 +1477,8 @@ async function startLive(){
   c.timer=setTimeout(()=>{if(call===c&&!c.ready)stopLive(liveError())},25000)
   ws.onopen=()=>{
    if(call!==c)return ws.close()
-   const catalog=pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
-   ws.send(JSON.stringify({replyLanguage:picoLanguage(),catalog}))
+   const catalog=!postgres&&pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
+   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:!!pref().share,catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
