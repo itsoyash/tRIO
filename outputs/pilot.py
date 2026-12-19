@@ -158,12 +158,27 @@ async def auth(req):
     if len(attempts) >= 20:
         raise web.HTTPTooManyRequests()
     attempts.append(now)
+    pending = req.app['google_signups']
+    for key, (_, expires) in list(pending.items()):
+        if expires <= now:
+            pending.pop(key, None)
     async with req.app['hash_slots']:
         if mode == 'login':
             user = await asyncio.to_thread(accounts.authenticate,form)
         elif mode == 'google':
             subject = await google_subject(req,form)
-            user = await asyncio.to_thread(accounts.google_login,subject)
+            user = await asyncio.to_thread(accounts.google_login,subject,
+                                           allow_new=bool(req.app['supabase']) and not req.app['sharing'])
+            if user is None:
+                ticket = secrets.token_urlsafe(32)
+                pending[ticket] = (subject, time.monotonic()+600)
+                return reply({'onboarding':ticket})
+        elif mode == 'google_owner':
+            entry = pending.get(form.get('ticket'))
+            if not entry or entry[1] <= time.monotonic() or req.app['sharing'] or not req.app['supabase']:
+                raise web.HTTPForbidden()
+            user = await asyncio.to_thread(accounts.google_owner,entry[0],form)
+            pending.pop(form['ticket'],None)
         elif mode == 'recover':
             user = await asyncio.to_thread(accounts.recover,form)
         elif mode in ('claim','register'):
@@ -351,6 +366,7 @@ def application(shop, *, sharing=False):
     a['google_client'] = (os.getenv('GOOGLE_CLIENT_ID') or
         dotenv_values(pico.ROOT/'.env',encoding='utf-8-sig',interpolate=False).get('GOOGLE_CLIENT_ID'))
     a['sessions'] = {}
+    a['google_signups'] = {}
     a['attempts'] = deque()
     a['hash_slots'] = asyncio.Semaphore(2)
     a['sharing'] = sharing

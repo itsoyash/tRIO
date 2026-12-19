@@ -54,6 +54,29 @@ async def check():
                     assert (await oauth_client.post('/api/auth',json=oauth)).status==200
                     oauth_user=await (await oauth_client.get('/api/session')).json()
                     assert oauth_user['id']==session['id']
+                    identity['identity_data']['sub']='first-time-owner'
+                    response=await oauth_client.post('/api/auth',json=oauth)
+                    ticket=(await response.json())['onboarding']
+                    signup=dict(mode='google_owner',shop='New shop',display_name='New owner',
+                                ticket='invalid',role='cashier',store_id=session['store_id'])
+                    assert (await oauth_client.post('/api/auth',json=signup)).status==403
+                    signup['ticket']=ticket
+                    assert (await oauth_client.post('/api/auth',json=signup)).status==200
+                    owner=await (await oauth_client.get('/api/session')).json()
+                    assert owner['google_only'] and owner['role']=='owner'
+                    assert owner['store_id']!=session['store_id']
+                    state=await (await oauth_client.get('/api/workspace',
+                        headers={'X-Shop-Session':owner['context']})).json()
+                    assert state['payload']['items']==[] and state['payload']['shop']['name']=='New shop'
+                    assert (await oauth_client.post('/api/auth',json=signup)).status==403
+                    assert (await oauth_client.post('/api/auth',json=dict(
+                        mode='login',username=owner['username'],password=password))).status==403
+                    assert (await oauth_client.post('/api/auth',json=oauth)).status==200
+                    returning=await (await oauth_client.get('/api/session')).json()
+                    assert returning['id']==owner['id'] and returning['store_id']==owner['store_id']
+                    with shop.connection() as conn:
+                        conn.execute("UPDATE shop_accounts SET enabled=false WHERE id=%s",(owner['id'],))
+                    assert (await oauth_client.post('/api/auth',json=oauth)).status==403
             assert (await client.post('/api/google/link',headers={'X-Shop-Session':linked['context']},
                     json=dict(unlink=True,password=password))).status==200
             claims['nonce']=(await (await client.get('/api/google/config')).json())['nonce']

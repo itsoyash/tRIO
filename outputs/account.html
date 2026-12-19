@@ -262,7 +262,7 @@ function welcome(){
  $('unlink').textContent=t('Disconnect Google','Google हटाउनुहोस्','Google hataunuhos')
 }
 let googleConfig,googleReady=false
-let pendingGoogle
+let pendingGoogle,signupTicket
 async function startGoogle(){
  if(pendingGoogle){
   if(!$('googlePassword').value){$('googlePassword').focus();return}
@@ -287,7 +287,8 @@ function renderGoogle(){
   return
  }
  const linked=!!me?.google_linked
- $('unlink').hidden=!linked
+ $('unlink').hidden=!linked||me?.google_only
+ if(me?.google_only)$('linkPassword').hidden=true
  $('setup').hidden=linked||!googleConfig?.supabase
  if(googleConfig?.supabase&&!linked){
   $('setup').disabled=false
@@ -297,6 +298,7 @@ function renderGoogle(){
  }
  $('googleButton').hidden=linked
  $('googleHint').textContent=linked?t('Google connected','Google जोडिएको छ','Google jodiyeko chha'):me?t('Enter your shop password and choose Google to link. You will sign in again.','पासवर्ड राखेर Google जोड्नुहोस्। फेरि प्रवेश गर्नुहोस्।','Password halera Google jodnuhos. Feri sign in garnuhos.'):t('First time? Sign in with your username and link Google in My account.','पहिले प्रयोगकर्ता नामबाट प्रवेश गरी मेरो खातामा Google जोड्नुहोस्।','Pahile username bata sign in garera My account ma Google jodnuhos.')
+ if(!me&&googleConfig?.supabase)$('googleHint').textContent=t('New owners can set up a shop with Google. Existing shops can link Google in My account.','नयाँ धनीले Google बाट पसल खोल्न सक्नुहुन्छ। पुरानो पसल भए मेरो खातामा Google जोड्नुहोस्।','Naya dhani le Google bata pasal kholna saknuhunchha. Purano pasal bhaye Mero khata ma Google jodnuhos.')
  if(!linked&&googleReady&&!$('googleBox').hidden){
   $('googleButton').replaceChildren()
   google.accounts.id.renderButton($('googleButton'),{type:'standard',theme:'outline',size:'large',text:'continue_with',width:Math.min(360,$('googleBox').clientWidth)})
@@ -307,6 +309,14 @@ async function googleAction(credential,unlink=false){
  if(me&&!password){$('googlePassword').focus();return}
  const result=await request(me?'google/link':'auth',me?{password,credential,unlink}:{mode:'google',credential})
  $('googlePassword').value=''
+ if(result?.onboarding){
+  signupTicket=result.onboarding
+  mode='google_owner'
+  form.reset()
+  draw()
+  form.elements.shop.focus()
+  return
+ }
  if(result)location.replace('/')
  else $('msg').textContent=t('Google sign-in failed. Check your linked account or sign in with your username.','Google बाट प्रवेश भएन। प्रयोगकर्ता नाम प्रयोग गर्नुहोस्।','Google login bhaena. Username prayog garnuhos.')
 }
@@ -346,6 +356,9 @@ function draw(){
  welcome();renderGoogle()
  document.documentElement.lang=['en','ne','ne-Latn'][$('locale').selectedIndex]
  const labels={recover:t('Reset password','पासवर्ड बदल्नुहोस्','Password badalnuhos'),login:t('Sign in','प्रवेश गर्नुहोस्','Sign in'),register:t('Register a new shop','नयाँ पसल दर्ता','Naya pasal darta'),claim:t('Set up my existing shop','पुरानो पसल जोड्नुहोस्','Purano pasal jodnuhos'),staff:t('Add cashier','क्यासियर थप्नुहोस्','Cashier thapnuhos')}
+ const onboarding=mode==='google_owner'
+ labels.google_owner=t('Create my shop','मेरो पसल खोल्नुहोस्','Mero pasal kholnuhos')
+ if(onboarding)$('intro').textContent=t('Google verified. Enter your shop name and your name to get started.','Google प्रमाणित भयो। पसलको नाम र आफ्नो नाम राख्नुहोस्।','Google pramanit bhayo. Pasal ko naam ra aafno naam rakhnuhos.')
  $('title').textContent=me?t('My account','मेरो खाता','Mero khata'):labels[mode]
  $('portrait').hidden=!me
  $('new').hidden=mode!=='staff'
@@ -355,7 +368,8 @@ function draw(){
  if(me){
   $('portrait').textContent=Array.from(me.display_name.trim()||me.username)[0].toUpperCase()
   $('who').querySelector('strong').textContent=me.display_name
-  $('who').querySelector('span').textContent=me.username
+  $('who').querySelector('span').textContent=me.google_only?'Google':me.username
+  $('recoveryTitle').parentElement.hidden=!!me.google_only
   $('who').querySelector('em').textContent=(me.role==='owner'?t('Owner','धनी','Dhani'):t('Cashier','क्यासियर','Cashier'))
   $('staff').dataset.count=staff.length
   $('back').textContent=t('Open shop','पसल खोल्नुहोस्','Pasal kholnuhos')
@@ -375,16 +389,17 @@ function draw(){
    row.append(name,button);$('list').append(row)
   }
  }else for(const m of ['login','register','claim','recover'].filter(m=>m!==mode&&(!hosted||m!=='claim')&&(!googleConfig?.sharing||m!=='register'))){
+  if(onboarding&&m!=='login')continue
   const b=document.createElement('button');b.textContent=labels[m]
   b.onclick=()=>{form.reset();mode=m;$('msg').textContent='';draw()};$('links').append(b)
  }
  form.hidden=!!me&&mode!=='staff'
  const field=(id,show,label)=>{const l=$(id+'Label');l.hidden=!show;l.querySelector('input').disabled=!show;l.firstElementChild.textContent=label}
- field('shop',mode==='register',t('Shop name','पसलको नाम','Pasal ko naam'))
+ field('shop',mode==='register'||onboarding,t('Shop name','पसलको नाम','Pasal ko naam'))
  field('code',mode==='claim'||mode==='recover'||(hosted&&mode==='register'),mode==='register'?t('Shop invitation code','पसल निमन्त्रणा कोड','Pasal nimantrana code'):mode==='recover'?t('Recovery code','पुनःप्राप्ति कोड','Recovery code'):t('Setup code from the terminal','टर्मिनलको कोड','Terminal ko code'))
  field('name',mode!=='login'&&mode!=='recover',t('Full name','पूरा नाम','Pura naam'))
- field('user',true,t('Username','प्रयोगकर्ता नाम','Username'))
- field('pass',true,mode==='login'?t('Password','पासवर्ड','Password'):mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
+ field('user',!onboarding,t('Username','प्रयोगकर्ता नाम','Username'))
+ field('pass',!onboarding,mode==='login'?t('Password','पासवर्ड','Password'):mode==='recover'?t('New password · 12+ characters','नयाँ पासवर्ड · कम्तीमा १२ अक्षर','Naya password · 12+ akshar'):t('Password · 12 or more characters','पासवर्ड · कम्तीमा १२ अक्षर','Password · kamtima 12 akshar'))
  form.elements.password.autocomplete=mode==='login'?'current-password':'new-password'
  form.querySelector('button').textContent=labels[mode]
 }
@@ -393,13 +408,18 @@ async function request(path,body){
  try{
   const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Shop-Session':me?.context||''},body:body?JSON.stringify(body):undefined,cache:'no-store'})
   if(r.ok)return await r.json()
+  if(mode==='google_owner'&&[403,409].includes(r.status)){
+   mode='login';signupTicket=null;draw()
+   $('msg').textContent=t('Please continue with Google again.','फेरि Google बाट प्रवेश गर्नुहोस्।','Feri Google bata sign in garnuhos.')
+   return
+  }
   if(r.status===401){if(path!=='session'&&path!=='google/config')location.replace('/');return}
   $('msg').textContent=r.status===409?t('Username taken or shop already set up.','नाम प्रयोगमा छ वा पसल जोडिसकियो।','Naam prayogma chha wa pasal jodisakiyo.'):r.status===429?t('Try again in a minute.','एक मिनेटपछि प्रयास गर्नुहोस्।','Ek minute pachhi prayas garnuhos.'):r.status===422?t('Use 3–64 English letters, digits or . _ @ + - for the username.','नाममा ३–६४ अङ्ग्रेजी अक्षर, अङ्क वा . _ @ + - प्रयोग गर्नुहोस्।','Username ma 3–64 English akshar, ank wa . _ @ + - prayog garnuhos.'):t('Check your details and try again.','विवरण जाँचेर फेरि प्रयास गर्नुहोस्।','Bibaran jaanchera feri prayas garnuhos.')
  }catch{$('msg').textContent=t('Service unavailable.','सेवा उपलब्ध छैन।','Service uplabdha chhaina.')}
 }
 form.onsubmit=async e=>{
  e.preventDefault();const b=form.querySelector('button');b.disabled=true
- const result=await request(me?'team':'auth',{mode,...Object.fromEntries(new FormData(form))})
+ const result=await request(me?'team':'auth',{mode,...Object.fromEntries(new FormData(form)),ticket:mode==='google_owner'?signupTicket:undefined})
  b.disabled=false
  if(result){form.reset();if(!me)return location.replace('/');staff=result;draw()}
 }

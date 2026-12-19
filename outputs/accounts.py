@@ -6,7 +6,8 @@ from argon2.exceptions import VerifyMismatchError
 from workspace import Workspace
 
 hasher = PasswordHasher()
-identity = "id::text,store_id::text,username,display_name,role,credential_version,(google_subject IS NOT NULL) AS google_linked"
+identity = ("id::text,store_id::text,username,display_name,role,credential_version,"
+            "(google_subject IS NOT NULL) AS google_linked,(password_hash='!') AS google_only")
 
 
 def label(value):
@@ -61,7 +62,7 @@ class Accounts:
         with self.home.connection() as conn:
             row = conn.execute(f"""SELECT {identity},password_hash FROM shop_accounts
                 WHERE username=%s AND enabled""",(username,)).fetchone()
-        if not row:
+        if not row or row['google_only']:
             raise PermissionError
         try:
             hasher.verify(row.pop('password_hash'),password)
@@ -69,13 +70,26 @@ class Accounts:
             raise PermissionError from None
         return row
 
-    def google_login(self, subject):
+    def google_login(self, subject, allow_new=False):
         with self.home.connection() as conn:
-            user = conn.execute(f"""SELECT {identity} FROM shop_accounts
-                WHERE google_subject=%s AND enabled""",(subject,)).fetchone()
-        if not user:
+            user = conn.execute(f"""SELECT {identity},enabled FROM shop_accounts
+                WHERE google_subject=%s""",(subject,)).fetchone()
+        if not user and allow_new:
+            return None
+        if not user or not user.pop('enabled'):
             raise PermissionError
         return user
+
+    def google_owner(self, subject, form):
+        # The subject comes only from verified, server-side onboarding state.
+        # A concurrent signup rolls back the new shop on the unique subject constraint.
+        name, display = label(form['shop']), label(form['display_name'])
+        with self.home.connection() as conn:
+            store = conn.execute("SELECT new_shop(%s) AS id", (name,)).fetchone()['id']
+            return conn.execute(f"""INSERT INTO shop_accounts
+                (store_id,username,display_name,password_hash,role,google_subject)
+                VALUES (%s,%s,%s,'!','owner',%s) RETURNING {identity}""",
+                (store,'google_'+secrets.token_hex(12),display,subject)).fetchone()
 
     def set_google(self, user, password, subject):
         verified = self.authenticate(dict(username=user['username'],password=password))
