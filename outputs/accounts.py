@@ -166,6 +166,28 @@ class Accounts:
                 raise PermissionError
             return changed
 
+    def rename(self, user, name):
+        with self.home.connection() as conn:
+            row = conn.execute('''UPDATE shop_accounts SET display_name=%s
+                WHERE id=%s AND enabled AND credential_version=%s RETURNING display_name''',
+                (label(name), user['id'], user['credential_version'])).fetchone()
+            if not row:
+                raise PermissionError
+            return row
+
+    def store_names(self, user):
+        # Membership policies expose one store per transaction context.
+        rows = []
+        with self.home.connection() as conn:
+            for store in [user['store_id'], *user['branches']]:
+                conn.execute("SELECT set_config('pasal.store',%s,true)", (store,))
+                row = conn.execute('''SELECT store_id::text AS id,
+                    COALESCE(NULLIF(payload->'shop'->>'name',''),left(store_id::text,8)) AS name
+                    FROM workspaces WHERE store_id=%s''', (store,)).fetchone()
+                if row:
+                    rows.append(row)
+        return rows
+
     def get(self, account_id):
         with self.home.connection() as conn:
             return conn.execute(f"SELECT {identity} FROM shop_accounts WHERE id=%s AND enabled",

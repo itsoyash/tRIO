@@ -80,7 +80,7 @@ async def access(req, handler):
             if context != entry['context']:
                 raise web.HTTPUnauthorized()
         if user['role'] != 'owner' and req.path not in (
-                '/', '/account','/manage','/api/stores','/api/move','/api/configure','/api/password','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
+                '/', '/account','/manage','/api/stores','/api/move','/api/configure','/api/profile','/api/password','/api/session','/api/logout','/api/google/link','/api/recovery','/api/workspace','/api/register'):
             raise web.HTTPForbidden()
         active = entry.get('active',user['store_id'])
         if active not in [user['store_id'],*user['branches']]:
@@ -276,12 +276,16 @@ async def management(req):
 async def manage_api(req):
     user, service, active = req['user'],req.app['accounts'],req['active']
     if req.path=='/api/stores' and req.method=='GET':
+        if req.query.get('names')=='1':
+            return reply(await asyncio.to_thread(service.store_names,user))
         return reply(await asyncio.to_thread(stores.overview,service,user,active,int(req.query.get('days','7'))))
     if req.path=='/api/access':
         form = await req.json() if req.method=='POST' else None
         async with req.app['hash_slots']:
             return reply(await asyncio.to_thread(service.team_access,user,form))
     body = await req.json()
+    if req.path=='/api/profile':
+        return reply(await asyncio.to_thread(service.rename,user,body['display_name']))
     if req.path=='/api/password':
         async with req.app['hash_slots']:
             await asyncio.to_thread(service.change_password,user,body)
@@ -322,7 +326,7 @@ def cashier_view(result):
     # Return only the receipt just issued, with its original sequence number.
     bills = [] if index is None else [dict(data['bills'][index],number=len(data['bills'])-index)]
     shop = {k:v for k,v in data.get('shop',{}).items()
-            if k in ('name','address','phone','prefix','logo','qr','note')}
+            if k in ('name','address','phone','prefix','logo','qr','qrAlt','qrLabel','qrAltLabel','note')}
     items = [{k:v for k,v in x.items() if k in (
         'id','name','np','roman','sku','unit','stock','stockPending','shelf','price','category','emoji','photo','bestBefore'
     )} for x in data['items'] if not x.get('archived')]
@@ -507,7 +511,7 @@ def application(shop, *, sharing=False):
     pages = shop_pages()
     a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/barcode.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
-                  web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),
+                  web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),web.post('/api/profile',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),
                   web.post('/api/move',manage_api),web.post('/api/configure',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),

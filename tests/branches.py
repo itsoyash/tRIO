@@ -50,6 +50,10 @@ async def check():
         await call('workspace',status=401)
         west=await current()
         assert west!=home
+        assert [s['id'] for s in await call('stores?names=1')]==[home,west]
+        await call('profile',dict(display_name='  '),422)
+        await call('profile',dict(display_name='Owner'))
+        assert (await call('session'))['display_name']=='Owner'
         await seed(2)
         data=await call('stores?days=30')
         assert len(data['stores'])==2
@@ -73,6 +77,7 @@ async def check():
         members=await call('access')
         clerk=next(x for x in members if x['username']=='staff')
         assert await login('staff')==home
+        assert [s['id'] for s in await call('stores?names=1')]==[home]
         state=(await call('session?bootstrap=1'))['state']
         assert not state['payload']['bills']
         sale=dict(action='sale',revision=state['revision'],lines=[dict(id=1,name='Tea',unit='box',qty=1,price=12.5)],

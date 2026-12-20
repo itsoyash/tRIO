@@ -68,7 +68,7 @@ def sale(data, request):
         info[field] = value.strip()
     if not data.get('profile',{}).get('asCashier'):
         data['cashier'] = info['cashier']
-    shop = {k:v for k,v in data.get('shop',{}).items() if k not in ('logo','qr')}
+    shop = {k:v for k,v in data.get('shop',{}).items() if k not in ('logo','qr','qrAlt','qrLabel','qrAltLabel')}
     bill = dict(info, operator=request.get('operator'), time=time.time_ns()//1_000_000, lines=snapshot, shop=shop,
                 method=method, discount=discount/100, paid=paid/100, change=(paid-due)/100)
     data['bills'].insert(0,bill)
