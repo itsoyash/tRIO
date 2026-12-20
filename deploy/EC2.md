@@ -1,4 +1,4 @@
-# Pasal Sathi on EC2
+# Dokane on EC2
 
 The shop runs as the unprivileged trio user. PostgreSQL and the Python web server listen on loopback. Cloudflared forwards HTTPS and WebSocket traffic to 127.0.0.1:8080.
 

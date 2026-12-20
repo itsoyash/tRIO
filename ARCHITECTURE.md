@@ -1,4 +1,4 @@
-# Pasal Sathi architecture review
+# Dokane architecture review
 
 Baseline 1874887. The Azure design is a proposal. The current app runs locally.
 
@@ -46,7 +46,7 @@ Start with a single Python deployment and PostgreSQL. Add the worker and queue w
 
 ## Regression cases
 
-Reproduced against functions extracted from outputs/Pasal Sathi.html with sample data and simulated UI and spreadsheet rows. No microphone or external model was used.
+Reproduced against functions extracted from outputs/Dokane.html with sample data and simulated UI and spreadsheet rows. No microphone or external model was used.
 
 | Case | Observed | Expected |
 |---|---|---|
@@ -54,7 +54,7 @@ Reproduced against functions extracted from outputs/Pasal Sathi.html with sample
 | Compare “चामल दुई थप” with “चामल २ थप” | Only digits trigger stock confirmation | Both propose adding two and await confirmation. |
 | Sell 2 kg of Rice, then import Rice with unit packet | Statistics report 2 packets. Void is blocked. | Reject incompatible unit changes before import. Keep old sales and returns in their original unit. |
 
-Code review also found that local spoken answers depend on a matching device voice and that the relay accepts one call per process, limits initial preferences to 160,000 characters and ends sessions after 900 seconds. These limits have not been load tested.
+Code review also found that local spoken answers depend on a matching device voice and that the relay accepts two calls per process, limits initial preferences to 160,000 characters and ends sessions after 900 seconds. These limits have not been load tested.
 
 ## Azure references
 

@@ -1,4 +1,4 @@
-# Pasal Sathi local handoff
+# Dokane local handoff
 
 Copy this prompt into the coding assistant on the second laptop.
 
