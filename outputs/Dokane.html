@@ -2197,6 +2197,34 @@ async function descriptor(src){
  ctx.drawImage(img,0,0,16,16)
  return {img,colors:ctx.getImageData(0,0,16,16).data}
 }
+// Check small framing and exposure differences before loading the vision model.
+function nearPhoto(a,b){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=96
+ const ctx=canvas.getContext('2d',{willReadFrequently:true})
+ ctx.imageSmoothingQuality='high'
+ function sample(img,zoom){
+  ctx.clearRect(0,0,96,96)
+  const offset=48*(1-zoom)
+  ctx.drawImage(img,offset,offset,96*zoom,96*zoom)
+  const pixels=ctx.getImageData(0,0,96,96).data
+  let sum=0,squares=0
+  for(let i=0;i<pixels.length;i++)if(i%4!==3){sum+=pixels[i];squares+=pixels[i]*pixels[i]}
+  const n=96*96*3
+  return {pixels,mean:sum/n,variance:squares/n-(sum/n)**2}
+ }
+ const ref=sample(a,1)
+ if(ref.variance<400)return false
+ for(const zoom of [1,1.02,.98,1.04,.96]){
+  const test=sample(b,zoom)
+  if(test.variance<400)continue
+  let sum=0
+  for(let i=0;i<ref.pixels.length;i++)if(i%4!==3)sum+=ref.pixels[i]*test.pixels[i]
+  const covariance=sum/(96*96*3)-ref.mean*test.mean
+  if(covariance>.997*Math.sqrt(ref.variance*test.variance))return true
+ }
+ return false
+}
 async function matchPhoto(src,items=active(),candidates=[]){
  if(!src)return null
  const query=await descriptor(src),rank=[]
@@ -2219,6 +2247,7 @@ async function matchPhoto(src,items=active(),candidates=[]){
  rank.sort((a,b)=>a.error-b.error)
  if(!rank.length)return null
  if(rank[0].error<6&&(!rank[1]||rank[1].error-rank[0].error>5))return rank[0].x.id
+ if(rank[0].error<22&&(!rank[1]||rank[1].error-rank[0].error>10)&&nearPhoto(query.img,rank[0].d.img))return rank[0].x.id
  const short=rank.slice(0,5)
  candidates.push(...short.slice(0,3).map(r=>r.x))
  let v
@@ -2256,7 +2285,9 @@ async function checkCamera(c,speak=false,selected=null){
    const id=selected??await cameraItem(src,candidates)
    if(!current())return null
    if(id==null){
-    showShopAnswer(tr('Show the label closer or choose a product.','लेबल नजिकबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Label dekhau wa saman chhannu.'))
+    const readLabel=job.speak&&src&&c.share&&c.ws.readyState===1
+    if(readLabel)c.ws.send(JSON.stringify({readLabel:true}))
+    showShopAnswer(readLabel?tr('Reading label…','लेबल पढ्दै…','Label padhdai…'):tr('Show the label closer or choose a product.','लेबल नजिकबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Label dekhau wa saman chhannu.'))
     for(const x of candidates){
      const b=document.createElement('button')
      b.type='button';b.textContent=nameOf(x)+(x.sku?' · '+x.sku:'')
@@ -2492,7 +2523,7 @@ async function startLive(){
     const matches=active().filter(x=>x.name===m.recentName)
     if(matches.length===1)recentItems(matches[0].id)
    }
-   if(m.shopAnswer){clearTimeout(c.photoTimer);if(!$('shopAnswer').querySelector('button')||m.matched)showShopAnswer(m.shopAnswer)}
+   if(m.shopAnswer){clearTimeout(c.photoTimer);if(!$('shopAnswer').querySelector('button')||m.matched)showShopAnswer(m.shopAnswer);else $('shopAnswer').firstChild.textContent=m.shopAnswer}
    if(m.draft)showDraft(c,m.draft)
    if(m.interrupted){c.skipReply=false;stopPlayback(c)}
    if(m.user){

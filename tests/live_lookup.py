@@ -104,6 +104,12 @@ async def test():
     assert len(spoken)==1 and '1000 रुपैयाँ' in spoken[0]
     await pico.relay(Read(),commands())
     assert len(spoken)==1
+    async def unreadable():
+        yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readLabel":true}')
+    await pico.relay(Read(),unreadable())
+    assert len(spoken)==1
+    await pico.relay(Read(),unreadable(),product=shop.product)
+    assert len(spoken)==2 and 'lookup_product' in spoken[-1]
     data['items'][1].update(stock=0,stockPending=True)
     shop.write(3,data)
     assert shop.lookup('glasses')[0]['stockPending']
