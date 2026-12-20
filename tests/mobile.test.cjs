@@ -75,11 +75,25 @@ test('Mobile Pico stays centered and checkout clears navigation in all three lan
  assert.equal(await page.locator('.summaryStrip').isVisible(),true)
  await page.setViewportSize({width:390,height:844})
  await page.locator('.compactHome').waitFor()
+ assert.equal(await page.locator('.availability strong').textContent(),await page.evaluate(()=>digits(100)+'%'))
+ await page.locator('.weekly .todayBar.hasSales').tap()
+ assert.ok(await page.evaluate(()=>page===3&&logDay===calendarKey(Date.now())))
+ await page.evaluate(()=>go(0))
  await page.setViewportSize({width:1280,height:800})
  await page.locator('.summaryStrip').waitFor()
  const profile=page.locator('#rail .brand')
  await profile.hover()
- assert.equal(await profile.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(69, 110, 99)')
+ assert.ok(await profile.evaluate(el=>{
+  const luminance=color=>color.match(/\d+/g).slice(0,3).reduce((sum,c,i)=>{
+   const v=c/255
+   return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  },0)
+  const bg=luminance(getComputedStyle(el).backgroundColor)
+  return [...el.querySelectorAll('span,small')].every(label=>{
+   const fg=luminance(getComputedStyle(label).color)
+   return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5
+  })
+ }))
  await page.setViewportSize({width:360,height:780})
  await page.evaluate(()=>{db.items[0].stock=0;db.items[0].stockPending=true;go(5)})
  await page.locator('.tile .addline svg').first().waitFor()

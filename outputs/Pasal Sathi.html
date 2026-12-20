@@ -806,6 +806,108 @@ body[data-page="3"] #content .metrics section:first-child strong{color:#ffda81}
  #rail .brand,#rail nav button,#rail .picoRail,#phoneBar button,.prefTabs button{transition:background-color .16s ease,color .16s ease}
  .shophead .shelfArt{animation:settleIn .32s ease-out}
 }
+@media screen{
+ :root{--paper:#f6f7f4;--ink:#181a20;--pine:#202127;--muted:#575c68;--line:#e0e2e6;--accent:#e8edfa;--leaf:#303d62;--gold:#c3d3ff}
+ main #toolbar #actions .primary,#top .goPos,#charge,#content .tile .addline,.modes button.chosen,button.primary{background:#191a1e;color:white;border-color:transparent}
+ #top .goPos:hover,main #toolbar #actions .primary:hover,#charge:hover,#content .tile .addline:hover{background:#333846}
+ #content .settingsPage .shophead{background:linear-gradient(115deg,#14161d,#314976 65%,#a0b8e2)}
+ #content .miniTrack i{background:#252830}
+ .availability{position:relative;isolation:isolate}
+ .weekly{min-width:0}
+ .weekly .row{gap:5px;flex-wrap:wrap}
+ .weekly .row strong{font-size:16px}
+ .weekly .weekBars button b{display:none}
+ .weekly .weekBars button{gap:3px;justify-content:center;align-items:flex-end;flex-direction:row;overflow:visible;border-radius:0}
+ .weekly .weekBars button :is(i,span){width:36%;min-height:0;max-width:22px;border-radius:3px 3px 0 0;background:#1c1d21}
+ .weekly .weekBars button i,.priorKey:before{background:repeating-linear-gradient(-55deg,#81858e 0 1px,transparent 1px 4px)}
+ .weekly .weekBars button:hover span{background:#587adc}
+ .priorKey{display:flex;align-items:center;gap:6px;font-size:12px}
+ .priorKey:before{content:"";width:13px;height:12px}
+}
+@media screen and (min-width:721px){
+ #content .summaryStrip{display:grid;grid-template-columns:1.55fr 1.15fr 1fr 1fr;align-items:center;gap:clamp(12px,2vw,42px);margin:0 0 18px;padding:24px 0 28px;background:#f7f8f1;box-shadow:0 0 0 100vw #f7f8f1;clip-path:inset(0 -100vw)}
+ .summaryStrip button{background:none;border:0;box-shadow:none;color:var(--ink);padding:0}
+ .summaryStrip .weekBars{height:88px;background:none;border-bottom:1px solid #d7d9d3;margin:14px 0 34px;gap:3px}
+ .summaryStrip .weekBars small{font-size:12px}
+ .summaryStrip .availability{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:0;width:100%;max-width:255px;aspect-ratio:2;justify-self:center;border-radius:0;overflow:visible}
+ .availability:before{content:"";position:absolute;inset:0 0 -100%;background:conic-gradient(from 270deg,#191a1e calc(var(--portion)/2),#c9cbc4 0);mask:radial-gradient(closest-side,transparent 81%,black 82% 99%,transparent 100%),repeating-conic-gradient(black 0 1deg,transparent 1deg 4deg);mask-composite:intersect;clip-path:inset(0 0 50%);pointer-events:none}
+ .summaryStrip .availability strong{font-size:clamp(24px,2.4vw,40px);font-weight:500}
+ .summaryStrip .availability small{max-width:76%;line-height:1.25}
+ .summaryStrip .metricLink{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border-radius:0}
+ .summaryStrip .metricLink strong{font-weight:500;font-size:clamp(21px,2vw,36px);letter-spacing:-.04em;margin-bottom:22px}
+ .summaryStrip .metricLink span{width:100%;justify-content:space-between;font-weight:600}
+ .metricLink:hover span,.availability:hover strong{text-decoration:underline}
+ .watchLinks{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+ .watchLinks button{width:auto;margin:0;border-radius:12px;min-height:42px;font-size:14px}
+ .watchLinks b{background:#eef0f4;border-radius:6px;padding:2px 7px}
+ #content .overviewGrid{grid-template-columns:1.15fr 1fr 1fr;gap:clamp(14px,1.6vw,28px);align-items:start}
+ #content .overviewGrid section{min-width:0;margin:0;padding:0;border:0;box-shadow:none;background:none}
+ .overviewGrid section>h3,.overviewGrid section>.row:first-child{min-height:48px;display:flex;align-items:center;margin-bottom:10px}
+ .overviewGrid h3{font-size:clamp(17px,1.4vw,23px);font-weight:550}
+ .overviewGrid :is(.entry,.rankLink){border:1px solid #dcdde0;border-radius:14px;padding:17px 14px;margin:0 0 10px;min-height:92px;flex-wrap:wrap;overflow-wrap:anywhere}
+ .overviewGrid .record>div{flex-basis:100%;width:100%}
+ .overviewGrid .record button{min-height:36px}
+ .overviewGrid .rankLink:first-of-type{background:#202124;color:white;border-color:transparent}
+ .overviewGrid .rankLink:first-of-type small{color:white}
+ .overviewGrid .rankLink:first-of-type .miniTrack i{background:#b2c7ff!important}
+ .overviewGrid section:last-child .entry{background:#f5f6f8;border-color:transparent}
+}
+@media screen and (min-width:931px){
+ html:root{background:linear-gradient(135deg,#c9d6e2,#e3e6ec 55%,#b1c0de);--paper:#fff}
+ body #rail{background:white;color:var(--ink);border-radius:22px 0 0 22px;border-right:1px solid #e9eaee}
+ #rail .brand,#rail:has(.staffLink) .brand{background:#fff;color:#191a20}
+ #rail .brand small,#rail .foot small{color:#565c69}
+ #rail .brand :is(svg,img),#rail:has(.staffLink) .brand :is(svg,img){background:#e4ebfa;color:#243456}
+ #rail .brand:is(:hover,:focus-visible,:active),#rail nav button:hover{background:#f0f3fa;color:#181a20}
+ #rail nav button,#rail:has(.staffLink) nav button{color:#23252b;font-weight:500}
+ #rail nav button svg,#rail nav button.active svg{color:#191a20}
+ #rail nav button.active{background:#eff0f3;color:#111319;font-weight:750}
+ #rail button:focus-visible{outline-color:#4266af}
+ #rail .foot .picoRail{background:#191a20;color:white}
+ #rail .foot .picoRail:hover{background:#303851}
+ body main{background:#fafbfd}
+ body main:has(.summaryStrip){background:linear-gradient(#f7f8f1 0 180px,white 180px)}
+ main:has(.summaryStrip) #toolbar{background:#f7f8f1;margin-bottom:0;position:relative;isolation:isolate}
+ main:has(.summaryStrip) #toolbar:before{content:"";position:absolute;inset:-20px calc(-1 * var(--pad)) 0;background:#f7f8f1;z-index:-1}
+ #top h1{font-weight:550}
+ #content .ticket{background:#202127}
+ #content .ticket .cartOverview{background:#31343e}
+}
+@media screen and (min-width:721px) and (max-width:1160px){
+ #content .overviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #content .summaryStrip{grid-template-columns:1.45fr 1fr 1fr 1fr;gap:12px}
+ .summaryStrip .metricLink span{font-size:13px}
+ .weekly .weekBars small{display:none}
+ .weekly .weekBars button b{display:block;position:absolute;top:calc(100% + 5px);font-size:12px}
+}
+@media screen and (max-width:720px){
+ body:has(.compactHome){background:radial-gradient(ellipse 95% 270px at 100% 400px,#d5e7ff,transparent),linear-gradient(170deg,#090d18 30px,#1a315d 180px,#7398ed 340px,#f4f5f9 630px) fixed}
+ body main:has(.compactHome){background:none}
+ main:has(.compactHome) #top h1{color:white}
+ .dayHead{display:flex;align-items:center;justify-content:space-between;gap:12px;color:white;padding:12px 9px 24px}
+ .dayHead b{font-size:22px;font-weight:550;line-height:1.3}
+ .dayHead .availability{flex:none;display:flex;flex-direction:column;gap:1px;width:90px;height:90px;border-radius:50%;background:none;border:0;color:white;padding:5px}
+ .dayHead .availability:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(white var(--portion),#ffffff38 0);mask:radial-gradient(closest-side,transparent 94%,black 96%)}
+ .dayHead small{color:#e1ecff;font-size:12px;white-space:normal;line-height:1.15}
+ .dayHead strong{font-size:20px}
+ .daySheet{border-radius:30px;background:#edf2ff85;margin-bottom:15px;box-shadow:0 8px 26px #233d7512}
+ #content .daySheet .balance{background:linear-gradient(140deg,#ffffffdb,#eff3ffed);color:#111521;border-radius:30px;padding:24px}
+ .daySheet .balance strong{background:none;color:#111521;font-size:clamp(29px,8vw,40px);font-weight:550;max-width:100%;margin:16px 0 26px}
+ .daySheet .balance .row button{background:#121317;color:white;border-radius:28px;padding-inline:18px}
+ .daySheet .homeShort{margin:0;padding:8px}
+ .daySheet .homeShort button{background:none;border:none;color:#161d30}
+ .compactHome .weekly{padding:16px 14px;border-radius:24px;background:#ffffffaa;margin-bottom:14px}
+ .compactHome .weekBars{height:auto;margin:12px 0 0;background:none;gap:1px}
+ .compactHome .weekBars button{display:flex;flex-direction:column;align-items:center;gap:4px;height:66px;min-width:0;border-radius:25px;color:#111521}
+ .compactHome .weekBars button small{position:static;font-size:11px;color:#50596e}
+ .compactHome .weekBars button b{display:block;font-size:15px}
+ .compactHome .weekBars button:after{content:"";width:4px;height:4px;border-radius:50%}.compactHome .weekBars button.hasSales:after{background:#314976}
+ .compactHome .weekBars button.todayBar{background:white;box-shadow:0 3px 12px #28416f12}
+ .compactHome .weekBars button :is(i,span),.compactHome .priorKey{display:none}
+ body #phoneBar{background:#171922}
+ #phoneBar button.current{background:#e4eafa;color:#151821}
+ #phoneBar .picoCenter svg rect{fill:#c4d7ff}
+}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -2301,9 +2403,9 @@ function quantityNotice(){
 function compactHome(d){
  const today=new Date().setHours(0,0,0,0),items=active(),soon=dateNotice(),count=db.bills.filter(b=>!b.voided&&b.time>=today).length
  const small=(sym,label,v,action)=>`<button class=summaryLink onclick="${action}">${icon(sym)}<div><small>${label}</small><b data-user>${esc(v)}</b></div>${icon('chevron-right')}</button>`
- return `<div class=compactHome><div class=balance>${landscape}<div class=row><span>${t('Today’s sales')}</span></div><strong>${money(d.daily)}</strong><div class=row><span>${t('Bills')} · ${digits(count)}</span><button onclick="go(5)">${icon('plus')}${t('New sale')}</button></div></div>${soon}
+ return `<div class=compactHome><div class=dayHead><b>${esc(dateToday())}</b>${availability(items)}</div><div class=daySheet><div class=balance><div class=row><span>${t('Today’s sales')}</span></div><strong>${money(d.daily)}</strong><div class=row><span>${t('Bills')} · ${digits(count)}</span><button onclick="go(5)">${icon('plus')}${t('New sale')}</button></div></div>${soon}
  <div class=homeShort><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button><button onclick="scan()">${icon('scan-line')}${t('Photo search')}</button></div>
- ${quantityNotice()}<section class=homeList>${small('package-minus',t('Low stock'),digits(items.filter(isLow).length),"openStock('low')")}${small('circle-minus',noneLeft(),digits(items.filter(x=>x.stock===0&&!pending(x)).length),"openStock('out')")}${small('trophy',t('Best seller'),d.sold.length?nameOf(d.sold[0]):t('No sales'),'go(3)')}${small('trending-up',t('Most demanded'),d.rows[0]?.demand?nameOf(d.rows[0]):t('No demand'),'go(6)')}</section>
+ </div>${salesGlance()}${quantityNotice()}<section class=homeList>${small('package-minus',t('Low stock'),digits(items.filter(isLow).length),"openStock('low')")}${small('circle-minus',noneLeft(),digits(items.filter(x=>x.stock===0&&!pending(x)).length),"openStock('out')")}${small('trophy',t('Best seller'),d.sold.length?nameOf(d.sold[0]):t('No sales'),'go(3)')}${small('trending-up',t('Most demanded'),d.rows[0]?.demand?nameOf(d.rows[0]):t('No demand'),'go(6)')}</section>
  ${items.length?historyView(3):'<button class=wide onclick="importForm()">'+icon('upload')+t('Import items')+'</button>'}</div>`
 }
 
@@ -2807,27 +2909,35 @@ function catalogRows(list){
  <td><button class=editBtn title="${t('Edit item')}" aria-label="${t('Edit item')} · ${esc(nameOf(x))}" onclick="edit(${x.id})">${icon('pencil')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty compact">${icon('search-x')}<p>${t('No matching products.')}</p><button onclick="go(1)">${t('Clear')}</button></div>`}
  ${pages>1?`<div class=pager><button aria-label="${tr('Previous','अघिल्लो','Aghillo')}" onclick="moveCatalog(-1)" ${!catalogPage?'disabled':''}>${icon('chevron-left')}</button>${digits(catalogPage+1)} / ${digits(pages)}<button aria-label="${tr('Next','अर्को','Arko')}" onclick="moveCatalog(1)" ${catalogPage===pages-1?'disabled':''}>${icon('chevron-right')}</button></div>`:''}</section>`
 }
+function availability(items){
+ const available=items.filter(x=>x.stock>0).length
+ const percent=items.length?Math.round(100*available/items.length):0
+ return `<button class=availability onclick="go(1)" style="--portion:${percent}%" title="${digits(available)} / ${digits(items.length)}"><strong>${items.length?digits(percent)+'%':'—'}</strong><small>${stockReady()}</small></button>`
+}
 function salesGlance(){
  const today=new Date();today.setHours(0,0,0,0)
  const weekdays=tr('Sun Mon Tue Wed Thu Fri Sat','आइत सोम मङ्गल बुध बिही शुक्र शनि','Aait Som Mangal Budha Bihi Shukra Shani').split(' ')
- const days=Array.from({length:7},(_,i)=>{let d=new Date(today);d.setDate(d.getDate()-6+i);return {key:calendarKey(d),label:weekdays[d.getDay()],amount:0}})
- for(const bill of db.bills)if(!bill.voided){const d=days.find(d=>d.key===calendarKey(bill.time));if(d)d.amount+=cents(total(bill))}
- const max=Math.max(...days.map(d=>d.amount),1)
- return `<section class=glance><div class=row><div><h3>${tr('Daily sales','सात दिनको बिक्री','Saat dinko bikri')}</h3><small>${t('Last 7 days')}</small></div><button class=textBtn onclick="go(3)">${t('Sales')}${icon('arrow-up-right')}</button></div>
- <div class=weekTotal>${money(days.reduce((sum,d)=>sum+d.amount,0)/100)}</div>
- <div class=weekBars>${days.map((d,i)=>`<button class="${i===6?'todayBar':''}" onclick="period=7;go(3);setDay('${d.key}')" aria-label="${d.label} · ${money(d.amount/100)}" title="${d.label} · ${money(d.amount/100)}"><span style="height:${Math.max(2,100*d.amount/max)}%"></span><small>${d.label}</small></button>`).join('')}</div></section>`
+ const days=Array.from({length:14},(_,i)=>{let d=new Date(today);d.setDate(d.getDate()-13+i);return {key:calendarKey(d),label:weekdays[d.getDay()],date:d.getDate(),amount:0}})
+ const byDay=new Map(days.map(d=>[d.key,d]))
+ for(const bill of db.bills)if(!bill.voided){const d=byDay.get(calendarKey(bill.time));if(d)d.amount+=cents(total(bill))}
+ const max=Math.max(...days.map(d=>d.amount),1),week=days.slice(7)
+ const prior=tr('Previous week','अघिल्लो हप्ता','Aghillo hapta')
+ return `<div class=weekly><div class=row><b>${t('Last 7 days')}</b><strong>${money(week.reduce((sum,d)=>sum+d.amount,0)/100)}</strong></div>
+ <div class=weekBars>${week.map((d,i)=>{
+ const label=d.label+' '+digits(d.key)+' · '+money(d.amount/100)+' · '+prior+' '+money(days[i].amount/100)
+ return `<button class="${i===6?'todayBar':''} ${d.amount?'hasSales':''}" onclick="period=7;go(3);setDay('${d.key}')" aria-label="${label}" title="${label}"><i style="height:${100*days[i].amount/max}%"></i><span style="height:${100*d.amount/max}%"></span><small>${d.label}</small><b>${digits(d.date)}</b></button>`}).join('')}</div><small class=priorKey>${prior}</small></div>`
 }
 function dashboard(d){
- const items=active(),few=items.filter(x=>stateOf(x)==='low').length,out=items.filter(x=>!x.stock).length
+ const items=active(),few=items.filter(isLow).length,out=items.filter(x=>stateOf(x)==='out').length
  const today=new Date().setHours(0,0,0,0),bills=db.bills.filter(b=>!b.voided&&b.time>=today).length
- const stat=(glyph,label,value,note,action)=>`<button class=focusStat onclick="${action}"><div>${icon(glyph)}${label}</div><strong>${value}</strong><small>${note}</small></button>`
- return `<div class=summaryStrip><button class=todayTotal onclick="go(3)">${landscape}<span>${icon('wallet')}${t('Today’s sales')}</span><strong>${money(d.daily)}</strong><small>${t('Bills')} · ${digits(bills)}</small></button>
- ${stat('package',t('Stock value'),money(items.reduce((s,x)=>s+x.price*x.stock,0)),t('Inventory')+' · '+digits(items.length),'go(1)')}
- ${stat('package-minus',t('Low stock'),digits(few),tr('Review stock','मौज्दात हेर्नुहोस्','Maujdat hernuhos')+' ↗',"openStock('low')")}
- ${stat('circle-minus',noneLeft(),digits(out),tr('View items','सामान हेर्नुहोस्','Saman hernuhos')+' ↗',"openStock('out')")}</div>
- ${quantityNotice()}${dateNotice()}${!items.length?'<section class=setupHome>'+catalogEmpty()+'</section>':''}
- <div class=overviewGrid><div>${salesGlance()}${historyView(4)}</div><div><section class=fastList><div class=row><h3>${t('Top sellers')}</h3>${picker()}</div>
- ${d.sold.length?d.sold.slice(0,5).map(x=>`<button class=rankLink onclick="itemLog(${x.id})">${picture(x)}<div data-user><b>${esc(nameOf(x))}</b><span class=miniTrack><i style="width:${100*x.sold/d.sold[0].sold}%"></i></span></div><small>${digits(x.sold)} ${esc(measure(x.unit))}</small></button>`).join(''):'<div class="empty compact">'+icon('chart-column')+'<p>'+t('No sales recorded.')+'</p></div>'}</section>${recommendations(d)}</div></div>`
+ const stat=(label,value,note,action)=>`<button class=metricLink onclick="${action}"><strong>${value}</strong><span>${label} ${icon('arrow-up-right')}</span><small>${note}</small></button>`
+ return `<div class=summaryStrip>${salesGlance()}${availability(items)}
+ ${stat(t('Today’s sales'),money(d.daily),t('Bills')+' · '+digits(bills),'go(3)')}
+ ${stat(t('Stock value'),money(items.reduce((s,x)=>s+x.price*x.stock,0)),t('Inventory')+' · '+digits(items.length),'go(1)')}</div>
+ <div class=watchLinks><button onclick="openStock('low')">${icon('package-minus')}${t('Low stock')} <b>${digits(few)}</b></button><button onclick="openStock('out')">${icon('circle-minus')}${noneLeft()} <b>${digits(out)}</b></button>${quantityNotice()}</div>
+ ${dateNotice()}${!items.length?'<section class=setupHome>'+catalogEmpty()+'</section>':''}
+ <div class=overviewGrid>${historyView(4)}<section class=fastList><div class=row><h3>${t('Top sellers')}</h3>${picker()}</div>
+ ${d.sold.length?d.sold.slice(0,5).map(x=>`<button class=rankLink onclick="itemLog(${x.id})">${picture(x)}<div data-user><b>${esc(nameOf(x))}</b><span class=miniTrack><i style="width:${100*x.sold/d.sold[0].sold}%"></i></span></div><small>${digits(x.sold)} ${esc(measure(x.unit))}</small></button>`).join(''):'<div class="empty compact">'+icon('chart-column')+'<p>'+t('No sales recorded.')+'</p></div>'}</section>${recommendations(d)}</div>`
 }
 function polish(){
  const nav=$('rail').querySelector('button.active')
