@@ -13,9 +13,15 @@ Sign in as the shop owner, choose the correct branch and enable inventory sharin
 | “आज सबै पसलको बिक्री र नाफा कति भयो?” | Request an authorized report. Missing costs can make gross profit incomplete. |
 | “यो सामान खातामा थपिदेऊ।” | Start a draft. Supply missing name, selling price and quantity across turns. Review the photo and tap Save to inventory. |
 
+## Remember something across calls
+
+As owner, enable both lookup and **Use saved notes with Gemini** before starting a call. Say “मङ्गलबार चिया आउँछ, यो कुरा सम्झेर राख।” Check **Saved notes** after the call. Ask about the delivery in a new call with both options enabled. Choose **Forget** to remove a topic. Reconnect after changing notes. The sharing preference is local to this browser, owner and branch.
+
+Pico sends up to 20 saved notes for that owner and branch to Gemini when enabled. A topic can be 60 characters and its note 240 characters. Reusing a topic replaces it. Avoid storing credentials or personal information. Notes live in PostgreSQL outside the shared inventory payload. Full transcripts are not archived. Older unsaved calls cannot be reconstructed. Inventory changes still require the product review flow.
+
 ## Products without labels
 
-Save a clear photo of the entire object in Inventory. Show it from a similar angle. Pico compares the photo and can use the object's shape and design even without printed text. A weaker but distinct visual match prompts a question with the candidate's database price. Tap the correct suggestion to verify it. Similar-looking variants may need another angle. Suggested buttons use the loaded catalog while a selection checks the current database.
+Save a clear photo of the entire object in Inventory. Show it from a similar angle. Pico compares the photo and can use the object's shape and design even without printed text. A weaker but distinct visual match prompts a question with the candidate's database price. Tap the correct suggestion to verify it. Check the preview, then tap **Remember this view** to keep the two most recent extra angles alongside the main photo. These views belong to shop inventory and are included in workspace exports. Similar-looking variants may need another angle. Suggested buttons use the loaded catalog while a selection checks the current database.
 
 ## Connection and trust
 

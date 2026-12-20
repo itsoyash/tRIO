@@ -138,6 +138,10 @@ const assert=require('node:assert/strict')
   // Simulate an inconclusive object match, then confirm the suggestion.
   await p.evaluate(async()=>{
     const original=cameraItem
+    const c=document.createElement('canvas')
+    c.width=c.height=60
+    c.getContext('2d').fillRect(0,0,60,60)
+    draftPhoto=()=>c.toDataURL('image/jpeg')
     try{
       cameraItem=async(src,choices,hint)=>{
         choices.push(active()[0])
@@ -152,6 +156,14 @@ const assert=require('node:assert/strict')
   assert.match(await option.textContent(),/Sample Tea.*140/)
   await option.click()
   await p.waitForFunction(()=>!$('shopAnswer').querySelector('button')&&$('shopAnswer').textContent.includes('140'))
+  await p.click('#learnView button')
+  await p.waitForFunction(()=>!writing&&active()[0].views?.length===1)
+  assert.equal(await p.evaluate(async()=>{
+   const data=await (await shopFetch('/api/workspace')).json()
+   const items=data.payload.items
+   draftPhoto=()=>active()[0].photo
+   return matchPhoto(items[0].views[0],items)
+  }),id)
   assert.equal(await p.evaluate(()=>call.limit),1)
   await p.click('#photoPrice')
   await p.waitForFunction(()=>!call.photoJob)

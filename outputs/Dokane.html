@@ -2160,6 +2160,24 @@ async function shopSummary(days,scope,topic='sales'){
   picoResult(title,body)
  }catch{if($('pico').open)tell(tr('Report unavailable','रिपोर्ट उपलब्ध छैन','Report upalabdha chhaina'))}
 }
+function memoryKey(){return 'picoNotes:'+account?.id+':'+account?.store_id}
+async function listNotes(box,subject){
+ const out=box.querySelector('div')
+ try{
+  const res=await shopFetch('/api/notes',subject?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,forget:true})}:{})
+  if(!res.ok)throw Error()
+  const notes=await res.json()
+  out.replaceChildren()
+  if(!notes.length)out.textContent=tr('No saved notes','कुनै नोट छैन','Note chhaina')
+  for(const note of notes){
+   const row=document.createElement('p'),b=document.createElement('button')
+   row.textContent=note.subject+' · '+note.information+' '
+   b.type='button';b.textContent=tr('Forget','मेटाउनुहोस्','Metau')
+   b.onclick=()=>listNotes(box,note.subject)
+   row.append(b);out.append(row)
+  }
+ }catch{out.textContent=t('Please try again.')}
+}
 function liveUI(){
  if(!served)return localHint()
  const live=tr('Talk to Pico','पिकोसँग बोल्नुहोस्','Pico sanga bolnuhos')
@@ -2169,12 +2187,14 @@ function liveUI(){
  <select id=limitMinutes aria-label="${tr('Call limit','समय सीमा','Call limit')}" onchange="localStorage.setItem('picoMinutes',this.value)">${[1,3,5,10,15].map(n=>'<option value="'+n+'" '+(timeLimit()===n?'selected':'')+'>'+digits(n)+' '+tr('min','मिनेट','min')+'</option>').join('')}</select>
  <button type=button class=voicePrefs onclick="apiSettings()" aria-label="${apiTab()}">${icon('settings-2')}</button></div>
  ${postgres?`<label class=prefCheck><input type=checkbox id=callCatalog ${pref().share===false?'':'checked'}><span>${tr('Allow product & sales lookup','सामान र बिक्री हेर्न दिनुहोस्','Saman ra bikri herna dinuhos')}</span></label>`:''}
+ ${postgres&&!isCashier()?`<label class=prefCheck><input type=checkbox id=callMemory ${localStorage.getItem(memoryKey())==='1'?'checked':''} onchange="localStorage.setItem(memoryKey(),this.checked?'1':'0')"><span>${tr('Use saved notes with Gemini · requires lookup','जेमिनीसँग सुरक्षित नोट प्रयोग गर्नुहोस् · खोज अनुमति चाहिन्छ','Gemini lai saved notes dinuhos · lookup chahinchha')}</span></label>
+ <details ontoggle="if(this.open)listNotes(this)"><summary>${tr('Saved notes','सुरक्षित नोट','Saved notes')}</summary><div style="overflow-wrap:anywhere"></div></details>`:''}
  <small>${picoLanguage()==='ne'?'नेपाली':'English'} · ${tr('Gemini receives live audio and chat. Usage may cost credits.','आवाज र सन्देश जेमिनीमा जान्छन्। शुल्क लाग्न सक्छ।','Gemini le aawaj ra chat pauchha. Shulka lagna sakchha.')}</small></div>
  <div id=liveSession hidden><div class=replyTag>${icon("audio-lines")}${picoLanguage()==="ne"?"नेपाली":"English"}<span id=timeLeft></span></div><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
  <button class=hangup id=endLive onclick="dockPico()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
- <button type=button id=photoPrice hidden onclick="checkCamera(call,true)">${tr('Check price','मूल्य जाँच्नुहोस्','Mulya janch')}</button><div id=shopAnswer role=status></div>
+ <button type=button id=photoPrice hidden onclick="checkCamera(call,true)">${tr('Check price','मूल्य जाँच्नुहोस्','Mulya janch')}</button><div id=shopAnswer role=status></div><div id=learnView hidden></div>
  <button type=button id=liveSales hidden onclick="ask('How were sales and gross profit at this store today?')">${icon('chart-column')}${t('Today’s sales')}</button>
  <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><button id=yieldVoice hidden onclick="yieldVoice()">${icon('audio-lines')}${tr('Tap to speak','बोल्न थिच्नुहोस्','Bolna thichnuhos')}</button><div id=liveStatus role=status></div></div>`
 }
@@ -2188,7 +2208,16 @@ function draftPhoto(c){
  return canvas.toDataURL('image/jpeg',.75)
 }
 // Compare on the device. Only a product ID goes back to the shop server.
-const photoCache=new WeakMap()
+const photoCache=new WeakMap(),extraViews=new WeakMap()
+function productViews(x){
+ if(!Array.isArray(x.views)||!x.views.length)return [x]
+ let cached=extraViews.get(x)
+ if(cached?.source!==x.views){
+  cached={source:x.views,items:[x,...x.views.slice(0,2).filter(v=>typeof v==='string'&&v.startsWith('data:image/jpeg;base64,')).map(photo=>({...x,photo,original:x}))]}
+  extraViews.set(x,cached)
+ }
+ return cached.items
+}
 async function descriptor(src){
  const img=new Image();img.src=src;await img.decode()
  const canvas=document.createElement('canvas')
@@ -2227,11 +2256,12 @@ function nearPhoto(a,b){
 }
 async function matchPhoto(src,items=active(),candidates=[],hint={}){
  if(!src)return null
- const query=await descriptor(src),rank=[]
- for(const x of items){
+ const query=await descriptor(src),ranked=[]
+ const views=items.flatMap(productViews)
+ for(const x of views){
   if(!x.photo)continue
   if(x.photo===src){
-   const same=items.filter(y=>y.photo===src)
+   const same=[...new Set(views.filter(y=>y.photo===src).map(y=>y.original||y))]
    candidates.push(...same.slice(0,3))
    return same.length===1?x.id:null
   }
@@ -2242,9 +2272,11 @@ async function matchPhoto(src,items=active(),candidates=[],hint={}){
   }
   let error=0
   for(let i=0;i<query.colors.length;i++)error+=Math.abs(query.colors[i]-d.colors[i])
-  rank.push({x,d,error:error/768})
+  ranked.push({x:x.original||x,d,error:error/768})
  }
- rank.sort((a,b)=>a.error-b.error)
+ ranked.sort((a,b)=>a.error-b.error)
+ const seen=new Set()
+ const rank=ranked.filter(({x})=>!seen.has(x.id)&&seen.add(x.id))
  if(!rank.length)return null
  if(rank[0].error<6&&(!rank[1]||rank[1].error-rank[0].error>5))return rank[0].x.id
  if(rank[0].error<22&&(!rank[1]||rank[1].error-rank[0].error>10)&&nearPhoto(query.img,rank[0].d.img))return rank[0].x.id
@@ -2264,7 +2296,23 @@ async function matchPhoto(src,items=active(),candidates=[],hint={}){
  if(short[0].sim>.72&&margin>.035)hint.candidate=short[0].x.id
  return null
 }
+function offerView(x,src){
+ const box=$('learnView')
+ if(!src||src===x.photo||x.views?.includes(src)||isCashier())return
+ const img=document.createElement('img'),b=document.createElement('button')
+ img.width=60;img.alt=nameOf(x);img.src=src
+ b.type='button';b.textContent=tr('Remember this view','यो तस्बिर सम्झनुहोस्','Yo photo samjha')+' · '+nameOf(x)
+ b.onclick=async()=>{
+  if(!active().includes(x))return
+  b.disabled=true
+  x.views=[src,...(Array.isArray(x.views)?x.views:[])].slice(0,2)
+  await save()
+  b.textContent=tr('Photo saved','तस्बिर सुरक्षित भयो','Photo save bhayo')
+ }
+ box.replaceChildren(img,b);box.hidden=false
+}
 function resetPhotoCheck(c){
+ $('learnView').hidden=true
  clearTimeout(c.photoTimer)
  c.photoJob=null
  $('photoPrice').hidden=true
@@ -2286,6 +2334,7 @@ async function checkCamera(c,speak=false,selected=null){
   const src=draftPhoto(c),candidates=[],hint={}
   showShopAnswer(tr('Checking inventory…','मौज्दात जाँच्दै…','Stock janchdai…'))
   try{
+   if(selected==null)$('learnView').hidden=true
    const id=selected??await cameraItem(src,candidates,hint)
    if(!current())return null
    if(id==null){
@@ -2295,7 +2344,7 @@ async function checkCamera(c,speak=false,selected=null){
     for(const x of candidates){
      const b=document.createElement('button')
      b.type='button';b.textContent=nameOf(x)+(x.sku?' · '+x.sku:'')+' · '+money(x.price)
-     b.onclick=()=>checkCamera(c,true,x.id)
+     b.onclick=()=>{offerView(x,src);checkCamera(c,true,x.id)}
      $('shopAnswer').append(b)
     }
     return hint.candidate!=null?hint:null
@@ -2528,7 +2577,7 @@ async function startLive(){
    c.limit=+$('limitMinutes').value
    c.deadline=Date.now()+60000*c.limit
    tickLive(c);c.countdown=setInterval(()=>tickLive(c),1000)
-   ws.send(JSON.stringify({limitMinutes:c.limit,replyLanguage:picoLanguage(),share:c.share,productDrafts:!isCashier(),recentIds:c.share?recentItems().map(x=>x.id):[],catalog}))
+   ws.send(JSON.stringify({limitMinutes:c.limit,replyLanguage:picoLanguage(),share:c.share,memory:c.share&&!!$('callMemory')?.checked,productDrafts:!isCashier(),recentIds:c.share?recentItems().map(x=>x.id):[],catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
@@ -2549,6 +2598,7 @@ async function startLive(){
     $('liveStatus').textContent=tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
    }
    if(m.matchId)answerPhoto(c,m.matchId)
+   if(m.savedNote)$('liveStatus').textContent=tr('Note saved','नोट सुरक्षित भयो','Note save bhayo')+' · '+m.savedNote
    if(m.recentName){
     const matches=active().filter(x=>x.name===m.recentName)
     if(matches.length===1)recentItems(matches[0].id)
