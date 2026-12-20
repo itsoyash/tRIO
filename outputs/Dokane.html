@@ -2296,13 +2296,17 @@ async function checkCamera(c,speak=false,selected=null){
     }
     return null
    }
+   if(job.speak&&c.share&&c.ws.readyState===1){
+    c.ws.send(JSON.stringify({readPrice:id}))
+    recentItems(id)
+    return id
+   }
    const res=await shopFetch('/api/product/'+id,{cache:'no-store',signal:AbortSignal.timeout(5000)})
    if(!res.ok)throw Error()
    const row=await res.json()
    if(!current())return null
    recentItems(id)
    showShopAnswer([row.name,money(row.price_paisa/100)].join(' · '))
-   if(job.speak&&c.share&&c.ws.readyState===1)c.ws.send(JSON.stringify({readPrice:id}))
    if(job.speak&&!c.share&&window.speechSynthesis){
     const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(picoLanguage()))
     if(voice){
@@ -2324,30 +2328,52 @@ async function answerPhoto(c,matchId){
  if(call===c&&c.ws.readyState===1)c.ws.send(JSON.stringify({matchId,item:item??null}))
 }
 function showDraft(c,draft,photo=draftPhoto(c)){
- if(!c||c!==call||isCashier()||!draft?.name)return
+ if(!c||c!==call||isCashier()||!draft)return
  const root=$('draftReview')
- if(root.querySelector('form')){
-  c.pending??=[]
-  if(c.pending.length<8)c.pending.push({draft,photo})
+ const existing=root.querySelector('form')
+ if(existing){
+  if(existing.dataset.busy)return
+  for(const key of ['name','price','stock','sku','shelf','unit']){
+   if(draft[key]!=null)existing.elements.namedItem(key).value=draft[key]
+  }
+  existing.oninput()
   return
  }
+ clearTimeout(c.photoTimer)
+ c.photoJob=null
  const field=(key,title,value,attrs='')=>'<label>'+esc(title)+'<input name="'+key+'" maxlength="150" value="'+esc(value??'')+'" '+attrs+'></label>'
  root.hidden=false
  root.innerHTML='<form><strong>'+tr('Review new inventory item','नयाँ सामान जाँच्नुहोस्','Naya saman jaanchnuhos')+'</strong>'+
   field('name',t('Item'),draft.name,'required')+
   '<div class=draftGrid>'+field('price',t('Price NPR'),draft.price,'type=number min=0 step=0.01 required inputmode=decimal')+
-  field('stock',t('Stock'),draft.stock??'','type=number min=0 step=1 inputmode=numeric placeholder="'+unspecified()+'"')+
+  field('stock',t('Stock'),draft.stock??'','type=number min=0 step=1 required inputmode=numeric')+
   field('unit',t('Unit'),draft.unit||'piece','required')+field('shelf',t('Shelf'),draft.shelf)+
   '</div>'+field('sku',t('SKU'),draft.sku)+
   '<small role=status></small><div class=row><button type=button>'+t('Cancel')+'</button><button type=submit class=primary>'+icon('check')+tr('Save to inventory','मौज्दातमा थप्नुहोस्','Stock ma thapnuhos')+'</button></div></form>'
  const form=root.querySelector('form'),note=form.querySelector('small')
- if(draft.stock==null)note.textContent=tr('Enter the quantity now or before the first sale.','अहिले वा बिक्रीअघि परिमाण भर्नुहोस्।','Ahile wa bikri agadi pariman bharnuhos.')
+ function updateDraft(sync){
+  const item=Object.fromEntries(new FormData(form))
+  const missing=['name','price','stock'].find(k=>!item[k].trim())
+  form.querySelector('[type=submit]').disabled=!!missing
+  note.textContent=missing?({
+   name:tr('What is the product name?','सामानको नाम के हो?','Saman ko naam ke ho?'),
+   price:tr('What is the selling price?','बिक्री मूल्य कति हो?','Bikri mulya kati ho?'),
+   stock:tr('How many are in stock?','कति वटा छन्?','Kati wata chhan?')
+  })[missing]:tr('Review and save','जाँचेर सुरक्षित गर्नुहोस्','Janchera save garnuhos')
+  if(sync&&c.ws.readyState===1){
+   for(const key of ['price','stock'])item[key]=item[key]===''?null:Number(item[key])
+   c.ws.send(JSON.stringify({draftState:item}))
+  }
+ }
+ form.oninput=()=>updateDraft(false)
+ form.onchange=()=>updateDraft(true)
+ updateDraft(false)
  function finish(message){
   if(call!==c)return
   root.replaceChildren()
   root.hidden=!message
   root.textContent=message
-  if(c.pending?.length){const next=c.pending.shift();showDraft(c,next.draft,next.photo)}
+  if(c.ws.readyState===1)c.ws.send(JSON.stringify({draftState:{}}))
  }
  form.querySelector('button').onclick=()=>finish('')
  const row=document.createElement('div')
@@ -2375,7 +2401,7 @@ function showDraft(c,draft,photo=draftPhoto(c)){
   if(c!==call||writing||isCashier()||form.dataset.busy)return
   const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim()]))
   const {name,unit,sku,shelf}=values,price=Number(values.price),stock=Number(values.stock)
-  if(!name||!unit||!Number.isSafeInteger(stock)||!Number.isSafeInteger(cents(price)*Math.max(1,stock))){
+  if(!name||!unit||values.price===''||values.stock===''||!Number.isSafeInteger(stock)||!Number.isSafeInteger(cents(price)*Math.max(1,stock))){
    note.textContent=t('Enter a valid stock count.');return
   }
   form.dataset.busy='yes'
@@ -2387,7 +2413,7 @@ function showDraft(c,draft,photo=draftPhoto(c)){
     return
    }
    const id=nextId()
-   db.items.unshift({id,name,np:name,sku,shelf,stock,stockPending:values.stock==='',price,unit,photo,minimum:Number(db.shop?.minimum||0),emoji:'📦',edited:true})
+   db.items.unshift({id,name,np:name,sku,shelf,stock,price,unit,photo,minimum:Number(db.shop?.minimum||0),emoji:'📦',edited:true})
    await save()
    if(postgres){
     const product=await (await shopFetch('/api/product/'+id,{cache:'no-store'})).json()
@@ -2524,11 +2550,14 @@ async function startLive(){
     if(matches.length===1)recentItems(matches[0].id)
    }
    if(m.shopAnswer){clearTimeout(c.photoTimer);if(!$('shopAnswer').querySelector('button')||m.matched)showShopAnswer(m.shopAnswer);else $('shopAnswer').firstChild.textContent=m.shopAnswer}
+   if(m.cancelDraft&&!$('draftReview').querySelector('form[data-busy]')){
+    $('draftReview').replaceChildren();$('draftReview').hidden=true
+   }
    if(m.draft)showDraft(c,m.draft)
    if(m.interrupted){c.skipReply=false;stopPlayback(c)}
    if(m.user){
     c.skipReply=false;transcript(c,'user',m.user)
-    if(postgres&&c.cam&&!c.photoJob&&$('draftReview').hidden){
+    if(postgres&&c.cam&&!c.photoJob&&!$('draftReview').querySelector('form')){
      clearTimeout(c.photoTimer)
      c.photoTimer=setTimeout(()=>checkCamera(c),300)
     }
@@ -2555,6 +2584,7 @@ async function toggleCam(){
  }
  button.disabled=true
  try{
+  if(postgres&&active().some(x=>x.sku))loadTool('barcode').catch(()=>{})
   const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}},audio:false})
   if(call!==c){streamStop(cam);return}
   c.cam=cam;video.srcObject=cam;video.hidden=false;await video.play()
@@ -2574,7 +2604,7 @@ async function toggleCam(){
   frame();c.frames=setInterval(frame,1050)
   if(postgres){
    $('photoPrice').hidden=false
-   c.photoTimer=setTimeout(()=>checkCamera(c,true),650)
+   if(!$('draftReview').querySelector('form'))c.photoTimer=setTimeout(()=>checkCamera(c,true),180)
   }
   cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
  }catch{if(call===c){streamStop(c.cam);c.cam=null;video.hidden=true;video.srcObject=null;$('liveStatus').textContent=tr('Camera unavailable. Voice session still active.','क्यामेरा उपलब्ध छैन। आवाज चालु छ।','Camera chalena. Aawaj chalu chha.')}}
