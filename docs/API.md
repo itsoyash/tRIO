@@ -43,3 +43,5 @@ The client sends JSON preferences within ten seconds, including `share`, `replyL
 | 429 / 503 | Back off and check service availability. Verify bill history before another sale. |
 
 A successful HTTP response may still carry a feature-specific error, such as a missing Gemini key. Check the JSON body. Never retry a sale with a fresh ID until the first outcome is known.
+
+Owners can GET /api/notes and POST a JSON object containing subject and information or subject and forget=true. The server selects the owner and branch from the session.

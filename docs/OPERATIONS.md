@@ -37,3 +37,7 @@ The legacy `PASAL_` and `MOON_` names are still read by the code. Do not rename 
 | Stock looks stale | Finish the cart, close dialogs and allow idle refresh. Review any conflicting save. |
 | Checkout response lost | Check receipt history before repeating the sale. Preserve the original request ID. |
 | Database unavailable | Check service health, free disk, runtime grants, migrations and DSN locally. Never paste secrets into logs or issues. |
+
+## Pico usage
+
+Filter the service journal for pico_live_usage. Events contain the key slot, call duration, peak reported token count when available and a failure category on errors. They exclude transcripts and secrets. Peak context is not cumulative billing. Check the provider project dashboard for actual quota usage. PICO_KEY_SLOT defaults to 0 (primary). Slots 1–3 require an unexpired, private temporary key file in /run. Missing or expired slots fall back to primary. No automatic retry on quota errors.

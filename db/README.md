@@ -42,3 +42,5 @@ Back up the database, roles and private configuration. Restore to a separate tes
 - 008–010 cover branches, permissions and profile grants.
 
 Check existing owner login, staff restrictions, branch switching, a sample lookup and checkout on the restored copy. Deploy matching application files. For rollback after a schema change, restore a compatible snapshot and reconcile any later sales before reopening.
+
+Migration 011 adds workspaces.pico_notes for owner-scoped notes. Full database backups include it. Workspace exports omit it.

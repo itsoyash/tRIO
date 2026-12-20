@@ -20,6 +20,27 @@ async def test():
     assert not pico.config('Zephyr',{}).tools
     cfg = pico.config('Zephyr',{'catalog':['private']},shop.lookup)
     assert cfg.tools and 'private' not in str(cfg)
+    from uuid import uuid4
+    owner=uuid4()
+    def memory(change=None):
+        return shop.notes(owner,change)
+    note=dict(subject="Delivery",information="Tuesdays only")
+    class Notes:
+        async def receive(self):
+            yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
+                function_calls=[types.FunctionCall(id='n',name='save_note',args=note)]))
+            sink.closed=True
+        async def send_tool_response(self,function_responses):
+            assert function_responses[0].response['saved']
+        async def send_json(self,payload):
+            assert payload['savedNote']=='Delivery'
+    sink=Notes()
+    sink.closed=False
+    await pico.replies(sink,sink,memory=memory)
+    assert shop.notes(uuid4())==[]
+    reconnect=pico.config('Zephyr',{},shop.lookup,True,shop.report,memory())
+    assert note['information'] in reconnect.system_instruction
+    assert note['information'] not in pico.config('Zephyr',{},shop.lookup,True,shop.report).system_instruction
     socket = SimpleNamespace(closed=False)
     stocks = []
 

@@ -27,6 +27,35 @@ class Workspace:
                          (str(self.store), self.principal))
             yield conn
 
+    def notes(self, owner, change=None):
+        """Private owner notes. A shop edit never replaces this column."""
+        key = str(uuid.UUID(str(owner)))
+        with self.connection() as conn:
+            row = conn.execute("SELECT pico_notes FROM workspaces WHERE store_id=%s" +
+                               (" FOR UPDATE" if change is not None else ""), (self.store,)).fetchone()
+            if not row:
+                raise PermissionError
+            all_notes = row["pico_notes"]
+            notes = all_notes.get(key, [])
+            if change is None:
+                return notes
+            subject = change.get("subject") if isinstance(change, dict) else None
+            if not isinstance(subject, str) or not 1 <= len(subject.strip()) <= 60:
+                raise ValueError
+            subject = subject.strip()
+            notes = [n for n in notes if n["subject"].casefold() != subject.casefold()]
+            if change.get("forget") is not True:
+                info = change.get("information")
+                if not isinstance(info, str) or not 1 <= len(info.strip()) <= 240:
+                    raise ValueError
+                if len(notes) >= 20:
+                    raise ValueError
+                notes.append(dict(subject=subject, information=info.strip()))
+            all_notes[key] = notes
+            conn.execute("UPDATE workspaces SET pico_notes=%s WHERE store_id=%s",
+                         (Jsonb(all_notes), self.store))
+            return notes
+
     def read(self, known=None):
         with self.connection() as conn:
             row = conn.execute("""SELECT revision,

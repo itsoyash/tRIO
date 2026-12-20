@@ -275,6 +275,11 @@ async def management(req):
 
 async def manage_api(req):
     user, service, active = req['user'],req.app['accounts'],req['active']
+    if req.path=='/api/notes':
+        if user['role'] != 'owner':
+            raise PermissionError
+        change = await req.json() if req.method=='POST' else None
+        return reply(await asyncio.to_thread(req['workspace'].notes,user['id'],change))
     if req.path=='/api/stores' and req.method=='GET':
         if req.query.get('names')=='1':
             return reply(await asyncio.to_thread(service.store_names,user))
@@ -517,7 +522,7 @@ def application(shop, *, sharing=False):
     pages = shop_pages()
     a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/barcode.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
-                  web.get('/api/report',manage_api),web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),web.post('/api/profile',manage_api),
+                  web.get('/api/notes',manage_api),web.post('/api/notes',manage_api),web.get('/api/report',manage_api),web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),web.post('/api/profile',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),
                   web.post('/api/move',manage_api),web.post('/api/configure',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),

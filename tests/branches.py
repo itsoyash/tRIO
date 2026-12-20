@@ -42,7 +42,11 @@ async def check():
             return await current()
         outsider=await register('other')
         home=await register('main')
+        note=dict(subject="Supplier",information="Tea arrives on Friday")
+        assert await call('notes',note)==[note]
         await seed(10)
+        assert await call('notes')==[note]
+        assert 'pico_notes' not in (await call('workspace'))['payload']
         await call('stores',dict(id=outsider),403)
         staff=dict(display_name='Staff',username='staff',password=password)
         await call('team',staff)
@@ -50,6 +54,7 @@ async def check():
         await call('workspace',status=401)
         west=await current()
         assert west!=home
+        assert await call('notes')==[]
         assert [s['id'] for s in await call('stores?names=1')]==[home,west]
         await call('profile',dict(display_name='  '),422)
         await call('profile',dict(display_name='Owner'))
@@ -86,6 +91,8 @@ async def check():
         members=await call('access')
         clerk=next(x for x in members if x['username']=='staff')
         assert await login('staff')==home
+        await call('notes',status=403)
+        await call('notes',note,403)
         assert [s['id'] for s in await call('stores?names=1')]==[home]
         await call('report?scope=all',status=403)
         state=(await call('session?bootstrap=1'))['state']
@@ -100,6 +107,8 @@ async def check():
         assert (await call('session'))['can_stock']
         await call('access',status=403)
         await login('main')
+        assert await call('notes')==[note]
+        assert await call('notes',dict(subject='Supplier',forget=True))==[]
         await call('stores',dict(id=west))
         await current()
         sale.update(revision=(await call('workspace'))['revision'],requestId=str(uuid.uuid4()))
