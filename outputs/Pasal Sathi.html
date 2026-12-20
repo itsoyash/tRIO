@@ -464,6 +464,9 @@ main{padding-top:28px}#toolbar{gap:12px}#toolbar .search{min-height:50px;border-
 @media screen and (max-width:720px){body[data-bill=yes] #top h1,html:lang(ne) body[data-bill=yes] #top h1{font-size:0!important}body[data-bill=yes] #top .backProducts{font-size:14px;line-height:1.3}body[data-bill=yes] #top{margin-bottom:12px!important}body[data-bill=yes] .ticket #summary{padding-bottom:6px}}
 @media screen and (max-width:350px){body[data-bill=yes] #top .backProducts{padding:7px 4px;font-size:13px}}
 #cashPresets button:focus-visible,.quantity b:focus-visible{outline:3px solid #1769bc;outline-offset:1px}
+#shopAnswer:not(:empty){margin:8px 0;padding:12px 14px;background:#34534f;color:white;border-radius:14px;line-height:1.45;font-weight:650;overflow-wrap:anywhere}
+#shopAnswer button{color:#254843;background:white;display:block;margin:8px 0 0;width:100%;white-space:normal;min-height:44px}
+#photoPrice{width:100%;margin-top:6px;background:#f1cd79;color:#203e39;min-height:44px}
 #draftReview{padding:14px;margin:10px 0;border-radius:16px;background:#eef7f2;border:1px solid #c7e2d3;color:#104d40;overflow-wrap:anywhere}
 #draftReview form{display:grid;gap:9px}#draftReview label{display:grid;gap:4px;min-width:0;font-size:14px}
 #draftReview input{width:100%;min-width:0;padding:9px;border-radius:9px;border:1px solid #ccd9d4;background:white;font-size:16px;color:#143e34}
@@ -1673,6 +1676,7 @@ function liveUI(){
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
  <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
+ <button type=button id=photoPrice hidden onclick="checkCamera(call,true)">${tr('Check price','मूल्य जाँच्नुहोस्','Mulya janch')}</button><div id=shopAnswer role=status></div>
  <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><button id=yieldVoice hidden onclick="yieldVoice()">${icon('audio-lines')}${tr('Tap to speak','बोल्न थिच्नुहोस्','Bolna thichnuhos')}</button><div id=liveStatus role=status></div>`:localHint()}</div>`
 }
 function draftPhoto(c){
@@ -1694,12 +1698,16 @@ async function descriptor(src){
  ctx.drawImage(img,0,0,16,16)
  return {img,colors:ctx.getImageData(0,0,16,16).data}
 }
-async function matchPhoto(src,items=active()){
+async function matchPhoto(src,items=active(),candidates=[]){
  if(!src)return null
  const query=await descriptor(src),rank=[]
  for(const x of items){
   if(!x.photo)continue
-  if(x.photo===src)return items.filter(y=>y.photo===src).length===1?x.id:null
+  if(x.photo===src){
+   const same=items.filter(y=>y.photo===src)
+   candidates.push(...same.slice(0,3))
+   return same.length===1?x.id:null
+  }
   let d=photoCache.get(x)
   if(!d||d.src!==x.photo){
    try{d=await descriptor(x.photo)}catch{continue}
@@ -1712,24 +1720,77 @@ async function matchPhoto(src,items=active()){
  rank.sort((a,b)=>a.error-b.error)
  if(!rank.length)return null
  if(rank[0].error<6&&(!rank[1]||rank[1].error-rank[0].error>5))return rank[0].x.id
- const v=await vector(query.img),short=rank.slice(0,5)
+ const short=rank.slice(0,5)
+ candidates.push(...short.slice(0,3).map(r=>r.x))
+ let v
+ try{v=await vector(query.img)}catch{return null}
  for(const r of short){
   r.d.features??=await vector(r.d.img)
   r.sim=r.d.features.reduce((sum,n,i)=>sum+n*v[i],0)
  }
  short.sort((a,b)=>b.sim-a.sim)
+ candidates.splice(0,candidates.length,...short.slice(0,3).map(r=>r.x))
  return short[0].sim>.88&&(!short[1]||short[0].sim-short[1].sim>.06)?short[0].x.id:null
 }
+function resetPhotoCheck(c){
+ clearTimeout(c.photoTimer)
+ c.photoJob=null
+ $('photoPrice').hidden=true
+ $('shopAnswer').replaceChildren()
+}
+function showShopAnswer(text){
+ $('shopAnswer').textContent=text
+}
+async function checkCamera(c,speak=false,selected=null){
+ if(!c||call!==c||!c.cam||!postgres)return null
+ const cam=c.cam
+ if(c.photoJob&&selected==null){
+  if(speak)c.photoJob.speak=true
+  return c.photoJob.promise
+ }
+ const job=c.photoJob={speak}
+ const current=()=>c===call&&cam===c.cam&&c.photoJob===job
+ job.promise=(async()=>{
+  const src=draftPhoto(c),candidates=[]
+  showShopAnswer(tr('Checking inventory…','मौज्दात जाँच्दै…','Stock janchdai…'))
+  try{
+   const id=selected??await matchPhoto(src,active(),candidates)
+   if(!current())return null
+   if(id==null){
+    showShopAnswer(tr('Show the label closer or choose a product.','लेबल नजिकबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Label dekhau wa saman chhannu.'))
+    for(const x of candidates){
+     const b=document.createElement('button')
+     b.type='button';b.textContent=nameOf(x)+(x.sku?' · '+x.sku:'')
+     b.onclick=()=>checkCamera(c,true,x.id)
+     $('shopAnswer').append(b)
+    }
+    return null
+   }
+   const res=await shopFetch('/api/product/'+id,{cache:'no-store',signal:AbortSignal.timeout(5000)})
+   if(!res.ok)throw Error()
+   const row=await res.json()
+   if(!current())return null
+   showShopAnswer([row.name,money(row.price_paisa/100),row.shelf].filter(Boolean).join(' · '))
+   if(job.speak&&c.share&&c.ws.readyState===1)c.ws.send(JSON.stringify({readPrice:id}))
+   if(job.speak&&!c.share&&window.speechSynthesis){
+    const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(picoLanguage()))
+    if(voice){
+     const u=new SpeechSynthesisUtterance(picoLanguage()==='ne'?row.name+' को मूल्य '+row.price_paisa/100+' रुपैयाँ हो।':row.name+', '+row.price_paisa/100+' rupees.')
+     u.voice=voice;speechSynthesis.speak(u)
+    }
+   }
+   return id
+  }catch{
+   if(current())showShopAnswer(tr('Could not verify. Tap Check price to retry.','जाँच हुन सकेन। फेरि मूल्य जाँच्नुहोस्।','Feri mulya janch garnuhos.'))
+   return null
+  }finally{if(current())c.photoJob=null}
+ })()
+ return job.promise
+}
 async function answerPhoto(c,matchId){
- let item=null
- try{
-  const src=draftPhoto(c)
-  if(src&&c.share){
-   if(!writing)await readWorkspace()
-   item=await matchPhoto(src)
-  }
- }catch{}
- if(call===c&&c.ws.readyState===1)c.ws.send(JSON.stringify({matchId,item}))
+ clearTimeout(c.photoTimer)
+ const item=c.share?await checkCamera(c):null
+ if(call===c&&c.ws.readyState===1)c.ws.send(JSON.stringify({matchId,item:item??null}))
 }
 function showDraft(c,draft,photo=draftPhoto(c)){
  if(!c||c!==call||isCashier()||!draft?.name)return
@@ -1831,7 +1892,7 @@ function stopLive(message=''){
  const c=call
  if(!c)return
  $('draftReview').replaceChildren();$('draftReview').hidden=true
- call=null;clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
+ resetPhotoCheck(c);call=null;clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
  c.sender?.disconnect();c.source?.disconnect();stopPlayback(c);c.ctx?.close().catch(()=>{});c.ws?.close()
  $('liveVideo').srcObject=null;$('liveVideo').hidden=true;$('liveSession').hidden=true;$('liveIntro').hidden=false;$('liveTranscript').replaceChildren()
  $('liveStatus').textContent=message;$('pico').classList.remove('onair');$('talk').disabled=false
@@ -1917,9 +1978,16 @@ async function startLive(){
     $('liveStatus').textContent=tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
    }
    if(m.matchId)answerPhoto(c,m.matchId)
+   if(m.shopAnswer){clearTimeout(c.photoTimer);if(!$('shopAnswer').querySelector('button')||m.matched)showShopAnswer(m.shopAnswer)}
    if(m.draft)showDraft(c,m.draft)
    if(m.interrupted){c.skipReply=false;stopPlayback(c)}
-   if(m.user){c.skipReply=false;transcript(c,'user',m.user)}
+   if(m.user){
+    c.skipReply=false;transcript(c,'user',m.user)
+    if(postgres&&c.cam&&!c.photoJob&&$('draftReview').hidden){
+     clearTimeout(c.photoTimer)
+     c.photoTimer=setTimeout(()=>checkCamera(c),300)
+    }
+   }
    if(m.reply&&!c.skipReply)transcript(c,'pico',m.reply)
    if(m.complete){c.turnDone=true;c.skipReply=false;c.speaker=''}
   }
@@ -1937,7 +2005,7 @@ async function toggleCam(){
  const c=call;if(!c?.ready)return
  const video=$('liveVideo'),button=$('liveCam')
  if(c.cam){
-  clearInterval(c.frames);streamStop(c.cam);c.cam=null;video.srcObject=null;video.hidden=true
+  resetPhotoCheck(c);clearInterval(c.frames);streamStop(c.cam);c.cam=null;video.srcObject=null;video.hidden=true
   button.innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw();return
  }
  button.disabled=true
@@ -1959,6 +2027,10 @@ async function toggleCam(){
    canvas.toBlob(blob=>{encoding=false;if(blob&&c===call&&c.cam===cam&&c.ws.readyState===1&&c.ws.bufferedAmount<=4096)c.ws.send(new Blob([new Uint8Array([2]),blob]))},'image/jpeg',.72)
   }
   frame();c.frames=setInterval(frame,1050)
+  if(postgres){
+   $('photoPrice').hidden=false
+   c.photoTimer=setTimeout(()=>checkCamera(c),650)
+  }
   cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
  }catch{if(call===c){streamStop(c.cam);c.cam=null;video.hidden=true;video.srcObject=null;$('liveStatus').textContent=tr('Camera unavailable. Voice session still active.','क्यामेरा उपलब्ध छैन। आवाज चालु छ।','Camera chalena. Aawaj chalu chha.')}}
  finally{if(call===c)button.disabled=false}

@@ -12,12 +12,14 @@ const assert=require('node:assert/strict')
    const response=await route.fetch({maxRedirects:0})
    await route.fulfill({response,body:(await response.text()).replaceAll('127.0.0.1:8766','127.0.0.1:8767')})
   })
-  let socket,audioBytes,videoBytes
+  let socket,audioBytes,videoBytes,readPrice,match
   await p.routeWebSocket('**/api/live*',ws=>{
    socket=ws
    ws.onMessage(raw=>{
     if(raw[0]===1)audioBytes=raw.length-1
     if(raw[0]===2)videoBytes=raw.length-1
+    if(typeof raw==='string'&&JSON.parse(raw).readPrice)readPrice=JSON.parse(raw).readPrice
+    if(typeof raw==='string'&&JSON.parse(raw).matchId)match=JSON.parse(raw).item
     if(typeof raw==='string'&&JSON.parse(raw).productDrafts)ws.send('{"ready":true}')
    })
   })
@@ -72,6 +74,25 @@ const assert=require('node:assert/strict')
     return matchPhoto(c.toDataURL('image/jpeg',.87))
   }),await p.evaluate(()=>active()[0].id))
   assert.equal(await p.evaluate(async()=>(await (await shopFetch('/api/product/'+active()[0].id)).json()).price_paisa),14000)
+  await p.evaluate(()=>{openPico();lookupMode('live')})
+  await p.click('#startLive')
+  await p.waitForFunction(()=>call?.ready)
+  await p.evaluate(()=>{draftPhoto=()=>active()[0].photo})
+  await p.click('#liveCam')
+  await p.locator('#shopAnswer').filter({hasText:/Sample Tea.*140/}).waitFor()
+  const id=await p.evaluate(()=>active()[0].id)
+  assert.equal(await p.evaluate(async()=>{
+    const x=active()[0],choices=[]
+    const result=await matchPhoto(x.photo,[x,{...x,id:x.id+1}],choices)
+    return result===null&&choices.length===2
+  }),true)
+  await p.click('#photoPrice')
+  await p.waitForFunction(()=>!call.photoJob)
+  socket.send(JSON.stringify({matchId:'lookup-test'}))
+  await p.waitForFunction(()=>!call.photoJob)
+  await p.click('#endLive')
+  assert.equal(readPrice,id)
+  assert.equal(match,id)
   if(process.env.RACK_DEMO){
    p.setDefaultTimeout(45000)
    await p.evaluate(async()=>{db.items[0].name=db.items[0].np='Pin holder';await save();go(1)})
