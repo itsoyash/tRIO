@@ -324,7 +324,7 @@ def cashier_view(result):
     shop = {k:v for k,v in data.get('shop',{}).items()
             if k in ('name','address','phone','prefix','logo','qr','note')}
     items = [{k:v for k,v in x.items() if k in (
-        'id','name','np','roman','sku','unit','stock','shelf','price','category','emoji','photo','bestBefore'
+        'id','name','np','roman','sku','unit','stock','stockPending','shelf','price','category','emoji','photo','bestBefore'
     )} for x in data['items'] if not x.get('archived')]
     return dict(revision=result['revision'], index=0,
                 payload=dict(shop=shop,items=items,bills=bills,recent=[],requests=[],discountRates=data.get('discountRates',[]),

@@ -32,7 +32,7 @@ def summary(store, data, start):
     return dict(id=store,name=data.get('shop',{}).get('name') or store[:8],
                 sales=sales,bills=count,units=units,missed=missed,
                 top=names.get(max(demand,key=demand.get)) if demand else None,
-                products=len(items),out=sum(x['stock']==0 for x in items),
+                products=len(items),out=sum(x['stock']==0 and not x.get('stockPending') for x in items),pending=sum(bool(x.get('stockPending')) for x in items),
                 low=sum(0<x['stock']<=int(x.get('minimum') or 0) for x in items),
                 value=sum(paisa(x['price'])*x['stock'] for x in items))
 
@@ -56,7 +56,7 @@ def overview(service,user,active,days):
         else:
             stores.append(dict(id=store,name=data['shop']['name']))
         if store==active:
-            inventory = [{k:x.get(k) for k in ('id','name','sku','unit','stock','minimum','shelf','price')}
+            inventory = [{k:x.get(k) for k in ('id','name','sku','unit','stock','stockPending','minimum','shelf','price')}
                          for x in data['items'] if not x.get('archived')]
             revision = row['revision']
             history = data['movements'] or []
@@ -116,6 +116,7 @@ def move(service,user,active,body):
         for sid,item,delta in changes:
             select_store(sid)
             item['stock'] += delta
+            item.pop('stockPending',None)
             if not 0<=item['stock']<=MAX_SAFE:
                 raise Conflict
             data = states[sid]['payload']

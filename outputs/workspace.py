@@ -55,6 +55,8 @@ class Workspace:
             seen.add(item['id'])
             if type(item.get('stock')) is not int or item['stock'] < 0:
                 raise ValueError
+            if item['stock']:
+                item.pop('stockPending',None)
             if item.get('archived'):
                 continue
             price = Decimal(str(item['price'])) * 100
@@ -150,36 +152,53 @@ class Workspace:
                     WHERE store_id=%s""", (state['revision'], Jsonb(state['payload']),self.store))
             return dict(state, index=index)
 
+    def _mark_pending(self,conn,rows):
+        # Zero can mean a real count or an uncounted draft. Only check the JSON flag for zeroes.
+        if any(r['stock']==0 for r in rows):
+            ids=conn.execute("""SELECT item->>'id' AS key FROM workspaces,
+                jsonb_array_elements(payload->'items') item WHERE store_id=%s
+                AND item->'stockPending'='true'::jsonb""",(self.store,)).fetchall()
+            pending={uuid.uuid5(self.store,x['key']) for x in ids}
+            for row in rows:
+                if row['id'] in pending and row['stock']==0:
+                    row['stockPending']=True
+        for row in rows:
+            row.pop('id')
+        return rows
+
     def product(self, item_id):
         if type(item_id) is not int:
             return []
         with self.connection() as conn:
-            return conn.execute("""SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+            rows = conn.execute("""SELECT id,name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
                 FROM products WHERE store_id=%s AND id=%s AND NOT archived""",
                 (self.store,uuid.uuid5(self.store,str(item_id)))).fetchall()
+
+            return self._mark_pending(conn,rows)
 
     def lookup(self, term):
         if not isinstance(term, str) or not 1 <= len(term.strip()) <= 120:
             return []
         with self.connection() as conn:
             matches = conn.execute("""WITH q AS (SELECT lower(trim(%s::text)) AS term)
-                SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+                SELECT id,name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
                 FROM products,q WHERE store_id=%s AND NOT archived AND
                 (lower(sku)=term OR strpos(lower(name),term)>0 OR
                  strpos(lower(nepali),term)>0 OR strpos(lower(roman),term)>0)
                 ORDER BY (lower(sku)=term) DESC NULLS LAST, name LIMIT 5""",
                 (term,self.store)).fetchall()
             if matches or len(term.strip())<4:
-                return matches
+                return self._mark_pending(conn,matches)
             # Speech can split compound names. Rank candidates without changing the catalog.
             words = [w for w in re.split(r'[\s.,?!।-]+',term.casefold()) if len(w)>=3]
             if not words:
                 return []
-            rows = conn.execute("""SELECT name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
+            rows = conn.execute("""SELECT id,name,nepali,roman,sku,unit,price_paisa,stock,shelf,best_before
                 FROM products WHERE store_id=%s AND NOT archived AND
                 EXISTS(SELECT 1 FROM unnest(%s::text[]) w WHERE
                     strpos(lower(name),w)>0 OR strpos(lower(nepali),w)>0 OR strpos(lower(roman),w)>0)
                 ORDER BY name LIMIT 100""",(self.store,words)).fetchall()
+            self._mark_pending(conn,rows)
         phrase = ''.join(words)
         def score(row):
             return max(SequenceMatcher(None,phrase,''.join((row[k] or '').casefold().split())).ratio()

@@ -163,6 +163,8 @@ def shop_answer(row, intent, english=False):
         if not shelf:
             return "No shelf recorded." if english else "तख्ता तोकिएको छैन।"
         return f"{name} is at {shelf}." if english else f"{name} {shelf} मा छ।"
+    if intent=='stock' and row.get('stockPending'):
+        return "Quantity unspecified. Enter a count before selling." if english else "परिमाण तोकिएको छैन। बिक्रीअघि परिमाण भर्नुहोस्।"
     if intent=='stock':
         return f"{name}: {row['stock']} {row['unit']}." if english else f"{name} {row['stock']} {row['unit']} बाँकी छ।"
     if intent=='expiry':

@@ -88,6 +88,13 @@ async def test():
     assert len(spoken)==1 and '1000 रुपैयाँ' in spoken[0]
     await pico.relay(Read(),commands())
     assert len(spoken)==1
+    data['items'][1].update(stock=0,stockPending=True)
+    shop.write(3,data)
+    assert shop.lookup('glasses')[0]['stockPending']
+    assert 'unspecified' in pico.shop_answer(shop.product(4)[0],'stock',True)
+    data['items'][1].update(stock=3)
+    shop.write(4,data)
+    assert not shop.product(4)[0].get('stockPending')
     print('Pico proposal produced a review card without writing inventory')
     print('Live lookup refreshed across turns without sharing private fields')
 
