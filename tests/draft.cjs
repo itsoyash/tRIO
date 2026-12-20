@@ -12,12 +12,13 @@ const assert=require('node:assert/strict')
    const response=await route.fetch({maxRedirects:0})
    await route.fulfill({response,body:(await response.text()).replaceAll('127.0.0.1:8766','127.0.0.1:8767')})
   })
-  let socket,audioBytes,videoBytes,readPrice,match
+  let liveText,socket,audioBytes,videoBytes,readPrice,match
   await p.routeWebSocket('**/api/live*',ws=>{
    socket=ws
    ws.onMessage(raw=>{
     if(raw[0]===1)audioBytes=raw.length-1
     if(raw[0]===2)videoBytes=raw.length-1
+    if(typeof raw==='string'&&JSON.parse(raw).text)liveText=JSON.parse(raw).text
     if(typeof raw==='string'&&JSON.parse(raw).readPrice)readPrice=JSON.parse(raw).readPrice
     if(typeof raw==='string'&&JSON.parse(raw).matchId)match=JSON.parse(raw).item
     if(typeof raw==='string'&&JSON.parse(raw).productDrafts)ws.send('{"ready":true}')
@@ -31,10 +32,11 @@ const assert=require('node:assert/strict')
   await p.fill('[name=password]',require('node:crypto').randomUUID())
   await p.click('button[type=submit]')
   await p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)
-  await p.evaluate(()=>{openPico();lookupMode('live')})
+  await p.click('.picoCenter')
   await p.selectOption('#limitMinutes','1')
-  await p.click('#startLive')
+  await p.click('#talk')
   await p.waitForFunction(()=>call?.ready)
+  await p.click('#liveSales')
   socket.send(Buffer.alloc(24000))
   await p.locator('#yieldVoice').waitFor()
   await p.click('#yieldVoice')
@@ -60,6 +62,7 @@ const assert=require('node:assert/strict')
   draft()
   await box.locator('[type=submit]').click()
   await box.getByText(/already exists/).waitFor()
+  assert.match(liveText,/sales and gross profit/)
   assert.equal(audioBytes,1024)
   assert.ok(videoBytes>0)
   await p.click('#endLive')
@@ -91,9 +94,9 @@ const assert=require('node:assert/strict')
     return matchPhoto(c.toDataURL('image/jpeg',.87))
   }),await p.evaluate(()=>active()[0].id))
   assert.equal(await p.evaluate(async()=>(await (await shopFetch('/api/product/'+active()[0].id)).json()).price_paisa),14000)
-  await p.evaluate(()=>{openPico();lookupMode('live')})
+  await p.click('.picoCenter')
   await p.selectOption('#limitMinutes','1')
-  await p.click('#startLive')
+  await p.click('#talk')
   await p.waitForFunction(()=>call?.ready)
   await p.evaluate(()=>{draftPhoto=()=>active()[0].photo})
   await p.click('#liveCam')
