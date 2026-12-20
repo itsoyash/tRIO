@@ -5,7 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ('account.html','Pasal Sathi.html','accounts.py','workspace.py','pilot.py',
-         'register.py','stores.py','management.js','manage.html','pico.py','requirements.txt')
+         'register.py','stores.py','management.js','barcode.js','manage.html','pico.py','requirements.txt')
 
 
 def package(path):

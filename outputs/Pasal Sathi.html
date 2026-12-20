@@ -656,7 +656,7 @@ main #toolbar:not([hidden]){background:white;padding:0 22px 19px;border-radius:0
  #yieldVoice svg{animation:cartPulse .85s infinite}
  @media(hover:hover){
   #rail nav button:hover svg,.rankLink:hover{transform:translateX(3px)}
-  .product:hover .visual{transform:scale(1.055)}
+  .productName:hover{text-decoration:underline}
   button.primary:hover,.focusStat:hover{transform:translateY(-2px);box-shadow:0 6px 16px #3049471a}
  }
 }
@@ -709,15 +709,35 @@ body[data-page="3"] #content .metrics section:first-child strong{color:#ffda81}
  #content .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rankingGrid{grid-template-columns:1fr}
 }
-#shopPanel{margin:auto 0 auto auto;padding:0;border:0;width:min(820px,100vw);max-width:100%;height:100dvh;max-height:100dvh;background:#e7efed;border-radius:22px 0 0 22px;overflow:hidden;color:#203e3b}
-#shopPanel[open]{display:flex;flex-direction:column}
-#shopPanel::backdrop{background:#122a2a66}
-#shopPanel>div{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:12px;background:white}
-#shopPanel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#shopPanel button{font-size:24px;width:44px;height:44px;flex:none;padding:0}
-#shopPanel iframe{border:0;flex:1;width:100%;min-height:0}
-@media(max-width:720px){#shopPanel{border-radius:0}}
-@media(prefers-reduced-motion:no-preference){#shopPanel[open]{animation:panelIn .2s ease-out}@keyframes panelIn{from{transform:translateX(5%);opacity:.5}}}
+.tile .product{cursor:default;transform:none!important}
+.tile .product .productName{background:transparent;border:0;box-shadow:none;padding:0;min-height:0;line-height:1.4;text-align:left;color:inherit;font:inherit;white-space:normal;overflow-wrap:anywhere}
+.tile .product:hover{background:transparent;box-shadow:none}
+.pendingNote{display:flex;align-items:center;justify-content:flex-start;width:100%;background:#fff2cd;color:#754815;gap:10px;margin:0 0 16px;border:0;border-radius:14px;padding:14px 18px}
+.pendingNote svg:last-child{margin-left:auto}.compactHome .pendingNote{margin:0}
+.stockFlag.pending,.countNow{background:#fff1c9;color:#6d4906}
+#enterStock input{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid #cedfd9}
+.scanOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.scanOptions button,#matches button,#photoDrop{min-height:50px;white-space:normal}
+#photoDrop{display:flex;justify-content:center;flex-direction:column;width:100%;background:#f2f7f5;color:#305653;border:2px dashed #96b9af;min-height:128px;gap:10px}
+#scanPreview{width:100%;max-height:34dvh;object-fit:contain;background:#233c39;border-radius:16px;margin:8px 0}
+#matches{margin-top:14px;overflow-wrap:anywhere}#matches button{margin-top:10px;width:100%}
+.scanThumb{width:54px;height:54px;object-fit:contain;vertical-align:middle;margin-right:14px}
+.codePhoto{display:grid;gap:6px;margin-top:16px}.codePhoto input{width:100%}
+#codeForm :is(input,button){padding:12px;margin-top:8px}
+#shopPanel iframe{border:0;width:100%;display:block;min-height:55dvh}
+.settingsPage{max-width:840px;margin:0 auto}
+.settingsPage form{display:grid;gap:18px}
+.settingsPage .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.settingsPage label{display:grid;gap:6px;min-width:0}
+.settingsPage :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:44px;background:white;color:#24413f;border:1px solid #cfddda;border-radius:12px;padding:10px 12px;font:inherit}
+.settingsPage .prefCheck{display:flex;align-items:center}
+.settingsPage .formbar{position:static;display:flex;justify-content:flex-end;gap:12px}
+#settingsSaved{color:#176154;font-weight:600;padding-top:10px}
+#rail .brand,#rail nav,#rail .foot{flex-shrink:0}
+#rail .brand{padding:18px 12px}
+#rail .brand span,#rail .brand small{height:auto;min-height:1.4em;white-space:normal;overflow-wrap:anywhere;line-height:1.3;text-transform:none}
+#rail nav .accountLink{white-space:normal;overflow-wrap:anywhere;text-align:left;text-transform:none}
+@media(max-width:720px){.settingsPage .fields{grid-template-columns:1fr}.settingsPage .prefTabs button{flex-direction:column;white-space:normal;font-size:13px;padding:8px 3px}}
 #top .storeSwitch{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:0;background:transparent;color:#355b55;max-width:min(34vw,290px);min-height:34px;padding:2px}
 .storeSwitch span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #top .storeSwitch svg{width:15px;flex:none}
@@ -1604,9 +1624,9 @@ function settingsNav(tab){
  const choices=[[t('Shop'),'store','settings()'],[profileTitle(),'user-round','profileSettings()'],[apiTab(),'audio-lines','apiSettings()']]
  return '<div class=prefTabs>'+choices.map(([title,glyph,click],i)=>`<button type=button class="${i===tab?'selected':''}" onclick="${click}">${icon(glyph)}<span>${title}</span></button>`).join('')+'</div>'
 }
-function profileSettings(){
+function profileFormPage(){
  const p=db.profile||{}
- pop(tr('Settings','सेटिङ','Settings'),settingsNav(1)+`<form id=profileForm>
+ preferencePage(settingsNav(1)+`<form id=profileForm>
  <div class=identityBox>${p.picture?'<img class=thumb src="'+p.picture+'" alt="">':icon('user-round')}<div><h3 data-user>${esc(p.name||profileTitle())}</h3><small>${t('Saved on this device')}</small></div></div>
  ${field('name',tr('Display name','नाम','Naam'),p.name,'required maxlength=64')}
  ${field('email',tr('Email (optional)','इमेल (ऐच्छिक)','Email (aichchhik)'),p.email,'type=email maxlength=150')}
@@ -1622,13 +1642,13 @@ function profileSettings(){
   if(!name)return e.target.elements.namedItem('name').focus()
   db.profile={name,email:f.get('email').trim(),asCashier:f.has('asCashier'),picture:avatar()}
   if(!cart.length)ticket.cashier=defaultCashier()
-  await save();$('modal').close();language(f.get('locale'))
+  await save();language(f.get('locale'));savedSettings()
  }
  $('modal').scrollTop=0
 }
 function defaultCashier(){if(account)return account.display_name;return db.profile?.asCashier?db.profile.name:db.cashier||''}
-function apiSettings(){
- pop(tr('Settings','सेटिङ','Settings'),settingsNav(2)+`<form id=apiForm>
+function apiFormPage(){
+ preferencePage(settingsNav(2)+`<form id=apiForm>
  <div class=apiBox><div class=row><h3>Gemini Live</h3><small id=connectionState aria-live=polite></small></div><div id=connectionDetails></div>
  ${served?'<button type=button id=checkService onclick="probeLive()">'+icon('plug-zap')+tr('Test connection','जडान जाँच्नुहोस्','Jadan jaanchnuhos')+'</button>':localHint()}</div>
  <label>${voiceLabel()}<select name=replyLanguage id=replyLanguage><option value=ne ${picoLanguage()==='ne'?'selected':''}>नेपाली</option><option value=en ${picoLanguage()==='en'?'selected':''}>English</option></select></label>
@@ -1639,7 +1659,7 @@ function apiSettings(){
  <details><summary>${tr('API configuration','एपीआई जडान','API configuration')}</summary><p class=note>${tr('Pico reads the existing server configuration. To change it, set GEMINI_API_KEY, GEMINI_MODEL and MOON_VOICE_NAME in the private .env file beside pico.py. Changes apply to new sessions.','पिकोले सर्भरको सेटिङ प्रयोग गर्छ। परिवर्तन गर्न pico.py सँगै रहेको निजी .env फाइलमा GEMINI_API_KEY, GEMINI_MODEL र MOON_VOICE_NAME राख्नुहोस्।','Pico le server settings prayog garchha. Naya configuration ko lagi pico.py najikako .env ma GEMINI_API_KEY, GEMINI_MODEL ra MOON_VOICE_NAME rakhnu hos.')}</p></details>
  ${saveBtn()}</form>`)
  $('modal').scrollTop=0
- $('apiForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={replyLanguage:f.get('replyLanguage'),share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};await save();$('modal').close();shell();draw()}
+ $('apiForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);db.picoPrefs={replyLanguage:f.get('replyLanguage'),share:f.has('share'),captions:f.has('captions'),voice:f.has('voice')||!f.has('captions')};await save();shell();draw();savedSettings()}
  const c=$('apiForm').elements
  c.captions.onchange=()=>{if(!c.captions.checked)c.voice.checked=true}
  c.voice.onchange=()=>{if(!c.voice.checked)c.captions.checked=true}
@@ -1810,12 +1830,12 @@ function showDraft(c,draft,photo=draftPhoto(c)){
  root.innerHTML='<form><strong>'+tr('Review new inventory item','नयाँ सामान जाँच्नुहोस्','Naya saman jaanchnuhos')+'</strong>'+
   field('name',t('Item'),draft.name,'required')+
   '<div class=draftGrid>'+field('price',t('Price NPR'),draft.price,'type=number min=0 step=0.01 required inputmode=decimal')+
-  field('stock',t('Stock'),draft.stock??0,'type=number min=0 step=1 required inputmode=numeric')+
+  field('stock',t('Stock'),draft.stock??'','type=number min=0 step=1 inputmode=numeric placeholder="'+unspecified()+'"')+
   field('unit',t('Unit'),draft.unit||'piece','required')+field('shelf',t('Shelf'),draft.shelf)+
   '</div>'+field('sku',t('SKU'),draft.sku)+
   '<small role=status></small><div class=row><button type=button>'+t('Cancel')+'</button><button type=submit class=primary>'+icon('check')+tr('Save to inventory','मौज्दातमा थप्नुहोस्','Stock ma thapnuhos')+'</button></div></form>'
  const form=root.querySelector('form'),note=form.querySelector('small')
- if(draft.stock==null)note.textContent=tr('Quantity unspecified. Stock starts at zero unless you enter a count.','परिमाण नखुलेकोले मौज्दात शून्य राखिएको छ।','Pariman nakhuleko le stock zero chha.')
+ if(draft.stock==null)note.textContent=tr('Enter the quantity now or before the first sale.','अहिले वा बिक्रीअघि परिमाण भर्नुहोस्।','Ahile wa bikri agadi pariman bharnuhos.')
  function finish(message){
   if(call!==c)return
   root.replaceChildren()
@@ -1861,7 +1881,7 @@ function showDraft(c,draft,photo=draftPhoto(c)){
     return
    }
    const id=nextId()
-   db.items.unshift({id,name,np:name,sku,shelf,stock,price,unit,photo,minimum:Number(db.shop?.minimum||0),emoji:'📦',edited:true})
+   db.items.unshift({id,name,np:name,sku,shelf,stock,stockPending:values.stock==='',price,unit,photo,minimum:Number(db.shop?.minimum||0),emoji:'📦',edited:true})
    await save()
    if(postgres){
     const product=await (await shopFetch('/api/product/'+id,{cache:'no-store'})).json()
@@ -2209,12 +2229,18 @@ function toggleUnits(){
 }
 function chooseUnit(n){$('item').elements.unit.value=groceryUnits[n][lang];toggleUnits()}
 function unitChoices(){return `<div id=units hidden>${groceryUnits.map((u,i)=>`<button type=button onclick="chooseUnit(${i})">${u[lang]}</button>`).join('')}</div>`}
+const smallHome=matchMedia('(max-width:720px)')
+smallHome.addEventListener('change',()=>{if(page===0)render()})
+function quantityNotice(){
+ const n=active().filter(pending).length
+ return n?'<button class="pendingNote" onclick="openStock(&quot;pending&quot;)">'+icon('clipboard-list')+tr('Quantity needed','परिमाण चाहिन्छ','Pariman chahinchha')+' · '+digits(n)+icon('chevron-right')+'</button>':''
+}
 function compactHome(d){
  const today=new Date().setHours(0,0,0,0),items=active(),soon=dateNotice(),count=db.bills.filter(b=>!b.voided&&b.time>=today).length
  const small=(sym,label,v,action)=>`<button class=summaryLink onclick="${action}">${icon(sym)}<div><small>${label}</small><b data-user>${esc(v)}</b></div>${icon('chevron-right')}</button>`
  return `<div class=compactHome><div class=balance>${landscape}<div class=row><span>${t('Today’s sales')}</span></div><strong>${money(d.daily)}</strong><div class=row><span>${t('Bills')} · ${digits(count)}</span><button onclick="go(5)">${icon('plus')}${t('New sale')}</button></div></div>${soon}
  <div class=homeShort><button onclick="edit()">${icon('package-plus')}${t('Add item')}</button><button onclick="scan()">${icon('scan-line')}${t('Photo search')}</button></div>
- <section class=homeList>${small('package-minus',t('Low stock'),digits(items.filter(isLow).length),"openStock('low')")}${small('circle-minus',noneLeft(),digits(items.filter(x=>x.stock===0).length),"openStock('out')")}${small('trophy',t('Best seller'),d.sold.length?nameOf(d.sold[0]):t('No sales'),'go(3)')}${small('trending-up',t('Most demanded'),d.rows[0]?.demand?nameOf(d.rows[0]):t('No demand'),'go(6)')}</section>
+ ${quantityNotice()}<section class=homeList>${small('package-minus',t('Low stock'),digits(items.filter(isLow).length),"openStock('low')")}${small('circle-minus',noneLeft(),digits(items.filter(x=>x.stock===0&&!pending(x)).length),"openStock('out')")}${small('trophy',t('Best seller'),d.sold.length?nameOf(d.sold[0]):t('No sales'),'go(3)')}${small('trending-up',t('Most demanded'),d.rows[0]?.demand?nameOf(d.rows[0]):t('No demand'),'go(6)')}</section>
  ${items.length?historyView(3):'<button class=wide onclick="importForm()">'+icon('upload')+t('Import items')+'</button>'}</div>`
 }
 
@@ -2224,22 +2250,42 @@ window.shopSession=()=>account
 function manageShop(tab){
  if(writing||!postgres)return
  if(modal.open)modal.close()
- const panel=document.createElement('dialog')
- panel.id='shopPanel'
- const title=[tr('Stores','पसलहरू','Pasal'),t('Stock'),tr('Staff','कर्मचारी','Karmachari')][tab]
- panel.setAttribute('aria-label',title)
- panel.innerHTML='<div><strong>'+esc(title)+' · '+esc(db.shop?.name||t('Shop'))+'</strong><button aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">×</button></div><iframe title="'+esc(title)+'" src="/manage?tab='+tab+'"></iframe>'
- // Start the two live reads alongside the panel document, never reuse them on reopen.
- const frame=panel.querySelector('iframe')
+ go(9+tab)
+}
+function managementPage(tab){
+ const frame=document.createElement('iframe')
+ frame.title=t(pages[page])
+ frame.src='/manage?tab='+tab
  const read=async path=>{
   const response=await shopFetch('/api/'+path,{cache:'no-store'})
   if(!response.ok)throw Error()
   return response.json()
  }
  frame.initialData=Promise.all([read('stores?days=7'),isCashier()?[]:read('access')]).catch(()=>null)
- panel.onclose=()=>{panel.remove();syncShop()}
- document.body.append(panel)
- panel.showModal()
+ frame.onload=()=>{
+  if(!frame.isConnected)return
+  const root=frame.contentDocument.getElementById('root')
+  if(!root)return
+  const observer=new ResizeObserver(()=>{frame.style.height=Math.ceil(root.getBoundingClientRect().height)+8+'px'})
+  observer.observe(root)
+ }
+ $('content').innerHTML='<div id="shopPanel"></div>'
+ $('shopPanel').append(frame)
+}
+let preferenceTab=0
+function settings(tab=0){
+ if(isCashier())return
+ if(modal.open)modal.close()
+ preferenceTab=tab
+ go(8)
+}
+function profileSettings(){settings(1)}
+function apiSettings(){settings(2)}
+function preferencePage(html){
+ $('content').innerHTML='<section class="settingsPage">'+html+'<div id="settingsSaved" role="status"></div></section>'
+}
+function savedSettings(){
+ $('settingsSaved').textContent=tr('Changes saved','परिवर्तन सुरक्षित भयो','Save bhayo')
 }
 function phoneMenu(){
  if(isCashier())return staffTools()?manageShop(1):location.assign('/account')
@@ -2262,8 +2308,8 @@ function alertPage(d){
  const items=d.rows.filter(x=>!x.archived&&(x.stock===0||isLow(x))).sort((a,b)=>a.stock-b.stock||b.demand-a.demand)
  const shown=items.filter(x=>alertFilter==='all'||stateOf(x)===alertFilter)
  return '<section class="alertsPage"><div class=row><h3>'+tr('Stock notifications','मौज्दात सूचना','Stock suchana')+'</h3><small>'+esc(db.shop?.name||t('Shop'))+'</small></div><div class=alertTabs>'+
- ['all','out','low'].map((k,i)=>'<button aria-pressed="'+(alertFilter===k)+'" onclick="alertFilter=&quot;'+k+'&quot;;render()">'+[t('All'),noneLeft(),t('Low stock')][i]+' · '+digits(items.filter(x=>!i||stateOf(x)===k).length)+'</button>').join('')+'</div>'+
- (shown.map(x=>'<button class=stockAlert onclick="alertItem('+x.id+')">'+picture(x)+'<span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.shelf||x.sku||measure(x.unit))+' · '+tr('Alert at','सीमा','Sima')+' '+digits(x.minimum||0)+'</small></span><span><b>'+digits(x.stock)+' '+esc(measure(x.unit))+'</b><small class="'+stateOf(x)+'">'+stockName(x)+'</small></span>'+icon('chevron-right')+'</button>').join('')||'<p class=note>'+tr('No stock alerts here.','मौज्दातको कुनै सूचना छैन।','Stock suchana chhaina.')+'</p>')+'</section>'
+ ['all','out','low',...(items.some(pending)?['pending']:[])].map((k,i)=>'<button aria-pressed="'+(alertFilter===k)+'" onclick="alertFilter=&quot;'+k+'&quot;;render()">'+[t('All'),noneLeft(),t('Low stock'),unspecified()][i]+' · '+digits(items.filter(x=>!i||stateOf(x)===k).length)+'</button>').join('')+'</div>'+
+ (shown.map(x=>'<button class=stockAlert onclick="alertItem('+x.id+')">'+picture(x)+'<span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.shelf||x.sku||measure(x.unit))+' · '+tr('Alert at','सीमा','Sima')+' '+digits(x.minimum||0)+'</small></span><span><b>'+esc(stockText(x))+'</b><small class="'+stateOf(x)+'">'+stockName(x)+'</small></span>'+icon('chevron-right')+'</button>').join('')||'<p class=note>'+tr('No stock alerts here.','मौज्दातको कुनै सूचना छैन।','Stock suchana chhaina.')+'</p>')+'</section>'
 }
 let lastRail=[]
 function frame(){
@@ -2273,7 +2319,7 @@ function frame(){
  lastRail=identity
  if(!rebuild)markPage($('rail'),'active')
  const link=(i,symbol)=>`<button data-nav="${i}" class="${page===i?'active':''}" onclick="go(${i})">${icon(symbol)}${t(pages[i])}</button>`
- if(rebuild)$('rail').innerHTML=`<button class=brand onclick="profileSettings()">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(db.profile?.name||account?.display_name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><button class=picoRail onclick="openPico()">${picoSymbol}<span>${picoName()}</span>${icon("arrow-up-right")}</button><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
+ if(rebuild)$('rail').innerHTML=`<button class=brand onclick="postgres?manageShop(0):profileSettings()">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(account?.display_name||db.profile?.name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<button onclick="scan()" class="cameraNav">${icon('camera')}${tr('Camera','क्यामेरा','Camera')}</button><div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button data-nav="8" onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><button class=picoRail onclick="openPico()">${picoSymbol}<span>${picoName()}</span>${icon("arrow-up-right")}</button><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
  $('top').innerHTML=`<div><button class=phoneNav onclick="phoneMenu()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}${bell()}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div>${page!==5?'<button class="primary goPos" onclick="go(5)">'+icon('plus')+t('New sale')+'</button>':''}<button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
  $('toolbar').hidden=![0,1,5].includes(page)||page===5&&(historyMode||mobile&&matchMedia('(max-width:720px)').matches)
  $('q').placeholder=t(page===5?'Scan a barcode or find an item':'Search items, shelf or code')
@@ -2285,23 +2331,23 @@ function frame(){
  if(page===5&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
  if(page===1&&matchMedia('(max-width:720px)').matches)$('q').placeholder=shortSearch()
  if(postgres){
-  const accountLabel=tr('My account','मेरो खाता','Mero khata')
+  const accountLabel=tr('My account','मेरो खाता','Mero khata')+' · '+esc(account.display_name)
   const accountButton='<button class="accountLink" onclick="location.assign(&quot;/account&quot;)">'+icon('users')+accountLabel+'</button>'
   const nav=$('rail').querySelector('nav')
-  if(!isCashier()){
+  if(!isCashier()||account.branches?.length){
    const title=$('top').querySelector('h1')
-   title.insertAdjacentHTML('afterend','<button class=storeSwitch onclick="manageShop(0)">'+icon('store')+'<span>'+esc(db.shop?.name||t('Shop'))+'</span>'+icon('chevron-down')+'</button>')
+   title.insertAdjacentHTML('afterend','<button class=storeSwitch onclick="manageShop(isCashier()?1:0)">'+icon('store')+'<span>'+esc(db.shop?.name||t('Shop'))+'</span>'+icon('chevron-down')+'</button>')
   }
   if(isCashier()){
    $('photoSearch').style.display='none'
-   $('rail').querySelector('.brand').onclick=()=>location.assign('/account')
+   $('rail').querySelector('.brand').setAttribute('onclick','location.assign("/account")')
    if(rebuild)nav.innerHTML=link(5,'shopping-basket')
    $('rail').querySelector('.foot').replaceChildren()
    $('actions').querySelector('.primary')?.remove()
    $('top').querySelector('.regMore')?.remove()
    $('top').querySelector('.profileQuick')?.remove()
    $('phoneBar').style.gridTemplateColumns=staffTools()?'repeat(3,1fr)':'1fr 1fr'
-   if(rebuild)$('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+(staffTools()?'<button onclick="manageShop(1)">'+icon('package')+t('Stock')+'</button>':'')+accountButton
+   if(rebuild)$('phoneBar').innerHTML='<button onclick="go(5)">'+icon('shopping-basket')+t('Quick POS')+'</button>'+(staffTools()?'<button onclick="manageShop(1)">'+icon('package')+t('Stock')+'</button>':'')+accountButton.replace(accountLabel,tr('My account','मेरो खाता','Mero khata'))
   }else{
    const note=$('rail').querySelector('.foot small')
    if(note)note.textContent='PostgreSQL'
@@ -2311,9 +2357,10 @@ function frame(){
     menu.title=menu.ariaLabel=accountLabel
    }
   }
-  if(rebuild&&!isCashier())nav.insertAdjacentHTML('beforeend','<button onclick="manageShop(0)">'+icon('store')+tr('Stores','पसलहरू','Pasal')+'</button><button class="staffLink" onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button>')
+  if(rebuild&&!isCashier())nav.insertAdjacentHTML('beforeend','<button data-nav="9" onclick="manageShop(0)">'+icon('store')+tr('Stores','पसलहरू','Pasal')+'</button><button data-nav="11" class="staffLink" onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button>')
   if(rebuild&&isCashier()&&staffTools())nav.insertAdjacentHTML('beforeend','<button onclick="manageShop(1)">'+icon('boxes')+t('Stock')+'</button>')
   if(rebuild)nav.insertAdjacentHTML('beforeend',accountButton)
+  if(rebuild)markPage(nav,'active')
  }
  if(rebuild)requestAnimationFrame(scrollActive)
 }
@@ -2356,9 +2403,9 @@ function setupImage(id,old,size){
  show()
  return ()=>current
 }
-function settings(){
+function shopFormPage(){
  const x=db.shop||{}
- pop(tr('Settings','सेटिङ','Settings'),settingsNav(0)+`<form id=shopForm>
+ preferencePage(settingsNav(0)+`<form id=shopForm>
  <div class=shophead>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Pasal Sathi'))}</b><small>${esc(dateToday())}</small></div></div>
  <div class=fields>${field('name',t('Shop name'),x.name,'maxlength=80')}${field('phone',t('Phone'),x.phone,'type=tel maxlength=30')}${field('address',t('Address'),x.address,'maxlength=140')}${field('cashier',t('Cashier'),db.cashier,'maxlength=60')}</div>
  ${field('note',tr('Receipt footer','रसिदको अन्तिम सन्देश','Rasidko antim sandesh'),x.note,'maxlength=180')}
@@ -2372,7 +2419,7 @@ function settings(){
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const {cashier,...data}=Object.fromEntries(new FormData(form))
   if(!cart.length||ticket.cashier===db.cashier||!ticket.cashier)ticket.cashier=cashier
-  db.cashier=cashier;if(!cart.length)ticket.cashier=defaultCashier();db.shop={...data,logo:logo(),qr:qr()};await save();$('modal').close();shell();render()
+  db.cashier=cashier;if(!cart.length)ticket.cashier=defaultCashier();db.shop={...data,logo:logo(),qr:qr()};await save();shell();render();savedSettings()
  }
 }
 function itemError(name,message){
@@ -2396,7 +2443,7 @@ function unitChangeError(x,unit){
 function edit(id,draft={}){
  if(isCashier())return
  const exists=!!get(id),x=get(id)||{id:nextId(),unit:tr('piece','गोटा','gota'),minimum:db.shop?.minimum||'',...draft}
- const input=(k,l,attrs='')=>field(k,t(l),x[k],attrs)
+ const input=(k,l,attrs='')=>field(k,t(l),k==='stock'&&pending(x)?'':x[k],attrs)
  const suggestions=k=>`<datalist id="${k}List">${[...new Set(active().map(x=>x[k]).filter(Boolean))].map(v=>'<option value="'+esc(v)+'"></option>').join('')}</datalist>`
  pop(exists?t('Edit item'):t('Add item'),`<form id=item>
  ${imagePicker('ref',tr('Product photo','सामानको तस्बिर','Samanko tasbir'),tr('Drop a photo here or choose one from your device.','तस्बिर यहाँ राख्नुहोस् वा उपकरणबाट छान्नुहोस्।','Tasbir yaha rakhnuhos wa chhannuhos.'))}
@@ -2412,7 +2459,7 @@ function edit(id,draft={}){
  form.onsubmit=async e=>{
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const y={...x,...Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])),photo:pic(),edited:true}
-  y.price=+y.price;y.stock=+y.stock;y.minimum=+y.minimum;y.np=y.np||y.name
+  delete y.stockPending;y.price=+y.price;y.stock=+y.stock;y.minimum=+y.minimum;y.np=y.np||y.name
   for(const k of ['name','unit','shelf'])if(!y[k])return itemError(k,tr('Enter a value.','विवरण लेख्नुहोस्।','Bibaran lekhnuhos.'));if(!Number.isSafeInteger(y.stock)||!Number.isSafeInteger(y.minimum)||!Number.isSafeInteger(cents(y.price)*Math.max(1,y.stock)))return itemError(!Number.isSafeInteger(y.minimum)?'minimum':'stock',t('Enter a valid stock count.'))
   if(y.sku&&active().some(z=>z.id!==y.id&&norm(z.sku)===norm(y.sku)))return itemError('sku',t('This SKU already belongs to another item.'))
   if(active().some(z=>z.id!==y.id&&norm(z.name)===norm(y.name)))return itemError('name',t('Item already exists. Edit that item instead.'))
@@ -2461,7 +2508,7 @@ async function ask(q){
 function explain(x){
  db.recent=[x.id,...db.recent.filter(i=>i!==x.id)].slice(0,4);if(!postgres)save()
  const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
- picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),digits(x.stock)+' '+measure(x.unit))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
+ picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),stockText(x))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
  if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?(x.np||x.name)+' को मूल्य '+x.price+' रुपैयाँ।':x.name+', '+x.price+' rupees.');u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
@@ -2516,15 +2563,36 @@ async function adjust(id,delta){
  const target=next||document.querySelector('.stockFilters [aria-pressed=true]')
  target?.focus({preventScroll:true})
 }
+const unspecified=()=>tr('Unspecified','खुलेको छैन','Khuleko chhaina')
+const pending=x=>x.stockPending===true&&x.stock===0
+const stockText=x=>pending(x)?unspecified():digits(x.stock)+' '+measure(x.unit)
+function enterStock(id,sell=false){
+ const x=get(id)
+ if(!x||!pending(x))return
+ const allowed=!isCashier()
+ const message=allowed?tr('Enter the total quantity on hand before selling.','बिक्रीअघि उपलब्ध कुल परिमाण भर्नुहोस्।','Bikri agadi kul stock bharnuhos.'):tr('Ask the owner to enter the quantity before selling.','बिक्रीअघि धनीलाई परिमाण भर्न भन्नुहोस्।','Dhanilai stock bharna bhannuhos.')
+ pop(unspecified(),'<h3>'+esc(nameOf(x))+'</h3><p>'+message+'</p>'+(allowed?'<form id="enterStock"><label>'+t('Stock quantity')+' · '+esc(measure(x.unit))+'<input name="quantity" type="number" min="0" step="1" required autofocus inputmode="numeric"></label>'+saveBtn()+'</form>':''))
+ if(allowed)$('enterStock').onsubmit=async e=>{
+  e.preventDefault()
+  if(writing)return
+  const qty=e.currentTarget.elements.quantity.valueAsNumber
+  if(!Number.isSafeInteger(qty)||qty<0||!Number.isSafeInteger(cents(x.price)*qty))return
+  x.stock=qty;delete x.stockPending
+  await save()
+  modal.close()
+  if(sell&&qty)addCart(id);else render()
+ }
+}
 function stockCell(x){
+ if(pending(x))return '<button class="countNow" onclick="enterStock('+x.id+')">'+tr('Set quantity','परिमाण भर्नुहोस्','Stock bharnuhos')+'</button>'
  const count='<span class="stock '+(isLow(x)?'low':'')+'">'+digits(x.stock)+'</span>'
  if(page!==1)return count
  return '<div class=stepper><button aria-label="Decrease stock" onclick="adjust('+x.id+',-1)" '+(!x.stock?'disabled':'')+'>−</button>'+count+'<button aria-label="Increase stock" onclick="adjust('+x.id+',1)">+</button></div>'
 }
 function catalogEmpty(){if(isCashier())return '<p>'+tr('Ask the owner to add stock.','धनीलाई सामान थप्न भन्नुहोस्।','Dhanilai saman thapna bhannuhos.')+'</p>';return '<div class=empty>'+boxes+'<h3>Build your catalog</h3><p>Add a product or import your inventory spreadsheet to get started.</p><button class=primary onclick="edit()">Add item</button> <button onclick="importForm()">Import items</button></div>'}
 let page=0,period=7,results=null,cart=[]
-const pages=['Overview','Inventory','Bills','Analytics','Photo search','Quick POS','Demand','Alerts']
-Object.assign(messages,{Analytics:['विश्लेषण','Bisleshan'],Alerts:['सूचना','Suchana']})
+const pages=['Overview','Inventory','Bills','Analytics','Photo search','Quick POS','Demand','Alerts','Shop settings','Stores','Stock','Staff']
+Object.assign(messages,{Stores:['पसलहरू','Pasal'],Staff:['कर्मचारी','Karmachari'],Analytics:['विश्लेषण','Bisleshan'],Alerts:['सूचना','Suchana']})
 const colors=['#5087ed','#37b88e','#ffac56','#a38aed','#f883a3','#3879df','#9772df'],get=id=>db.items.find(x=>x.id==id),total=b=>(gross(b.lines)-cents(b.discount||0))/100,money=n=>tr('Rs. ','रु. ','Rs. ')+digits(currency.format(Number(n)))
 async function save(){
  if(postgres){
@@ -2553,8 +2621,9 @@ let posLimit=36,demandLimit=30
 function moreRows(action){
  return '<button class=wide onclick="'+action+';render()">'+tr('Show more','थप देखाउनुहोस्','Thap dekhaunu')+'</button>'
 }
-function go(i){if(isCashier()&&i!==5)return;if(i!==page){posLimit=36;demandLimit=30}stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;const moved=page!==i;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()
+function go(i){if(isCashier()&&i!==5&&!(i===10&&staffTools()))return;if(i!==page){posLimit=36;demandLimit=30}stockFilter='all';catalogPage=0;if($('pico').open)closePico();mobile=false;if(i===4)return scan();if(i===3)resetLogs();document.querySelector('main').scrollTo(0,0);if(page!==5||i!==5)historyMode=false;const moved=page!==i,fromTools=page>=9;page=i;results=null;$('q').value='';$('answer').innerHTML='';render()
  if(moved)animateOnce($('content'),'arrive')
+ if(fromTools&&page<8)syncShop()
 }
 function animateOnce(el,cls){
  if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -2571,7 +2640,9 @@ let list=results??active()
 document.body.dataset.page=page;document.body.dataset.history=String(page===5&&historyMode)
 let table=page===1?catalogRows(list):''
 const data=[0,3,6,7].includes(page)?stats():null
-$('content').innerHTML=[()=>compactHome(data),()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data),()=>alertPage(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
+if(page===8)[shopFormPage,profileFormPage,apiFormPage][preferenceTab]()
+else if(page>=9)managementPage(page-9)
+else $('content').innerHTML=[()=>smallHome.matches?compactHome(data):dashboard(data),()=>toolsRow()+table,()=>historyView(),()=>salesView(data),null,posView,()=>demandView(data),()=>alertPage(data)][page]()+(db.bills.some(b=>b.demo)?'<p class="demo">Includes sample products, sales and requests. <button onclick="clearDemo()">Remove sample data</button></p>':'')
 translate($('content'));draw();dockCart();polish();restoreFocus()}
 function dockCart(){
  const dock=$('checkoutDock')
@@ -2615,7 +2686,7 @@ function stats(){
  const rows=[...map.values()].filter(x=>!x.archived||x.sold||x.missed)
  for(const r of rows){
   r.demand=r.sold+r.missed
-  r.order=r.archived?0:Math.max(0,Math.ceil(r.demand*7/period)-r.stock)
+  r.order=r.archived||pending(r)?0:Math.max(0,Math.ceil(r.demand*7/period)-r.stock)
  }
  rows.sort((a,b)=>b.demand-a.demand||b.missed-a.missed)
  return {rows,sales,daily,sold:rows.filter(x=>x.sold).sort((a,b)=>b.sold-a.sold),orders:rows.filter(x=>x.order).sort((a,b)=>b.order-a.order)}
@@ -2638,8 +2709,8 @@ function recommendations(d){
 let stockFilter='all',catalogPage=0,stockSort='recent'
 const noneLeft=()=>tr('Out of stock','सकियो','Sakiyo')
 const stockReady=()=>tr('In stock','उपलब्ध','Upalabdha')
-const stateOf=x=>x.stock===0?'out':isLow(x)?'low':'ready'
-const stockName=x=>[stockReady(),t('Low stock'),noneLeft()][['ready','low','out'].indexOf(stateOf(x))]
+const stateOf=x=>pending(x)?'pending':x.stock===0?'out':isLow(x)?'low':'ready'
+const stockName=x=>pending(x)?unspecified():[stockReady(),t('Low stock'),noneLeft()][['ready','low','out'].indexOf(stateOf(x))]
 const badge=x=>`<span class="stockFlag ${stateOf(x)}">${icon(x.stock===0?'circle-minus':isLow(x)?'triangle-alert':'check-circle-2')}${stockName(x)}</span>`
 function filterStock(k){stockFilter=k;catalogPage=0;render();$('content').querySelector('[data-filter='+k+']')?.focus({preventScroll:true})}
 function openStock(k){go(1);filterStock(k)}
@@ -2650,7 +2721,7 @@ function detailsFor(id){
  db.recent=[id,...db.recent.filter(i=>i!==id)].slice(0,4);if(!postgres)save()
  const row=(label,value)=>`<div><small>${label}</small><b data-user>${esc(value)}</b></div>`
  pop(t('Item details'),`<div class=detailIntro>${picture(x,'previewItem')}<div><h2 data-user>${esc(nameOf(x))}</h2><p data-user>${esc([x.category,x.sku].filter(Boolean).join(' · '))}</p>${badge(x)}</div></div>
- <div class=specs>${row(t('Price'),money(x.price)+' / '+measure(x.unit))}${row(t('Stock'),digits(x.stock)+' '+measure(x.unit))}${row(t('Shelf'),x.shelf)}${row(t('Low-stock level'),digits(x.minimum||0))}${x.bestBefore?row(bestDate(),digits(x.bestBefore)):''}${row(t('Stock value'),money(x.stock*x.price))}</div>
+ <div class=specs>${row(t('Price'),money(x.price)+' / '+measure(x.unit))}${row(t('Stock'),stockText(x))}${row(t('Shelf'),x.shelf)}${row(t('Low-stock level'),digits(x.minimum||0))}${x.bestBefore?row(bestDate(),digits(x.bestBefore)):''}${row(t('Stock value'),money(x.stock*x.price))}</div>
  <div class="row detailActions"><button onclick="edit(${id})">${icon('pencil')}${t('Edit item')}</button><button class=primary onclick="modal.close();go(5);addCart(${id})" ${x.stock?'':'disabled'}>${icon('shopping-basket')}${t('Add to bill')}</button></div>`)
  $('modal').scrollTop=0
 }
@@ -2665,7 +2736,7 @@ function catalogRows(list){
  return `<section class="inventory catalogTable">
  <div class=row><h3>${results?t('Search results'):t('Inventory')} <small class=countPill>${digits(rows.length)}</small></h3>
  <div class=tableButtons><select aria-label="${tr('Sort products','क्रम मिलाउनुहोस्','Kram milaunuhos')}" onchange="stockSort=this.value;catalogPage=0;render()">${[['recent',tr('Newest','नयाँ','Naya')],['name',tr('Name','नाम','Naam')],['stock',tr('Lowest stock','कम मौज्दात','Kam maujdat')]].map(([k,v])=>`<option value="${k}" ${stockSort===k?'selected':''}>${v}</option>`).join('')}</select><button onclick="exportFile()" aria-label="${t('Download Excel')}">${icon('download')}<span>${t('Excel')}</span></button></div></div>
- <div class=stockFilters>${[['all',t('All')],['ready',stockReady()],['low',t('Low stock')],['out',noneLeft()]].map(([k,v])=>`<button data-filter="${k}" aria-pressed="${stockFilter===k}" onclick="filterStock('${k}')">${v} <small>${digits(k==='all'?list.length:list.filter(x=>stateOf(x)===k).length)}</small></button>`).join('')}</div>
+ <div class=stockFilters>${[['all',t('All')],['ready',stockReady()],['low',t('Low stock')],['out',noneLeft()],...(list.some(pending)?[['pending',unspecified()]]:[])].map(([k,v])=>`<button data-filter="${k}" aria-pressed="${stockFilter===k}" onclick="filterStock('${k}')">${v} <small>${digits(k==='all'?list.length:list.filter(x=>stateOf(x)===k).length)}</small></button>`).join('')}</div>
  ${shown.length?`<div class=scroll><table><thead><tr>${['Item','Price','Stock','Shelf','Edit'].map(k=>'<th scope=col>'+t(k)+'</th>').join('')}</tr></thead><tbody>${shown.map(x=>`<tr data-itemid="${x.id}"><td><button class=itemLink onclick="detailsFor(${x.id})">${picture(x)}<div data-user><b>${esc(nameOf(x))}</b><small>${esc([x.sku,x.category].filter(Boolean).join(' · '))}</small>${dateBadge(x)}</div></button></td>
  <td><b>${money(x.price)}</b><small>/ ${esc(measure(x.unit))}</small></td>
  <td><div class=countEdit>${stockCell(x)}${badge(x)}</div></td>
@@ -2691,7 +2762,7 @@ function dashboard(d){
  ${stat('package',t('Stock value'),money(items.reduce((s,x)=>s+x.price*x.stock,0)),t('Inventory')+' · '+digits(items.length),'go(1)')}
  ${stat('package-minus',t('Low stock'),digits(few),tr('Review stock','मौज्दात हेर्नुहोस्','Maujdat hernuhos')+' ↗',"openStock('low')")}
  ${stat('circle-minus',noneLeft(),digits(out),tr('View items','सामान हेर्नुहोस्','Saman hernuhos')+' ↗',"openStock('out')")}</div>
- ${dateNotice()}${!items.length?'<section class=setupHome>'+catalogEmpty()+'</section>':''}
+ ${quantityNotice()}${dateNotice()}${!items.length?'<section class=setupHome>'+catalogEmpty()+'</section>':''}
  <div class=overviewGrid><div>${salesGlance()}${historyView(4)}</div><div><section class=fastList><div class=row><h3>${t('Top sellers')}</h3>${picker()}</div>
  ${d.sold.length?d.sold.slice(0,5).map(x=>`<button class=rankLink onclick="itemLog(${x.id})">${picture(x)}<div data-user><b>${esc(nameOf(x))}</b><span class=miniTrack><i style="width:${100*x.sold/d.sold[0].sold}%"></i></span></div><small>${digits(x.sold)} ${esc(measure(x.unit))}</small></button>`).join(''):'<div class="empty compact">'+icon('chart-column')+'<p>'+t('No sales recorded.')+'</p></div>'}</section>${recommendations(d)}</div></div>`
 }
@@ -2759,7 +2830,7 @@ function resetLogs(){logLimit=50;logDay='';logItem='';logMethod=''}
 function calendarKey(time){const d=new Date(time);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
 function setDay(k){logDay=logDay===k?'':k;render();$('saleslog').scrollIntoView({block:'nearest'})}
 function itemLog(id){resetLogs();go(3);logItem=String(id);render();$('saleslog').scrollIntoView({block:'start'})}
-function breakdown(d,rows){
+function breakdown(d,rows,bills){
  const since=startOfPeriod(),before=since-period*86400000
  let prior=0,voids=0,discount=0
  const staff=new Map(),products=new Map()
@@ -2776,12 +2847,22 @@ function breakdown(d,rows){
  const card=(label,v,sub)=>'<div><small>'+label+'</small><strong>'+v+'</strong><small>'+sub+'</small></div>'
  const ranking=(title,entries,name)=>'<section class=revenueRank><h3>'+title+'</h3>'+([...entries].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>'<div><div class=row><b>'+esc(name(k))+'</b><span>'+money(n/100)+'</span></div><progress value="'+n+'" max="'+Math.max(net,1)+'"></progress></div>').join('')||'<p>'+t('No sales recorded.')+'</p>')+'</section>'
  const lost=d.rows.reduce((s,x)=>s+x.missed,0)
+ const hours=new Map(),weekdays=new Map()
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kathmandu',weekday:'short',hour:'2-digit',hourCycle:'h23'})
+ for(const b of bills){
+  const stamp=parts.formatToParts(b.time)
+  const hour=stamp.find(x=>x.type==='hour').value+':00'
+  const day=stamp.find(x=>x.type==='weekday').value
+  for(const [map,key] of [[hours,hour],[weekdays,day]])map.set(key,(map.get(key)||0)+cents(total(b)))
+ }
+ const dayNames=tr('Sun Mon Tue Wed Thu Fri Sat','आइत सोम मङ्गल बुध बिही शुक्र शनि','Aait Som Mangal Budha Bihi Shukra Shani').split(' ')
  return '<section class=trendCards>'+
  card(tr('Sales change','बिक्री परिवर्तन','Bikri pariwartan'),delta===null?'—':(delta>0?'+':'')+digits(delta)+'%',tr('Previous period','अघिल्लो अवधि','Aghillo awadhi')+' · '+money(prior/100))+
  card(t('Discount'),money(discount/100),tr('Gross sales','कुल बिक्री','Kul bikri')+' · '+money((net+discount)/100))+
  card(tr('Voided bills','रद्द बिल','Radda bill'),digits(voids),tr('By sale date','बिक्री मिति अनुसार','Bikri miti anusar'))+
  card(tr('Missed units','नपुगेको परिमाण','Napugeko sankhya'),digits(lost),tr('Unfilled demand','अपुरो माग','Apuro maag'))+'</section>'+
- '<div class="split rankingGrid">'+ranking(tr('Revenue by product','सामान अनुसार आय','Saman anusar bikri'),products,k=>nameOf(get(k)||rows.find(x=>x.l.id===k).l))+ranking(tr('Sales by cashier','क्यासियर अनुसार बिक्री','Cashier anusar bikri'),staff,k=>k)+'</div>'
+ '<div class="split rankingGrid">'+ranking(tr('Revenue by product','सामान अनुसार आय','Saman anusar bikri'),products,k=>nameOf(get(k)||rows.find(x=>x.l.id===k).l))+ranking(tr('Sales by cashier','क्यासियर अनुसार बिक्री','Cashier anusar bikri'),staff,k=>k)+'</div>'+
+ '<div class="split rankingGrid">'+ranking(tr('Top sales hours · Nepal','बढी बिक्री हुने समय · नेपाल','Bikri samay · Nepal'),hours,k=>digits(k))+ranking(tr('Top sales days','बढी बिक्री हुने दिन','Bikri din'),weekdays,k=>dayNames['Sun Mon Tue Wed Thu Fri Sat'.split(' ').indexOf(k)])+'</div>'
 }
 let logLimit=50
 function salesView(d){
@@ -2804,7 +2885,7 @@ function salesView(d){
  <div class=split><section><div class=row><h3>${tr('Daily sales','दैनिक बिक्री','Dainik bikri')}</h3><small>${tr('Select a day to filter','दिन छान्नुहोस्','Din chhannuhos')}</small></div>
  <div class=month>${bars}</div><div class=row><small>${digits(calendarKey(startOfPeriod()))}</small><small>${tr('Peak','उच्चतम','Uchchatam')} · ${money(Math.max(0,...counts.values())/100)}</small></div></section>
  <section><h3>${tr('Payment breakdown','भुक्तानीको विवरण','Bhuktani bibaran')}</h3>${['Cash','QR','Card'].map((m,i)=>`<div class=payrow><div class=row><span>${icon(['banknote','qr-code','credit-card'][i])} ${t(m)}</span><b>${money((payments.get(m)||0)/100)}</b></div><div class=bar><div style="width:${(payments.get(m)||0)/Math.max(cents(d.sales),1)*100}%;background:var(--leaf)"></div></div></div>`).join('')}</section></div>
- ${breakdown(d,rows)}
+ ${breakdown(d,rows,bills)}
  <section id=saleslog><div class=row><h3>${tr('Item sales log','सामान बिक्री अभिलेख','Saman bikri abhilekh')}</h3><b>${money(visible.reduce((s,r)=>s+r.amount,0)/100)}</b></div>
  <div class=logfilters><select aria-label="${t('Product')}" onchange="logItem=this.value;render()"><option value="">${t('All')} · ${t('Product')}</option>${[...new Map(rows.map(r=>[r.l.id,r.l])).values()].map(l=>`<option value="${l.id}" ${+logItem===l.id&&logItem!==''?'selected':''}>${esc(nameOf(l))}</option>`).join('')}</select>
  <select aria-label="${t('Payment')}" onchange="logMethod=this.value;render()"><option value="">${t('Payment')}</option>${['Cash','QR','Card'].map(m=>`<option value="${m}" ${m===logMethod?'selected':''}>${t(m)}</option>`).join('')}</select>
@@ -2825,11 +2906,11 @@ function cartCount(){return cart.reduce((s,l)=>s+l.qty,0)}
 function cartLabel(){return digits(cartCount())+' '+tr(cartCount()===1?'unit':'units','एकाइ','ekai')+' · '+digits(cart.length)+' '+tr(cart.length===1?'product':'products','प्रकार','prakar')}
 function card(x){
  const index=cart.findIndex(l=>l.id===x.id),n=cart[index]?.qty||0,left=Math.max(0,x.stock-n)
- return `<article data-product-id="${x.id}" class="tile ${n?'inCart':''}"><button class=product aria-label="${esc(t('Add to bill')+' · '+nameOf(x)+' · '+money(x.price))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>
+ return `<article data-product-id="${x.id}" class="tile ${n?'inCart':''}"><div class=product>
  <div class=visual>${picture(x,'heroPic')}<small class="${left<=Number(x.minimum||0)?'low':''}">${tr('Left','बाँकी','Baki')} ${digits(left)}</small>${n?'<b class=qtyBadge>× '+digits(n)+'</b>':''}</div>
- <b data-user>${esc(nameOf(x))}</b>${dateBadge(x)}<small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
- <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span><small class="remaining ${left<=Number(x.minimum||0)?'warn':''}">${left?tr('Left','बाँकी','Baki')+' '+digits(left):tr('Out of stock','सकियो','Sakiyo')}</small></button>
- ${n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline aria-label="${esc(t('Add to bill')+' · '+nameOf(x))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
+ <b data-user>${isCashier()?esc(nameOf(x)):'<button class="productName" onclick="detailsFor('+x.id+')">'+esc(nameOf(x))+'</button>'}</b>${dateBadge(x)}<small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
+ <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span><small class="remaining ${left<=Number(x.minimum||0)?'warn':''}">${pending(x)?unspecified():left?tr('Left','बाँकी','Baki')+' '+digits(left):tr('Out of stock','सकियो','Sakiyo')}</small></div>
+ ${pending(x)?`<button class=addline onclick="enterStock(${x.id},true)">${tr('Set quantity','परिमाण भर्नुहोस्','Stock bharnuhos')}</button>`:n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline aria-label="${esc(t('Add to bill')+' · '+nameOf(x))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
 }
 function showQR(){
  const qr=db.shop?.qr
@@ -2904,6 +2985,7 @@ function posView(){
 }
 function addCart(id){
  const x=get(id),l=cart.find(a=>a.id===id)
+ if(x&&pending(x))return enterStock(id,true)
  if(!x||x.archived||(l?.qty||0)>=x.stock)return alert(t('No further stock available.'))
  if(x.category!==category)category='';if(l)l.qty++;else cart.push({id,name:x.name,np:x.np,roman:x.roman,price:x.price,unit:x.unit,qty:1})
  $('q').value='';results=null;render();cartMotion(id)
@@ -2997,29 +3079,57 @@ function receipt(i){
 }
 
 function readCode(){
- pop('Scan barcode','<p>Scan with a USB reader or enter the SKU.</p><form id=codeForm><label>SKU / barcode<input required autofocus id=codeText></label><button class=primary>Add to bill</button> <button type=button id=cam>Use camera</button></form><video playsinline muted style="width:100%"></video><p id=feedback></p>')
+ pop('Scan barcode','<p>Scan with a USB reader or enter the SKU.</p><form id=codeForm><label>SKU / barcode<input required autofocus id=codeText></label><button class=primary>Add to bill</button> <button type=button id=cam>Use camera</button></form><label class=codePhoto>' + tr('Barcode photo','बारकोडको फोटो','Barcode photo') + '<input type=file id=codePhoto accept="image/*"></label><video playsinline muted style="width:100%"></video><p id=feedback></p>')
  const feedback=$('feedback'),v=$('modal').querySelector('video')
+ v.hidden=true
+ if(page!==5)$('codeForm').querySelector('button').textContent=tr('Find item','सामान खोज्नुहोस्','Saman khojnu')
  let stream
  const stop=()=>stream?.getTracks().forEach(t=>t.stop())
  $('modal').addEventListener('close',stop,{once:true})
- function use(code){let x=active().find(x=>x.sku&&norm(x.sku)===norm(code));if(!x){feedback.textContent=t('No matching SKU.');return false}stop();$('modal').close();addCart(x.id);return true}
+ function use(code){let x=active().find(x=>x.sku&&norm(x.sku)===norm(code));if(!x){
+  feedback.textContent=t('No matching SKU.')
+  if(!isCashier()&&code.trim()){
+   const add=document.createElement('button')
+   add.textContent=t('Add item');add.onclick=()=>{stop();edit(null,{sku:code.trim()})}
+   feedback.append(add)
+  }
+  return false
+ }
+ stop()
+ if(page===5){$('modal').close();addCart(x.id)}else detailsFor(x.id)
+ return true}
+ $('codePhoto').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  stop();v.hidden=true;feedback.textContent=t('Reading…')
+  let img
+  try{
+   await loadTool('barcode')
+   img=await createImageBitmap(file)
+   if(!v.isConnected||!modal.open)return
+   const code=window.readRetailCode(img)[0]?.rawValue
+   if(code){$('codeText').value=code;use(code)}
+   else feedback.textContent=tr('Try a clearer barcode or enter the SKU.','स्पष्ट फोटो दिनुहोस् वा कोड लेख्नुहोस्।','Safa photo wa SKU dinuhos.')
+  }catch{feedback.textContent=t('Choose a valid image')}
+  finally{img?.close()}
+ }
  $('codeForm').onsubmit=async e=>{e.preventDefault();use($('codeText').value)}
  $('cam').onclick=async()=>{
   try{
-   if(!window.BarcodeDetector)throw Error()
+   if(!window.BarcodeDetector)await loadTool('barcode')
    $('cam').disabled=true
-   const reader=new BarcodeDetector()
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+   const reader=window.BarcodeDetector?new BarcodeDetector():{detect:window.readRetailCode}
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
    if(!v.isConnected||!$('modal').open)return stop()
-   v.srcObject=stream;await v.play()
+    v.hidden=false;v.srcObject=stream;await v.play()
    while(v.isConnected&&$('modal').open&&stream.active){
     const codes=await reader.detect(v)
     if(!v.isConnected||!$('modal').open)break
-    if(codes.length&&use(codes[0].rawValue))break
+    if(codes.length){$('codeText').value=codes[0].rawValue;use(codes[0].rawValue);v.hidden=true;break}
     await new Promise(r=>setTimeout(r,200))
    }
    stop()
-  }catch{stop();feedback.textContent=t('Camera scanning unavailable. Use a scanner or enter the code.')}
+  }catch{stop();v.hidden=true;feedback.textContent=t('Camera scanning unavailable. Use a scanner or enter the code.')}
  }
 }
 
@@ -3209,7 +3319,7 @@ function importForm(){
     const field=(h,old)=>headers.includes(h)?String(row[headers.indexOf(h)]??'').trim():old
     const bestBefore=parseBest(field('best before',x?.bestBefore||'')),roman=field('roman',x?.roman||''),sku=field('sku',x?.sku||''),category=field('category',x?.category||''),minimum=Number(field('minimum',x?.minimum||0))
     if(!Number.isSafeInteger(minimum)||minimum<0)throw Error(t('Invalid minimum in row')+' '+(i+2))
-    if(x&&bestBefore===(x.bestBefore||"")&&roman===(x.roman||"")&&sku===(x.sku||'')&&category===(x.category||'')&&minimum===(x.minimum||0)&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,sku,category,minimum,roman,bestBefore,edited:true}
+    if(x&&!pending(x)&&bestBefore===(x.bestBefore||"")&&roman===(x.roman||"")&&sku===(x.sku||'')&&category===(x.category||'')&&minimum===(x.minimum||0)&&x.name===name&&x.np===np&&x.price===price&&x.stock===stock&&x.unit===unit&&x.shelf===shelf)return x;return {...(x||{id:start+i,emoji:'📦'}),name,np,price,stock,unit,shelf,sku,category,minimum,roman,bestBefore,stockPending:false,edited:true}
    })
    const codes=new Set()
    for(const x of [...active().filter(x=>!seen.has(norm(x.name))),...changes]){
@@ -3240,7 +3350,7 @@ if(i===undefined)sheet(tr('Item log','सामान अभिलेख','Saman
 XLSX.writeFile(w,i===undefined?'Pasal.xlsx':'Bill-'+(db.bills.length-i)+'.xlsx')}
 const loadingTools={}
 async function loadTool(name){
- if(name==='sheet'?window.XLSX:window.photoVector)return
+ if(name==='barcode'?window.readRetailCode:name==='sheet'?window.XLSX:window.photoVector)return
  if(!loadingTools[name])loadingTools[name]=new Promise((resolve,reject)=>{
   const script=document.createElement('script')
   script.onload=resolve
@@ -3257,15 +3367,74 @@ async function vector(c){
  canvas.getContext('2d').drawImage(c,0,0,224,224)
  return window.photoVector(canvas)
 }
-function scan(){if(isCashier())return;let refs=active().filter(x=>x.photo)
-pop('Photo search',refs.length?'<p>Photograph one product against a plain background. Confirm the closest match before using its price.</p><input style="width:100%" type=file accept="image/*" id=upload><div id=matches></div>':'<p>Add a reference photo to each item first. Use the pencil beside a product to edit it.</p><button onclick="modal.close();go(1)">Open inventory</button><button onclick="edit()">Add product with photo</button>')
-if(refs.length)$('upload').onchange=async e=>{let out=$('matches');out.textContent=t('Matching on this device…');try{let c=await photo(e.target.files[0]),v=await vector(c),scores=[];for(let x of refs){let img=new Image();img.src=x.photo;await img.decode();let u=await vector(img);scores.push([x,u.reduce((s,n,i)=>s+n*v[i],0)])}
-out.innerHTML='<p>Possible matches · tap to confirm</p>'+scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x])=>'<button onclick="modal.close();showItem('+x.id+')"><img class=pic src="'+x.photo+'">'+esc(nameOf(x))+' · '+money(x.price)+'</button>').join('');translate(out);if(page!==5){let btn=document.createElement('button');btn.className='wide';btn.textContent=t('Add as new product');btn.onclick=()=>edit(null,{photo:c.toDataURL('image/jpeg',.8)});out.append(btn);translate(out)}}catch(err){console.error(err);out.textContent=t('Unable to compare this photo. Try a JPEG or search by name.')}}}
+function scan(){
+ if(isCashier())return readCode()
+ const camera=tr('Camera','क्यामेरा','Camera')
+ pop(camera,`<div class=scanOptions><button id=takePhoto class=primary>${icon('camera')}${tr('Take photo','फोटो खिच्नुहोस्','Photo khichnu')}</button>
+ <button onclick="readCode()">${icon('scan-barcode')}${t('Scan barcode')}</button></div>
+ <video id=scanPreview playsinline muted hidden></video>
+ <button id=photoDrop>${icon('image-plus')}${tr('Choose or drop a product photo','सामानको फोटो छान्नुहोस् वा यहाँ राख्नुहोस्','Photo chhannu wa yaha rakhnuhos')}</button>
+ <input type=file id=upload accept="image/*" hidden><div id=matches role=status></div>`)
+ const preview=$('scanPreview'),take=$('takePhoto'),drop=$('photoDrop'),upload=$('upload'),out=$('matches')
+ let stream,sequence=0
+ const stop=()=>{streamStop(stream);stream=null;preview.srcObject=null;preview.hidden=true;take.textContent=camera}
+ modal.addEventListener('close',stop,{once:true})
+ async function inspect(src){
+  stop()
+  const step=++sequence
+  out.textContent=t('Matching on this device…')
+  const candidates=[]
+  try{
+   const id=await matchPhoto(src,active(),candidates)
+   if(step!==sequence||!out.isConnected)return
+   if(id!=null)candidates.splice(0,candidates.length,get(id))
+   out.replaceChildren()
+   const img=new Image();img.src=src;img.className='scanThumb';img.alt=''
+   out.append(img,document.createTextNode(candidates.length?tr('Select a match','मिल्ने सामान छान्नुहोस्','Milne saman chhannu'):tr('No saved photo matched','मिल्ने फोटो छैन','Milne photo chhaina')))
+   for(const x of candidates){
+    const b=document.createElement('button')
+    b.innerHTML=picture(x)+'<span>'+esc(nameOf(x))+'</span><b>'+money(x.price)+'</b>'
+    b.onclick=()=>{if(page===5){modal.close();showItem(x.id)}else detailsFor(x.id)}
+    out.append(b)
+   }
+   const add=document.createElement('button')
+   add.textContent=t('Add as new product')
+   add.onclick=()=>edit(null,{photo:src})
+   out.append(add)
+  }catch{out.textContent=t('Choose a valid image')}
+ }
+ take.onclick=async()=>{
+  if(stream){
+   const canvas=document.createElement('canvas'),scale=Math.min(1,480/Math.max(preview.videoWidth,preview.videoHeight))
+   if(!preview.videoWidth)return
+   canvas.width=Math.round(preview.videoWidth*scale);canvas.height=Math.round(preview.videoHeight*scale)
+   canvas.getContext('2d').drawImage(preview,0,0,canvas.width,canvas.height)
+   return inspect(canvas.toDataURL('image/jpeg',.84))
+  }
+  take.disabled=true
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+   if(!modal.open||!preview.isConnected)return stop()
+   preview.hidden=false;preview.srcObject=stream;await preview.play()
+   take.textContent=tr('Capture','खिच्नुहोस्','Khichnu')
+  }catch{stop();out.textContent=tr('Allow camera access or choose a photo.','क्यामेरा अनुमति दिनुहोस् वा फोटो छान्नुहोस्।','Camera anumati dinu wa photo chhannu.')}
+  finally{take.disabled=false}
+ }
+ async function choose(file){
+  if(!file)return
+  try{await inspect(await thumbnail(file,480))}catch{out.textContent=t('Choose a valid image')}
+ }
+ drop.onclick=()=>upload.click()
+ upload.onchange=()=>choose(upload.files[0])
+ drop.ondragover=e=>e.preventDefault()
+ drop.ondrop=e=>{e.preventDefault();choose(e.dataTransfer.files[0])}
+ modal.querySelector('.scanOptions button:last-child').onclick=()=>{stop();readCode()}
+}
 $('pico').addEventListener('cancel',()=>{stopLive();if(rec)rec.abort();window.speechSynthesis?.cancel()})
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})
 let syncing=false
 function safeToRefresh(){
- return !writing&&!document.hidden&&!document.querySelector('dialog[open]')&&
+ return page<8&&!writing&&!document.hidden&&!document.querySelector('dialog[open]')&&
   !document.activeElement?.matches('input,textarea,select,[contenteditable]')&&
   !results&&!$('q').value&&!cart.length&&!ticket.open&&!historyMode
 }

@@ -62,7 +62,7 @@ async def access(req, handler):
         if req.headers.get('Origin') != pico.ORIGIN or req.content_type != 'application/json':
             raise web.HTTPForbidden()
     try:
-        if req.path in ('/api/auth','/api/google/config','/management.js','/reset','/vision.js','/sheet.js'):
+        if req.path in ('/api/auth','/api/google/config','/management.js','/reset','/vision.js','/sheet.js','/barcode.js'):
             return await handler(req)
         token = req.cookies.get(COOKIE)
         sessions = req.app['sessions']
@@ -456,6 +456,7 @@ def shop_pages():
         # Parse as JSON so keys such as __proto__ behave like the API response.
         html = page.replace(b'/*shop-state*/',b'JSON.parse('+script_value(data.decode())+b')',1)
         return gzip.compress(html,compresslevel=3) if compressed else html
+    assets['/barcode.js'] = (pico.ROOT/'barcode.js').read_bytes()
     packed = {path:gzip.compress(body,compresslevel=5) for path,body in assets.items()}
 
     async def serve(req):
@@ -504,7 +505,7 @@ def application(shop, *, sharing=False):
         raise ValueError('Missing shop registration invitation')
     a['busy'] = asyncio.Lock()
     pages = shop_pages()
-    a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/account',account_page),
+    a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/barcode.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
                   web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),

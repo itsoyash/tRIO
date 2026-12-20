@@ -18,7 +18,7 @@ async def check():
     pilot.pico.ORIGIN = 'http://127.0.0.1:8768'
     temp = tempfile.TemporaryDirectory()
     pilot.pico.ROOT = Path(temp.name)
-    for name in ('Pasal Sathi.html','account.html','manage.html','management.js'):
+    for name in ('Pasal Sathi.html','account.html','manage.html','management.js','barcode.js'):
         source = (ROOT/'outputs'/name).read_text(encoding='utf-8-sig')
         (pilot.pico.ROOT/name).write_text(source.replace('127.0.0.1:8766','127.0.0.1:8768'),encoding='utf8')
     app = pilot.application(shop)
