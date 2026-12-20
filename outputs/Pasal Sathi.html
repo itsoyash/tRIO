@@ -1046,6 +1046,30 @@ body[data-page="3"] #content .metrics section:first-child strong{color:white}
  #modal[open]:has(.phoneLinks){animation:slideMenu .2s cubic-bezier(.2,.8,.25,1)}
  body #rail{transition:transform .2s ease}
 }
+@media screen{
+ #picoDock{position:fixed;z-index:40;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 22px 6px 8px;min-height:50px;gap:12px;border-radius:40px;background:#151923;color:white;box-shadow:0 8px 22px #10172e38;border:1px solid #ffffff60;font-size:16px;font-weight:700}
+ #picoDock svg{width:36px;height:36px}
+ #picoDock rect{fill:#c3d6ff}
+ #picoDock g{stroke:#15233d}
+ #picoDock[hidden],body:has(#pico[open]) #picoDock{display:none}
+ .limitChoice,.reportLine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+ .reportLine{flex-wrap:wrap;overflow-wrap:anywhere}
+ #timeLeft{font-variant-numeric:tabular-nums;margin-left:auto}
+ #pico #photoPrice{background:#192234;color:white;border-radius:14px}
+ #pico #shopAnswer:not(:empty){background:#223350}
+ #pico .picoShort{flex-wrap:wrap}
+ #pico .picoShort button{min-width:100px}
+}
+@media screen and (min-width:721px){
+ #pico[open]{margin:auto auto max(20px,3vh);max-height:90dvh}
+ body main{padding-bottom:94px}
+}
+@media screen and (max-width:720px){#picoDock{display:none}}
+@media screen and (prefers-reduced-motion:no-preference){
+ #pico[open]{animation:navEnter .18s ease-out}
+ #picoDock{transition:background .15s ease}
+ #picoDock:hover{background:#2a385a}
+}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1053,7 +1077,7 @@ body[data-page="3"] #content .metrics section:first-child strong{color:white}
 <div id=toolbar><div class=search><i data-lucide=search></i><input id=q type=search autocomplete=off aria-keyshortcuts="/"><kbd aria-hidden=true>/</kbd><button onclick="scan()" id=photoSearch><i data-lucide=camera></i></button></div><div id=actions></div></div>
 <div id=recent></div><div tabindex="-1" id=content></div>
 </main>
-<div id=checkoutDock></div><nav id=phoneBar></nav><dialog id=pico aria-label="Pico"></dialog>
+<div id=checkoutDock></div><nav id=phoneBar></nav><button hidden id=picoDock onclick="openPico()" aria-haspopup="dialog" aria-controls="pico"></button><dialog id=pico aria-label="Pico"></dialog>
 <dialog id=modal></dialog><div id=paper></div>
 <script>/**
  * @license lucide v0.468.0 - ISC
@@ -2057,15 +2081,62 @@ function probeLive(){
  ws.onmessage=e=>{const data=JSON.parse(e.data);end(data.ready?tr('Connected','जडान भयो','Jadan bhayo'):liveError(data.error))}
  ws.onclose=()=>end(liveError())
 }
+function timeLimit(){
+ const n=Number(localStorage.getItem('picoMinutes'))
+ return [1,3,5,10,15].includes(n)?n:5
+}
+function dockPico(){
+ closePico()
+ document.querySelector(matchMedia('(max-width:720px)').matches?'#phoneBar .picoCenter':'#picoDock')?.focus({preventScroll:true})
+}
+function tickLive(c){
+ if(c!==call)return
+ const seconds=Math.ceil((c.deadline-Date.now())/1000)
+ if(seconds<=0)return dockPico()
+ $('timeLeft').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+async function cameraItem(src,candidates){
+ if(!src)return null
+ const items=active()
+ if(items.some(x=>x.sku)){
+  try{
+   const image=new Image();image.src=src
+   await Promise.all([image.decode(),loadTool('barcode')])
+   const code=window.readRetailCode(image)[0]?.rawValue
+   if(code){
+    const exact=items.filter(x=>x.sku===code)
+    if(exact.length===1)return exact[0].id
+   }
+  }catch{}
+ }
+ return matchPhoto(src,items,candidates)
+}
+async function shopSummary(days,scope,topic='sales'){
+ try{
+  const r=await shopFetch('/api/report?days='+days+'&scope='+scope,{cache:'no-store'})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(!$('pico').open)return
+  const title=(scope==='all'?tr('All stores','सबै पसल','Sabai pasal'):data.shop||t('Shop'))+' · '+(days===1?t('Today'):t('Last '+days+' days'))
+  const profit=x=>x.gross_profit_npr==null?tr('Units missing cost','लागत नभएको एकाइ','Lagat nabhayeko unit')+' · '+digits(x.units_missing_cost):money(x.gross_profit_npr)
+  const line=(label,v)=>'<div class=reportLine><span>'+esc(label)+'</span><b>'+esc(v)+'</b></div>'
+  let body=line(t('Sales'),money(data.sales_npr))+line(profitLabel(),profit(data))
+  if(topic==='top')body=data.top_sellers.slice(0,5).map(([name,n])=>line(name,digits(n))).join('')||t('No sales')
+  else if(topic==='stock')body=line(t('Inventory'),digits(data.products))+line(t('Low stock'),digits(data.low_count))+line(noneLeft(),digits(data.out_of_stock))
+  else if(data.stores)body+=data.stores.map(x=>line(x.shop,money(x.sales_npr)+' · '+profit(x))).join('')
+  picoResult(title,body)
+ }catch{if($('pico').open)tell(tr('Report unavailable','रिपोर्ट उपलब्ध छैन','Report upalabdha chhaina'))}
+}
 function liveUI(){
  return `<div id=liveBox><div class=row><b>${liveTitle()}</b><button type=button class=flat onclick="apiSettings()" aria-label="${apiTab()}">${icon('settings-2')}</button></div>
  ${served?`<div id=liveIntro><div class=replyTag>${icon("audio-lines")}${voiceLabel()} · ${picoLanguage()==="ne"?"नेपाली":"English"}</div><small>${replyNote()}</small><small>${tr('Gemini receives your microphone audio and live messages. Camera is optional. API usage may incur charges.','जेमिनीलाई तपाईंको आवाज र सन्देश पठाइन्छ। क्यामेरा ऐच्छिक छ। शुल्क लाग्न सक्छ।','Gemini lai aawaj ra sandesh pathainchha. Camera aichchhik chha. Shulka lagna sakchha.')}</small><small>${postgres&&!pref().share?'':pref().share?tr('Catalog sharing on','सामानको सूची पठाइन्छ','Suchi pathainchha'):tr('Catalog sharing off','सामानको सूची पठाइँदैन','Suchi pathaindaina')}</small>
  ${postgres&&!pref().share?'<label class=prefCheck><input type=checkbox id=callCatalog '+(pref().share===false?'':'checked')+'><span>'+tr('Let Pico look up matching products with Gemini for this call','यो कलमा पिकोलाई मौज्दात हेर्न दिनुहोस्','Yo call ma Picolai stock herna dinuhos')+'</span></label>':''}
+ <label class=limitChoice>${tr('Call limit','समय सीमा','Call limit')}<select id=limitMinutes onchange="localStorage.setItem('picoMinutes',this.value)">${[1,3,5,10,15].map(n=>'<option value="'+n+'" '+(timeLimit()===n?'selected':'')+'>'+digits(n)+' '+tr('min','मिनेट','min')+'</option>').join('')}</select></label>
  <button type=button id=startLive class="primary wide" onclick="startLive()">${icon('audio-lines')}${(picoLanguage()==='ne'?tr('Start Nepali voice','नेपालीमा कुरा गर्नुहोस्','Nepali ma kura garnuhos'):tr('Start English voice','अङ्ग्रेजीमा कुरा गर्नुहोस्','English ma kura garnuhos'))}</button></div>
- <div id=liveSession hidden><div class=replyTag>${icon("audio-lines")}${picoLanguage()==="ne"?"नेपाली":"English"}</div><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
+ <div id=liveSession hidden><div class=replyTag>${icon("audio-lines")}${picoLanguage()==="ne"?"नेपाली":"English"}<span id=timeLeft></span></div><video id=liveVideo playsinline muted hidden></video><div class=liveButtons>
  <button id=muteMic onclick="toggleMic()" disabled>${icon('mic')}${tr('Mute','मौन','Mute')}</button>
  <button id=liveCam onclick="toggleCam()" disabled>${icon('video')}${tr('Camera','क्यामेरा','Camera')}</button>
- <button class=hangup id=endLive onclick="stopLive()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
+ <button class=hangup id=endLive onclick="dockPico()">${icon('phone-off')}${tr('End','बन्द','Banda')}</button></div>
  <button type=button id=photoPrice hidden onclick="checkCamera(call,true)">${tr('Check price','मूल्य जाँच्नुहोस्','Mulya janch')}</button><div id=shopAnswer role=status></div>
  <div id=draftReview hidden></div><div id=liveTranscript aria-live=polite></div></div><button id=yieldVoice hidden onclick="yieldVoice()">${icon('audio-lines')}${tr('Tap to speak','बोल्न थिच्नुहोस्','Bolna thichnuhos')}</button><div id=liveStatus role=status></div>`:localHint()}</div>`
 }
@@ -2144,7 +2215,7 @@ async function checkCamera(c,speak=false,selected=null){
   const src=draftPhoto(c),candidates=[]
   showShopAnswer(tr('Checking inventory…','मौज्दात जाँच्दै…','Stock janchdai…'))
   try{
-   const id=selected??await matchPhoto(src,active(),candidates)
+   const id=selected??await cameraItem(src,candidates)
    if(!current())return null
    if(id==null){
     showShopAnswer(tr('Show the label closer or choose a product.','लेबल नजिकबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Label dekhau wa saman chhannu.'))
@@ -2160,7 +2231,8 @@ async function checkCamera(c,speak=false,selected=null){
    if(!res.ok)throw Error()
    const row=await res.json()
    if(!current())return null
-   showShopAnswer([row.name,money(row.price_paisa/100),row.shelf].filter(Boolean).join(' · '))
+   recentItems(id)
+   showShopAnswer([row.name,money(row.price_paisa/100)].join(' · '))
    if(job.speak&&c.share&&c.ws.readyState===1)c.ws.send(JSON.stringify({readPrice:id}))
    if(job.speak&&!c.share&&window.speechSynthesis){
     const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(picoLanguage()))
@@ -2282,7 +2354,7 @@ function stopLive(message=''){
  const c=call
  if(!c)return
  $('draftReview').replaceChildren();$('draftReview').hidden=true
- resetPhotoCheck(c);call=null;clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
+ resetPhotoCheck(c);call=null;clearInterval(c.countdown);clearTimeout(c.timer);clearInterval(c.frames);streamStop(c.cam);streamStop(c.mic)
  c.sender?.disconnect();c.source?.disconnect();stopPlayback(c);c.ctx?.close().catch(()=>{});c.ws?.close()
  $('liveVideo').srcObject=null;$('liveVideo').hidden=true;$('liveSession').hidden=true;$('liveIntro').hidden=false;$('liveTranscript').replaceChildren()
  $('liveStatus').textContent=message;$('pico').classList.remove('onair');$('talk').disabled=false
@@ -2349,7 +2421,10 @@ async function startLive(){
    if(call!==c)return ws.close()
    const catalog=!postgres&&pref().share?active().map(({name,np,roman,sku,stock,shelf,unit,price,bestBefore})=>({name,np,roman,sku,stock,shelf,unit,price,bestBefore})):undefined
    c.share=!!pref().share||!!$('callCatalog')?.checked
-   ws.send(JSON.stringify({replyLanguage:picoLanguage(),share:c.share,productDrafts:!isCashier(),recentIds:c.share?recentItems().map(x=>x.id):[],catalog}))
+   c.limit=+$('limitMinutes').value
+   c.deadline=Date.now()+60000*c.limit
+   tickLive(c);c.countdown=setInterval(()=>tickLive(c),1000)
+   ws.send(JSON.stringify({limitMinutes:c.limit,replyLanguage:picoLanguage(),share:c.share,productDrafts:!isCashier(),recentIds:c.share?recentItems().map(x=>x.id):[],catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
   c.sender.port.onmessage=e=>{
@@ -2360,6 +2435,7 @@ async function startLive(){
    if(call!==c)return
    if(typeof e.data!=='string'){playPcm(c,e.data);return}
    const m=JSON.parse(e.data)
+   if(m.expired)return dockPico()
    if(m.error)return stopLive(liveError(m.error))
    if(m.ready){
     clearTimeout(c.timer);c.ready=true;c.source.connect(c.sender);c.sender.connect(c.ctx.destination)
@@ -2423,7 +2499,7 @@ async function toggleCam(){
   frame();c.frames=setInterval(frame,1050)
   if(postgres){
    $('photoPrice').hidden=false
-   c.photoTimer=setTimeout(()=>checkCamera(c),650)
+   c.photoTimer=setTimeout(()=>checkCamera(c,true),650)
   }
   cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
  }catch{if(call===c){streamStop(c.cam);c.cam=null;video.hidden=true;video.srcObject=null;$('liveStatus').textContent=tr('Camera unavailable. Voice session still active.','क्यामेरा उपलब्ध छैन। आवाज चालु छ।','Camera chalena. Aawaj chalu chha.')}}
@@ -2512,7 +2588,7 @@ function shell(){
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
  ${picoTabs()}<form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button type=button id=talk onclick="listen()" title="${tr('Quick item lookup','सामान खोज्न बोल्नुहोस्','Saman khojna bolnuhos')}" aria-label="${t('Speak')}">${icon('mic')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
- <div class=picoShort><button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button></div><div id=picoRecent></div>
+ <div class=picoShort>${postgres?'<button onclick="shopSummary(1,&quot;all&quot;)">'+tr('All stores','सबै पसल','Sabai pasal')+'</button>':''}<button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button></div><div id=picoRecent></div>
  <div class=picoHint>${tr('Use the microphone or type a product name to check its price, quantity and shelf.','मूल्य, परिमाण र तख्ता थाहा पाउन सामानको नाम बोल्नुहोस् वा लेख्नुहोस्।','Mulya, pariman ra takhta thaha pauna samanko naam bolnuhos wa lekhnuhos.')}</div>`
  $('assistant').onsubmit=async e=>{e.preventDefault();ask($('question').value)}
  $('photoSearch').title=t('Photo search')
@@ -2585,6 +2661,7 @@ function picoResult(title,body){
  openPico();$('answer').innerHTML='<div class=picoTitle>'+esc(title)+'</div>'+body;draw();$('pico').scrollTop=0
 }
 function quickAnswer(i){
+ if(postgres&&i===0)return shopSummary(1,'current')
  const d=stats(),names=[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')]
  let body=''
  if(i===0){
@@ -2742,13 +2819,15 @@ function alertPage(d){
 }
 let lastRail=[]
 function frame(){
+ $('picoDock').hidden=isCashier()
+ if(!$('picoDock').firstChild)$('picoDock').innerHTML=picoSymbol+'Pico'
  phoneBar()
  const identity=[lang,account,db.profile?.name,db.profile?.picture,db.shop?.logo,db.shop?.name]
  const rebuild=identity.some((v,i)=>lastRail[i]!==v)
  lastRail=identity
  if(!rebuild)markPage($('rail'),'active')
  const link=(i,symbol)=>`<button data-nav="${i}" class="${page===i?'active':''}" onclick="go(${i})">${icon(symbol)}${t(pages[i])}</button>`
- if(rebuild)$('rail').innerHTML=`<button class=brand onclick="profileSettings()">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(account?.display_name||db.profile?.name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button data-nav="8" onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><button class=picoRail onclick="openPico()">${picoSymbol}<span>${picoName()}</span>${icon("arrow-up-right")}</button><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
+ if(rebuild)$('rail').innerHTML=`<button class=brand onclick="profileSettings()">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(account?.display_name||db.profile?.name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button data-nav="8" onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
  $('top').innerHTML=`<div><button class=phoneNav aria-controls="rail" aria-expanded="${!document.body.classList.contains('hideRail')}" onclick="toggleRail()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}${bell()}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div><button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
  $('toolbar').hidden=![0,1,5].includes(page)||page===5&&(historyMode||mobile&&matchMedia('(max-width:720px)').matches)
  $('q').placeholder=t(page===5?'Scan a barcode or find an item':'Search items, shelf or code')
@@ -2925,6 +3004,12 @@ async function ask(q){
   try{await readWorkspace()}catch{return tell(tr('Cannot check current stock.','मौज्दात जाँच्न सकिएन।','Stock jaanchna sakiena.'))}
  }
  const s=norm(q);if(!s)return $('question').focus()
+ if(postgres&&/sales?|sold|selling|seller|profit|margin|stock report|inventory report|बिक्री|बिक्यो|बिके|नाफा|फाइदा|bikri|bikyo|nafa|faida|karobar|कारोबार|मुनाफा/i.test(s)){
+  const days=/30|३०|month|महिना/.test(s)?30:/week|हप्ता|साता|7|७/.test(s)?7:1
+  const all=/all (?:the |my )?(?:stores|shops|branches)|overall|सबै पसल|सबै शाखा|sabai (?:pasal|store|shop)/i.test(s)
+  const topic=/best sell|top sell|most sold|most sell|धेरै बिक|बढी बिक|dherai bik/.test(s)?'top':/stock report|inventory report/.test(s)?'stock':'sales'
+  return shopSummary(days,all?'all':'current',topic)
+ }
  if(/profit|margin|नाफा|फाइदा|nafa|fayda|faida|munafa|मुनाफा/i.test(s)){
   const days=/30|३०|month|महिना/.test(s)?30:/week|हप्ता|साता|7|७/.test(s)?7:1
   const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1)
