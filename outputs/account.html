@@ -322,7 +322,7 @@ async function googleAction(credential,unlink=false){
 }
 $('unlink').onclick=()=>googleAction(null,true)
 async function initGoogle(){
- googleConfig=await request('google/config')
+ googleConfig=/*provider*/null||await request('google/config')
  if(googleConfig?.sharing){if(mode==='register')mode='login';draw();$('googleBox').hidden=true;return}
  renderGoogle()
  if(googleConfig?.supabase){
@@ -433,5 +433,5 @@ $('generate').onclick=async()=>{
  $('generate').disabled=false
 }
 $('logout').onclick=async()=>{if(await request('logout',{}))location.replace('/')}
-;(async()=>{me=await request('session');if(me?.role==='owner'){mode='staff';staff=await request('team')||[]}draw();initGoogle()})()
+;(async()=>{me=/*signed-in*/null;if(me?.role==='owner'){mode='staff';staff=await request('team')||[]}draw();initGoogle()})()
 </script></body></html>

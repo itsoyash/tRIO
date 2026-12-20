@@ -36,8 +36,24 @@ def reply(data):
     return result
 
 
+def script_value(value):
+    # A product or shop name may contain HTML, including a closing script tag.
+    return json.dumps(value,separators=(',',':'),allow_nan=False).replace('<',r'\u003c').encode()
+
+
+def session_info(req):
+    return dict(req['user'],store_id=req['active'],context=req['context'])
+
+
 async def account_page(req):
-    return web.FileResponse(pico.ROOT/'account.html', headers=HEADERS)
+    user = session_info(req) if 'user' in req else None
+    page = req.app['account_html'].replace(b'/*signed-in*/null',script_value(user),1)
+    if req.app['supabase']:
+        config = script_value({'supabase':req.app['supabase'][0]})
+        page = page.replace(b'/*provider*/null',config,1)
+    response = web.Response(body=page,content_type='text/html',charset='utf-8',headers=HEADERS)
+    response.enable_compression()
+    return response
 
 
 @web.middleware
@@ -232,7 +248,7 @@ async def product(req):
 
 
 async def session(req):
-    user = dict(req['user'],store_id=req['active'],context=req['context'])
+    user = session_info(req)
     if req.query.get('bootstrap')=='1':
         if user['role']!='owner' and not user['can_sell']:
             raise PermissionError
@@ -252,7 +268,9 @@ async def logout(req):
 async def management(req):
     if req.path=='/manage':
         return web.FileResponse(pico.ROOT/'manage.html',headers={**HEADERS,'X-Frame-Options':'SAMEORIGIN'})
-    return web.FileResponse(pico.ROOT/('management.js' if req.path=='/management.js' else 'manage.html'),headers=HEADERS)
+    if req.path=='/management.js':
+        return web.FileResponse(pico.ROOT/'management.js',headers={**HEADERS,'Cache-Control':'private, max-age=300'})
+    return web.FileResponse(pico.ROOT/'manage.html',headers=HEADERS)
 
 
 async def manage_api(req):
@@ -433,11 +451,15 @@ def shop_pages():
             before,script,after = page.split(marker)
             assets['/'+name+'.js'] = script
             page = before+after
-    assets['/'] = page
+    def render_shop(user,state,compressed):
+        data = script_value(dict(account=user,state=state))
+        # Parse as JSON so keys such as __proto__ behave like the API response.
+        html = page.replace(b'/*shop-state*/',b'JSON.parse('+script_value(data.decode())+b')',1)
+        return gzip.compress(html,compresslevel=3) if compressed else html
     packed = {path:gzip.compress(body,compresslevel=5) for path,body in assets.items()}
 
     async def serve(req):
-        if req.path not in assets:
+        if req.path!='/' and req.path not in assets:
             raise web.HTTPNotFound()
         headers = {**HEADERS,'Vary':'Accept-Encoding','X-Content-Type-Options':'nosniff',
                    'Permissions-Policy':'camera=(self), microphone=(self)'}
@@ -446,14 +468,21 @@ def shop_pages():
         use_gzip = 'gzip' in req.headers.get('Accept-Encoding','')
         if use_gzip:
             headers['Content-Encoding']='gzip'
+        if req.path=='/':
+            state = await asyncio.to_thread(req['workspace'].read)
+            if req['user']['role']=='cashier':
+                state = cashier_view(state)
+            body = await asyncio.to_thread(render_shop,session_info(req),state,use_gzip)
+            return web.Response(body=body,headers=headers,content_type='text/html',charset='utf-8')
         return web.Response(body=(packed if use_gzip else assets)[req.path],headers=headers,
-            content_type='text/html' if req.path=='/' else 'application/javascript',charset='utf-8')
+            content_type='application/javascript',charset='utf-8')
     return serve
 
 
 def application(shop, *, sharing=False):
     a = web.Application(middlewares=[pico.local,access], client_max_size=16*1024**2)
     a['accounts'] = Accounts(shop)
+    a['account_html'] = (pico.ROOT/'account.html').read_bytes()
     a['google_client'] = (os.getenv('GOOGLE_CLIENT_ID') or
         dotenv_values(pico.ROOT/'.env',encoding='utf-8-sig',interpolate=False).get('GOOGLE_CLIENT_ID'))
     a['sessions'] = {}
