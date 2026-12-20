@@ -97,4 +97,27 @@ test('Mobile Pico stays centered and checkout clears navigation in all three lan
  await page.setViewportSize({width:360,height:780})
  await page.evaluate(()=>{db.items[0].stock=0;db.items[0].stockPending=true;go(5)})
  await page.locator('.tile .addline svg').first().waitFor()
+ await page.evaluate(()=>{
+  language(0)
+  const day=new Date()
+  day.setDate(day.getDate()-8)
+  const bill=db.bills[0]
+  db.bills=[bill,{...bill,voided:true},{...bill,time:day.getTime()}]
+  go(3)
+ })
+ assert.equal(await page.evaluate(()=>stats().sales),140)
+ await page.selectOption('[aria-label="Reporting period"]','30')
+ assert.equal(await page.evaluate(()=>stats().sales),280)
+ await page.evaluate(()=>{
+  const c=document.createElement('canvas')
+  c.width=c.height=16
+  db.shop={name:'Example',qrLabel:'Front',qr:c.toDataURL(),qrAltLabel:'Back'}
+  c.getContext('2d').fillRect(0,0,16,16)
+  db.shop.qrAlt=c.toDataURL()
+  go(5);addCart(2);mobile=true;updatePayment('method','QR')
+ })
+ await page.click('.qrshow')
+ await page.selectOption('.qrpay select','1')
+ assert.ok(await page.evaluate(()=>document.querySelector('.qrpay img').src===db.shop.qrAlt))
+ assert.equal(await page.evaluate(()=>db.bills.length),3)
 })

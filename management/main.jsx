@@ -97,12 +97,12 @@ function Stores({stores,period,refresh}){
  return <><section><div className="line"><h2>{t('All stores','सबै पसल','Sabai pasal')}</h2>
  <select aria-label="Period" value={period} onChange={e=>refresh(+e.target.value)}>{[1,7,30,90].map(n=><option key={n} value={n}>{n===1?t('Today','आज','Aaja'):t('Last '+n+' days','पछिल्ला '+n+' दिन',n+' din')}</option>)}</select></div>
  <Metrics data={stores}/><small>{t('Sales follow Nepal time and exclude voids. Stock shows current quantities.','बिक्री नेपाल समयअनुसार हो। रद्द बिल हटाइएका छन्। मौज्दात अहिलेको हो।','Bikri Nepal samay anusar ho. Radda bill bahek. Stock ahileko ho.')}</small></section>
- <details><summary>＋ {t('Add store','पसल थप्नुहोस्','Pasal thapnuhos')}</summary><Form title={t('Create and open','बनाएर खोल्नुहोस्','Banayera kholnu')} submit={f=>select({...f,action:'create'})}><label>{t('Store name','पसलको नाम','Pasal ko naam')}<input required maxLength={80} name="name"/></label></Form></details>
+ <details className="addStore"><summary>＋ {t('Add store','पसल थप्नुहोस्','Pasal thapnuhos')}</summary><Form title={t('Create and open','बनाएर खोल्नुहोस्','Banayera kholnu')} submit={f=>select({...f,action:'create'})}><label>{t('Store name','पसलको नाम','Pasal ko naam')}<input required maxLength={80} name="name"/></label></Form></details>
  {error&&<p role="alert">{error}</p>}
  <div className="grid">{stores.map(s=><article className={s.id===me.store_id?'active':''} key={s.id}><div className="line"><h3>{s.name}</h3>{s.id===me.store_id&&<span className="pill">{t('Current','हालको','Ahile')}</span>}</div>
  <progress aria-label={s.name} value={s.sales} max={Math.max(1,...stores.map(x=>x.sales))}/><Metrics data={[s]}/>
  <small>{t('Highest demand','बढी माग','Dherai maag')} · {s.top||'—'}</small>
- <button className="solid gap" onClick={()=>s.id===me.store_id?returnToShop():select({id:s.id})}>{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</button></article>)}</div></>
+ <button className="solid gap" onClick={()=>s.id===me.store_id?(embedded?parent.settings():returnToShop()):select({id:s.id})}>{s.id===me.store_id&&embedded?t('Edit business profile','पसल विवरण सम्पादन','Pasal bibaran'):t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</button></article>)}</div></>
 }
 function Staff({stores,team,refresh}){
  const [store,choose]=useState(me.store_id)
@@ -114,7 +114,7 @@ function Staff({stores,team,refresh}){
   if(!confirm(t('Sign this employee out and replace their password and Google link with a one-time reset code?','कर्मचारीलाई साइन आउट गरी पुरानो पासवर्ड र गुगल लिंक हटाएर कोड बनाउने?','Purano password ra Google link hataera reset code banaune?')))return
   try{setCode((await api('access',{action:'reset',id})).code)}catch(e){alert(e.message)}
  }
- return <><section className="line"><h2>{labels[2]} · {shown.length}</h2><label>{t('Filter by store','पसल छान्नुहोस्','Pasal chhannu')}<select value={store} onChange={e=>choose(e.target.value)}><option value="">{t('All stores','सबै पसल','Sabai pasal')}</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></section><p className="policy">{t('Only owners manage staff. Saving access signs this employee out of all stores.','कर्मचारी व्यवस्थापन धनीले मात्र गर्न सक्छन्। परिवर्तनपछि फेरि लगइन गर्नुपर्छ।','Dhanile matra staff herna sakchhan. Save garepachi feri login garnuhos.')}</p><details><summary>＋ {t('Add staff','कर्मचारी थप्नुहोस्','Staff thapnu')} · {current.name}</summary>
+ return <><section className="line"><h2>{labels[2]} · {shown.length}</h2><label>{t('Filter by store','पसल छान्नुहोस्','Pasal chhannu')}<select value={store} onChange={e=>choose(e.target.value)}><option value="">{t('All stores','सबै पसल','Sabai pasal')}</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></section><p className="policy">{t('Only owners manage staff. Saving access signs this employee out of all stores.','कर्मचारी व्यवस्थापन धनीले मात्र गर्न सक्छन्। परिवर्तनपछि फेरि लगइन गर्नुपर्छ।','Dhanile matra staff herna sakchhan. Save garepachi feri login garnuhos.')}</p><details className="addStore"><summary>＋ {t('Add staff','कर्मचारी थप्नुहोस्','Staff thapnu')} · {current.name}</summary>
  <Form key={entry} submit={async(f,form)=>{await api('team',{...f,preset:f.preset||'cashier',...access(f,form)});form.closest('details').open=false;resetEntry(entry+1);choose(me.store_id);notice(f.username);await refresh()}}>
  <Role stores={stores}/>
  {['display_name','username','password'].map((k,i)=><label key={k}>{[t('Full name','पूरा नाम','Pura naam'),username,newPass][i]}<input required name={k} type={i===2?'password':'text'} minLength={[1,3,12][i]} maxLength={[80,64,256][i]} autoComplete={i===2?'new-password':'off'}/></label>)}</Form></details>
@@ -196,7 +196,7 @@ function App(){
  }
  return <>{!embedded&&<header><div><small>Pasal Sathi / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
  {(owner||me.can_sell)&&<a href="/">{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</a>}<a target="_top" href="/account">{t('My account','मेरो खाता','Mero khata')}</a></div></header>}
- {embedded&&data.stores.length>1&&<label className="switcher">{t('Active store','हालको पसल','Ahile ko pasal')}<select disabled={busy} value={me.store_id} onChange={e=>switchStore(e.target.value)}>{data.stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+ {!embedded&&data.stores.length>1&&<label className="switcher">{t('Active store','हालको पसल','Ahile ko pasal')}<select disabled={busy} value={me.store_id} onChange={e=>switchStore(e.target.value)}>{data.stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
  <nav>{labels.map((l,i)=>(i===3?!me.google_only:owner||i===1&&tools()||i===0&&me.branches.length>0)&&<button key={i} aria-current={tab===i?'page':undefined} onClick={()=>{if(embedded&&owner&&i<3)parent.manageShop(i);else open(i)}}>{l}</button>)}
  <button disabled={busy} onClick={()=>refresh()}>{busy?'…':'↻ '+t('Refresh','ताजा','Refresh')}</button></nav>
  {error&&<p role="alert" className="notice bad">{error}</p>}

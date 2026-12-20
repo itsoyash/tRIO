@@ -40,4 +40,20 @@ fieldset{min-width:0;border:1px solid #c4d5d1;border-radius:12px}
 fieldset label{overflow-wrap:anywhere}.check input{width:20px}form+form{margin-top:20px}
 .switcher{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.switcher select{flex:1;min-width:135px}
 @media(display-mode:browser){body:has(.switcher) #root{padding-top:12px}}
+#root nav{background:#eef2f8;border-radius:16px;padding:6px;margin:0 0 14px}body{background:#f6f8fc;color:#181e2b}
+body:has(#root>nav:first-child),body:has(.switcher){background:transparent}
+#root nav button[aria-current=page],#root nav button[aria-current=true],#root .solid,#root .gold,header{background:#191c24;color:white;border:0}
+#root article,#root section,#root details{border:1px solid #dfe4ec;border-radius:18px;background:#fff;box-shadow:none}
+#root .active{border-color:#8daae6;background:linear-gradient(145deg,#edf3ff,#fff)}
+#root .pill,.rights label:has(input:checked){background:#e6edff;color:#233d78}
+#root :is(input,select){border-color:#d7dee9;border-radius:12px;min-height:44px}
+#root input[type=checkbox]{min-height:20px;accent-color:#24365b}
+#root small{color:#505c70}
+#root header small{color:#d8e4ff}
+#root progress{accent-color:#263451}
+#root details.addStore{background:transparent;border:0;padding:0}
+.addStore summary{display:flex;align-items:center;justify-content:center;background:#191c24;color:white;min-height:46px;border-radius:13px;width:fit-content;padding:8px 18px}
+.addStore summary::-webkit-details-marker{display:none}
+.addStore[open] form{padding:18px;border-radius:16px;background:#f0f4fc}
+@media(max-width:720px){#root{padding:4px}#root nav{gap:6px;padding:6px;background:#e4ebf8;border-radius:17px}#root nav button{flex:1;padding:7px;font-size:14px}.addStore summary{width:100%}#root .grid{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div id="root" aria-live="off">Pasal Sathi…</div><script src="/management.js"></script></body></html>
