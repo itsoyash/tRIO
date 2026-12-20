@@ -61,24 +61,33 @@ async def test():
     assert pico.config('Zephyr',{},drafts=True).tools[0].function_declarations[0].name=='propose_product'
     combined = pico.config('Zephyr',{},shop.lookup,True)
     assert len(combined.tools[0].function_declarations)==2
-    assert pico.draft_fields({'price':140}) is None
+    assert pico.draft_fields({'price':140}) == {'price':140}
     assert pico.draft_fields({'name':'चीनी','stock':-1,'price':True})=={'name':'चीनी'}
     messages = []
+    turns=[]
     class DraftSession:
         async def receive(self):
             yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
                 function_calls=[types.FunctionCall(id='new',name='propose_product',
                     args={'name':'Sample Tea','price':140,'store':'ignored'})]))
+            for patch in ({'stock':4},{'price':150},{'cancel':True},{'stock':2}):
+                yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
+                    function_calls=[types.FunctionCall(id='next',name='propose_product',args=patch)]))
             socket.closed = True
 
         async def send_tool_response(self, function_responses):
-            assert function_responses[0].response=={'status':'pending_owner_review'}
+            turns.append(function_responses[0].response)
 
     async def receive_json(message):
         messages.append(message)
     socket = SimpleNamespace(closed=False,send_json=receive_json)
     await pico.replies(DraftSession(),socket,drafts=True)
-    assert messages==[{'draft':{'name':'Sample Tea','price':140}}]
+    assert messages[0]=={'draft':{'name':'Sample Tea','price':140}}
+    assert turns[0]['next_field']=='stock'
+    assert turns[1]['status']=='pending_owner_review'
+    assert turns[2]['item']=={'name':'Sample Tea','price':150,'stock':4}
+    assert messages[3]=={'cancelDraft':True}
+    assert turns[4]['next_field']=='name' and turns[4]['item']=={'stock':2}
     assert not shop.lookup('Sample Tea')
     data['items'].append(dict(id=4,name='Chromart Glasses',price=1000,unit='piece',stock=1))
     shop.write(2,data)
@@ -97,12 +106,17 @@ async def test():
     class Read:
         async def send_realtime_input(self, **kw):
             spoken.append(kw['text'])
-    async def commands():
-        yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readPrice":4,"price":1}')
+    class Commands:
+        async def __aiter__(self):
+            yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readPrice":4,"price":1}')
+
+        async def send_json(self,message):
+            assert message['matched'] and '1000 रुपैयाँ' in message['shopAnswer']
+
     spoken=[]
-    await pico.relay(Read(),commands(),product=shop.product)
+    await pico.relay(Read(),Commands(),product=shop.product)
     assert len(spoken)==1 and '1000 रुपैयाँ' in spoken[0]
-    await pico.relay(Read(),commands())
+    await pico.relay(Read(),Commands())
     assert len(spoken)==1
     async def unreadable():
         yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readLabel":true}')
