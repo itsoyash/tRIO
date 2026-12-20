@@ -72,6 +72,22 @@ async def test():
     fc=types.FunctionCall(id='pic',name='lookup_product',args={'term':'camera','camera':True})
     reply=await pico.product_response(fc,shop.lookup,camera)
     assert reply.response['matches'][0]['price_npr']==1000
+    assert reply.response['answer']=='Chromart Glasses को मूल्य 1000 रुपैयाँ हो।'
+    fc.args={'term':'unrecognized','intent':'price'}
+    assert (await pico.product_response(fc,shop.lookup,camera)).response['answer']==reply.response['answer']
+    fc.args={'term':'Rice','intent':'stock'}
+    assert '2 kg' in (await pico.product_response(fc,shop.lookup)).response['answer']
+    assert 'A3' in pico.shop_answer(dict(rice,shelf='A3'),'location')
+    class Read:
+        async def send_realtime_input(self, **kw):
+            spoken.append(kw['text'])
+    async def commands():
+        yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readPrice":4,"price":1}')
+    spoken=[]
+    await pico.relay(Read(),commands(),product=shop.product)
+    assert len(spoken)==1 and '1000 रुपैयाँ' in spoken[0]
+    await pico.relay(Read(),commands())
+    assert len(spoken)==1
     print('Pico proposal produced a review card without writing inventory')
     print('Live lookup refreshed across turns without sharing private fields')
 
