@@ -325,6 +325,8 @@ def cashier_view(result):
     index = result.get('index')
     # Return only the receipt just issued, with its original sequence number.
     bills = [] if index is None else [dict(data['bills'][index],number=len(data['bills'])-index)]
+    if bills:
+        bills[0]['lines'] = [{k:v for k,v in line.items() if k!='unitCost'} for line in bills[0]['lines']]
     shop = {k:v for k,v in data.get('shop',{}).items()
             if k in ('name','address','phone','prefix','logo','qr','qrAlt','qrLabel','qrAltLabel','note')}
     items = [{k:v for k,v in x.items() if k in (

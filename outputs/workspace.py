@@ -53,6 +53,10 @@ class Workspace:
             if not isinstance(item, dict) or type(item.get('id')) is not int or item['id'] in seen:
                 raise ValueError
             seen.add(item['id'])
+            if 'unitCost' in item:
+                if type(item['unitCost']) not in (int,float):
+                    raise ValueError
+                paisa(item['unitCost'])
             if type(item.get('stock')) is not int or item['stock'] < 0:
                 raise ValueError
             if item['stock']:
@@ -175,6 +179,45 @@ class Workspace:
                 (self.store,uuid.uuid5(self.store,str(item_id)))).fetchall()
 
             return self._mark_pending(conn,rows)
+
+    def report(self, days, recent):
+        """Owner voice tool. Only aggregate figures and selected catalog fields leave the server."""
+        from datetime import datetime, timedelta, timezone
+        if days not in (1,7,30):
+            raise ValueError
+        now = datetime.now(timezone(timedelta(hours=5,minutes=45)))
+        start = now.replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=days-1)
+        with self.connection() as conn:
+            data = conn.execute("""SELECT payload->'bills' AS bills,
+                (SELECT jsonb_agg(jsonb_build_object('id',x->'id','name',x->'name',
+                'price',x->'price','stock',x->'stock','minimum',x->'minimum','pending',x->'stockPending'))
+                FROM jsonb_array_elements(payload->'items') x
+                WHERE NOT coalesce((x->>'archived')::boolean,false)) AS items
+                FROM workspaces WHERE store_id=%s""",(self.store,)).fetchone()
+        items = {x['id']:x for x in data['items'] or []}
+        sales = cost = missing = bills = discounts = units = 0
+        sold = {}
+        for b in data['bills']:
+            if b.get('voided') or not start.timestamp()*1000<=b['time']<=now.timestamp()*1000:
+                continue
+            bills += 1
+            discounts += paisa(b.get('discount') or 0)
+            for line in b['lines']:
+                qty = line['qty']
+                units += qty
+                sales += paisa(line['price'])*qty
+                sold[line['name']] = sold.get(line['name'],0)+qty
+                if line.get('unitCost') is None:
+                    missing += qty
+                else:
+                    cost += paisa(line['unitCost'])*qty
+        sales -= discounts
+        return dict(days=days,timezone='Nepal',sales_npr=sales/100,discounts_npr=discounts/100,
+                    gross_profit_npr=None if missing else (sales-cost)/100,units_missing_cost=missing,
+                    bills=bills,units=units,top_sellers=sorted(sold.items(),key=lambda x:-x[1])[:5],
+                    low_stock=[x['name'] for x in items.values() if 0<x['stock']<=int(x['minimum'] or 0)][:10],
+                    out_of_stock=sum(not x['stock'] and not x['pending'] for x in items.values()),
+                    recent=[items[i] for i in recent[:12] if type(i) is int and i in items])
 
     def lookup(self, term):
         if not isinstance(term, str) or not 1 <= len(term.strip()) <= 120:

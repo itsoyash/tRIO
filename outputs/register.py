@@ -44,7 +44,7 @@ def sale(data, request):
         if any(line[k] != item[k] for k in ('name','price','unit')):
             raise Conflict
         gross += paisa(item['price']) * qty
-        snapshot.append({k:item[k] for k in ('id','name','np','roman','unit','price')
+        snapshot.append({k:item[k] for k in ('id','name','np','roman','unit','price','unitCost')
                          if k in item} | {'qty':qty})
         item['stock'] -= qty
         changed[key] = item['stock']

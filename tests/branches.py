@@ -32,7 +32,7 @@ async def check():
             return await current()
         async def seed(n):
             data=await call('workspace')
-            data['payload']['items']=[dict(id=1,name='Tea',unit='box',sku='T1',stock=n,price=12.50,minimum=3)]
+            data['payload']['items']=[dict(id=1,name='Tea',unit='box',sku='T1',stock=n,price=12.50,unitCost=8,minimum=3)]
             data['payload']['requests']=[dict(id=1,time=9999999999999,qty=3)]
             assert (await client.put('/api/workspace',headers=ctx,json=data)).status==200
 
@@ -71,6 +71,10 @@ async def check():
         assert (await call('workspace'))['payload']['items'][0]['stock']==11
         await call('register',dict(action='sale',revision=3,lines=[dict(id=1,name='Tea',unit='box',qty=2,price=12.5)],
             requestId=str(uuid.uuid4()),discountPercent=10,method='Cash',received=''))
+        workspace=app['accounts'].workspace({'store_id':home})
+        figures=workspace.report(1,[1])
+        assert figures['gross_profit_npr']==6.5 and figures['sales_npr']==22.5
+        assert figures['recent'][0]['name']=='Tea'
         report=(await call('stores'))['stores'][0]
         assert report['sales']==2250 and report['units']==2 and report['value']==11250
         await call('team',dict(staff,preset='manager',username='lead'))

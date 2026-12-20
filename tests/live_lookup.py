@@ -42,6 +42,22 @@ async def test():
 
     await pico.replies(Session(),socket,shop.lookup)
     assert stocks == [3,2]
+    report = lambda days: shop.report(days,[2])
+    cfg = pico.config('Zephyr',{},shop.lookup,True,report)
+    assert 'shop_report' in [tool.name for tool in cfg.tools[0].function_declarations]
+    class ReportSession:
+        async def receive(self):
+            yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
+                function_calls=[types.FunctionCall(id='stats',name='shop_report',args={'days':1})]))
+            socket.closed=True
+
+        async def send_tool_response(self,function_responses):
+            result = function_responses[0].response
+            assert result['gross_profit_npr']==0 and result['recent'][0]['stock']==2
+            assert 'private' not in str(result)
+
+    socket.closed=False
+    await pico.replies(ReportSession(),socket,shop.lookup,report=report)
     assert pico.config('Zephyr',{},drafts=True).tools[0].function_declarations[0].name=='propose_product'
     combined = pico.config('Zephyr',{},shop.lookup,True)
     assert len(combined.tools[0].function_declarations)==2
