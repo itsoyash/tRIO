@@ -8,7 +8,7 @@ async function shop(t) {
   t.after(() => browser.close())
   const page = await browser.newPage()
   page.setDefaultTimeout(5000)
-  await page.goto(pathToFileURL(require.resolve('../outputs/Pasal Sathi.html')).href)
+  await page.goto(pathToFileURL(require.resolve('../outputs/Dokane.html')).href)
   await page.evaluate(() => {
     db.items = [{id:1,name:'Rice',np:'चामल',sku:'A',unit:'kg',stock:3,price:90,shelf:'S'}]
     openPico()

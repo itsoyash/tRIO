@@ -187,14 +187,14 @@ function App(){
   }catch(e){fail(e.message)}finally{set(false)}
  }
  useEffect(()=>{refresh()},[])
- if(!data)return <section>{error||'Pasal Sathi…'} {error&&<a target="_top" href="/account">{t('Account','खाता','Khata')}</a>}</section>
+ if(!data)return <section>{error||'Dokane…'} {error&&<a target="_top" href="/account">{t('Account','खाता','Khata')}</a>}</section>
  const active=data.stores.find(s=>s.id===me.store_id)
  async function switchStore(id){
   if(id===me.store_id||busy)return
   set(true)
   try{await api('stores',{id});returnToShop()}catch(e){fail(e.message);set(false)}
  }
- return <>{!embedded&&<header><div><small>Pasal Sathi / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
+ return <>{!embedded&&<header><div><small>Dokane / {me.display_name}</small><h1>{active.name}</h1></div><div className="tools">
  {(owner||me.can_sell)&&<a href="/">{t('Open store','पसल खोल्नुहोस्','Pasal kholnu')} →</a>}<a target="_top" href="/account">{t('My account','मेरो खाता','Mero khata')}</a></div></header>}
  {!embedded&&data.stores.length>1&&<label className="switcher">{t('Active store','हालको पसल','Ahile ko pasal')}<select disabled={busy} value={me.store_id} onChange={e=>switchStore(e.target.value)}>{data.stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
  <nav>{labels.map((l,i)=>(i===3?!me.google_only:owner||i===1&&tools()||i===0&&me.branches.length>0)&&<button key={i} aria-current={tab===i?'page':undefined} onClick={()=>{if(embedded&&owner&&i<3)parent.manageShop(i);else open(i)}}>{l}</button>)}

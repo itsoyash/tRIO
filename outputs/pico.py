@@ -342,7 +342,7 @@ async def live(req):
         api_key, model, voice = settings()
         if not api_key:
             await ws.send_json({"error": "missing"})
-        elif req.app["busy"].locked():
+        elif req.app["voice_slots"].locked():
             await ws.send_json({"error": "busy"})
         elif len(json.dumps(prefs, ensure_ascii=False)) > 160000:
             await ws.send_json({"error": "size"})
@@ -350,7 +350,7 @@ async def live(req):
             limit = prefs.get('limitMinutes',15)
             if type(limit) is not int or limit not in (1,3,5,10,15):
                 limit = 5
-            async with req.app["busy"]:
+            async with req.app["voice_slots"]:
                 await asyncio.wait_for(bridge(ws, prefs, api_key, model, voice, lookup, drafts,
                     req["workspace"].product if lookup else None, report), timeout=limit*60)
     except asyncio.TimeoutError:
@@ -372,7 +372,7 @@ async def local(req, handler):
 
 
 async def home(req):
-    return web.FileResponse(ROOT / "Pasal Sathi.html", headers={
+    return web.FileResponse(ROOT / "Dokane.html", headers={
         "Cache-Control":"no-store", "X-Frame-Options":"DENY",
         "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff",
         "Permissions-Policy":"camera=(self), microphone=(self)"
@@ -387,7 +387,7 @@ async def status(req):
 
 def app():
     a = web.Application(middlewares=[local])
-    a["busy"] = asyncio.Lock()
+    a["voice_slots"] = asyncio.Semaphore(2)
     a.add_routes([web.get("/", home), web.get("/api/status", status), web.get("/api/live", live)])
     return a
 

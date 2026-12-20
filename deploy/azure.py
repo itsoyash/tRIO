@@ -85,7 +85,7 @@ def bootstrap(data, group, db, server):
                 time.sleep(6)
         with conn:
             migrate(conn)
-        data['workspace'] = provision(admin,'Pasal Sathi')
+        data['workspace'] = provision(admin,'Dokane')
         save(data)
     finally:
         az('postgres','flexible-server','firewall-rule','delete',*rule,'--yes')
@@ -148,7 +148,7 @@ def deploy(plan):
         az('webapp','deploy',*service,'--type','zip','--src-path',str(filename),'--timeout','900000')
     url = 'https://'+site['defaultHostName']
     with urlopen(url,timeout=60) as response:
-        if b'Pasal Sathi' not in response.read():
+        if b'Dokane' not in response.read():
             raise SystemExit('Check app startup in Azure.')
     print('Verified',url,'with 7-day PostgreSQL backup retention.')
 

@@ -8,7 +8,7 @@ test('Mobile Pico stays centered and checkout clears navigation in all three lan
  t.after(()=>browser.close())
  const page=await browser.newPage({hasTouch:true,isMobile:true,reducedMotion:'reduce'})
  page.setDefaultTimeout(4000)
- await page.goto(pathToFileURL(require.resolve('../outputs/Pasal Sathi.html')).href)
+ await page.goto(pathToFileURL(require.resolve('../outputs/Dokane.html')).href)
  await page.evaluate(()=>{db.items=[{id:1,name:'Tea',np:'चिया',stock:10,unit:'packet',price:140,shelf:'A1'}]})
  for(const width of [320,390,430,720]){
   const height=width===720?420:750

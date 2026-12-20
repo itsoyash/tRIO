@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pasal Sathi</title><style>:root{--ink:#192f32;--pine:#123d39;--muted:#586e70;--line:#dce4e1;--paper:#f6f7f3;--leaf:#087361;--side:217px;--pad:clamp(18px,2.3vw,42px);font:15px/1.45 "Segoe UI",Nirmala UI,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dokane</title><style>:root{--ink:#192f32;--pine:#123d39;--muted:#586e70;--line:#dce4e1;--paper:#f6f7f3;--leaf:#087361;--side:217px;--pad:clamp(18px,2.3vw,42px);font:15px/1.45 "Segoe UI",Nirmala UI,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select{border:1px solid var(--line);border-radius:10px;min-height:42px;padding:9px 13px;font:inherit;color:inherit;background:white;min-width:0;max-width:100%}button{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}button:hover{background:#edf5f1}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus,select:focus{outline:3px solid #66cfb4;outline-offset:1px}svg{width:19px;height:19px;vertical-align:middle;flex:none;stroke-width:1.85}.primary,.chosen{background:var(--leaf);color:#fff;border-color:transparent}.primary:hover,.chosen:hover{background:#09594c}small,.note,.muted{font-size:13px;color:var(--muted);font-weight:450}.note{margin:9px 0 16px}.warning{color:#ac3b2c}.wide{width:100%;margin-top:16px}.row,header,.brand,.search,#toolbar,#actions,.tabs,.chips,.stepper,footer form,.identity{display:flex;align-items:center;gap:10px}.row,header{justify-content:space-between;flex-wrap:wrap}.row>*{min-width:0}h1{font-size:28px;letter-spacing:-.9px;line-height:1.25}h2{font-size:23px;letter-spacing:-.55px}h3{font-size:18px;letter-spacing:-.3px}html:lang(ne) {font-size:16px}html:lang(ne) :is(h1,h2,h3,.brand){letter-spacing:0}
 aside{position:fixed;inset:0 auto 0 0;background:#103733;color:white;width:var(--side);display:flex;flex-direction:column;z-index:4;overflow:auto;padding:25px 14px 14px}.brand{font-size:21px;font-weight:700;letter-spacing:-.65px;margin:0 6px 34px}.brand svg{width:40px;height:40px}.eyebrow{text-transform:uppercase;letter-spacing:1.55px;font-size:11px;font-weight:700;color:#95b6ae;margin:15px 14px 9px}aside button{background:none;border:0;color:#dbece6;justify-content:start;width:100%;margin:2px 0;font-weight:500;gap:13px;min-height:47px}aside button:hover{background:#ffffff14}aside button.active{background:#b4edcb;color:#103b32;font-weight:650}aside .foot{margin-top:auto;padding-top:18px}.foot small{color:#b8d0c9;display:block;margin:10px 12px}.foot button{border:1px solid #ffffff25}.hills{display:block;width:100%;height:auto;opacity:.92}
 main{margin-left:var(--side);padding:23px var(--pad) 145px}header{margin-bottom:22px}header .row{gap:12px}#language{font-weight:600;background:white;cursor:pointer}.langwrap{display:flex;align-items:center;background:white;border:1px solid var(--line);padding-left:12px;border-radius:10px}.langwrap select{border:none;padding-left:7px}.date{font-size:13px;margin-top:4px;color:var(--muted)}#toolbar{margin:0 0 18px}.search{flex:1;background:white;border:1px solid #d5dfda;padding:3px 5px 3px 16px;color:var(--muted);border-radius:12px;min-width:0}.search input{background:none;flex:1;border:none;padding:7px;color:var(--ink)}.search button,dialog>div:first-child>button,.flat{background:transparent;border:none}.search:focus-within{box-shadow:0 0 0 2px #9fcebd}.search input:focus{outline:none}.search button:hover,.flat:hover{background:#ecf3ee}#actions button{min-height:49px}#recent:empty,#actions:empty,#answer:empty,#paper,[hidden]{display:none!important}#recent{margin-bottom:18px}.recent{margin:0 4px;min-height:31px;font-size:13px;padding:4px 11px;border-radius:20px}
@@ -1175,9 +1175,9 @@ window.photoVector=async function(c){if(!model){let m={"modelTopology":{"keras_v
 return tf.tidy(()=>{let v=model.predict(tf.browser.fromPixels(c).toFloat().div(127.5).sub(1).expandDims());return v.div(v.norm()).dataSync()})}
 ;/*lazy-vision*/</script><script>
 const messages={
- "Pasal Sathi": [
-  "पसल साथी",
-  "Pasal Sathi"
+ "Dokane": [
+  "दोकाने",
+  "Dokane"
  ],
  "Overview": [
   "एक झलक",
@@ -1975,11 +1975,11 @@ const pref=()=>db.picoPrefs||{}
 const picoLanguage=()=>pref().replyLanguage==='en'?'en':'ne'
 const voiceLabel=()=>tr('Pico reply language','पिकोको जवाफको भाषा','Pico ko jawafko bhasha')
 const replyNote=()=>picoLanguage()==='ne'?tr('Pico answers in Nepali, even if you ask in English or Romanized Nepali.','अङ्ग्रेजी वा रोमन नेपालीमा सोध्दा पनि पिकोले नेपालीमै जवाफ दिन्छ।','English wa Roman Nepali ma sodhda pani Pico le Nepali mai jawaf dinchha.'):tr('Pico answers in English.','पिकोले अङ्ग्रेजीमा जवाफ दिन्छ।','Pico le English ma jawaf dinchha.')
-const liveTitle=()=>tr('Live voice & vision','प्रत्यक्ष आवाज र दृश्य','Live aawaj ra drishya')
+const liveTitle=()=>tr('Pico Voice & Vision','प्रत्यक्ष आवाज र दृश्य','Live aawaj ra drishya')
 const apiTab=()=>tr('Pico & API','पिको र एपीआई','Pico ra API')
 const profileTitle=()=>tr('My profile','मेरो परिचय','Mero parichay')
 const saveBtn=()=>'<div class=formbar><button class="primary wide">'+icon('check')+t('Save')+'</button></div>'
-const localHint=()=>`<div class=localHint><b>${tr('Open the live app','प्रत्यक्ष सेवा खोल्नुहोस्','Live sewa kholnuhos')}</b><p>${tr('Run Start Pico.cmd on this computer, then open the local app. The file and the local app have separate browser storage.','यस कम्प्युटरमा Start Pico.cmd चलाएर स्थानीय एप खोल्नुहोस्। फाइल र एपको डाटा छुट्टाछुट्टै हुन्छ।','Start Pico.cmd chalaera local app kholnuhos. File ra app ko data chhuttai hunchha.')}</p><a href="${serviceURL}" target="_blank" rel="noopener noreferrer">${tr('Open Pico Live','पिको लाइभ खोल्नुहोस्','Pico Live kholnuhos')} ↗</a></div>`
+const localHint=()=>`<div class=localHint><b>${tr('Open the live app','प्रत्यक्ष सेवा खोल्नुहोस्','Live sewa kholnuhos')}</b><p>${tr('Run Start Pico.cmd on this computer, then open the local app. The file and the local app have separate browser storage.','यस कम्प्युटरमा Start Pico.cmd चलाएर स्थानीय एप खोल्नुहोस्। फाइल र एपको डाटा छुट्टाछुट्टै हुन्छ।','Start Pico.cmd chalaera local app kholnuhos. File ra app ko data chhuttai hunchha.')}</p><a href="${serviceURL}" target="_blank" rel="noopener noreferrer">${tr('Open Dokane','दोकाने खोल्नुहोस्','Dokane kholnuhos')} ↗</a></div>`
 function settingsNav(tab){
  const choices=[[t('Shop'),'store','settings()'],[profileTitle(),'user-round','profileSettings()'],[apiTab(),'audio-lines','apiSettings()']]
  return '<div class=prefTabs>'+choices.map(([title,glyph,click],i)=>`<button type=button class="${i===tab?'selected':''}" onclick="${click}">${icon(glyph)}<span>${title}</span></button>`).join('')+'</div>'
@@ -2097,7 +2097,7 @@ async function loadStatus(){
 }
 const liveError=k=>({
  missing:tr('API key missing','एपीआई कुञ्जी छैन','API key chhaina'),
- busy:tr('Another session is active','अर्को सत्र चलिरहेको छ','Arko satra chaldai chha'),
+ busy:tr('Both Pico calls are in use. Try again shortly.','दुवै कल व्यस्त छन्। केहिबेरमा प्रयास गर्नुहोस्।','Dubai call byasta chhan. Pachi prayas garnuhos.'),
  auth:tr('Gemini rejected the key','कुञ्जी अस्वीकार भयो','Key swikar bhaena'),
  model:tr('Check the Gemini model and voice','मोडेल र आवाज जाँच्नुहोस्','Model ra voice jaanchnuhos'),
  quota:tr('Gemini quota reached','प्रयोग सीमा पुग्यो','Prayog sima pugyo'),
@@ -2161,8 +2161,8 @@ async function shopSummary(days,scope,topic='sales'){
  }catch{if($('pico').open)tell(tr('Report unavailable','रिपोर्ट उपलब्ध छैन','Report upalabdha chhaina'))}
 }
 function liveUI(){
- if(!served)return ''
- const live=tr('Live voice','प्रत्यक्ष संवाद','Live kura')
+ if(!served)return localHint()
+ const live=tr('Talk to Pico','पिकोसँग बोल्नुहोस्','Pico sanga bolnuhos')
  return `<div id=liveBox>
  <div id=liveIntro><div class=callRow>
  <button type=button id=talk onclick="startLive()">${icon('mic')}${live}</button>
@@ -2436,15 +2436,21 @@ async function startLive(){
  $('muteMic').innerHTML=icon('mic')+tr('Mute','मौन','Mute')
  $('liveCam').innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw()
  try{
-  c.ctx=new AudioContext({sampleRate:16000});await c.ctx.resume()
+  const Audio=window.AudioContext||window.webkitAudioContext
+  try{c.ctx=new Audio({sampleRate:16000})}catch{c.ctx=new Audio()}
+  await c.ctx.resume()
   if(call!==c)return
   const mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
   if(call!==c){streamStop(mic);return}
   c.mic=mic;mic.getAudioTracks()[0].onended=()=>{if(call===c)stopLive(tr('Microphone disconnected. Reconnect and retry.','माइक्रोफोन छुट्यो। जोडेर फेरि प्रयास गर्नुहोस्।','Mic jodera feri prayas garnuhos.'))}
   const code=`class Sender extends AudioWorkletProcessor {
-   constructor(){super();this.chunk=new Int16Array(512);this.i=0}
+   constructor(){super();this.chunk=new Int16Array(512);this.i=0;this.phase=0;this.sum=0;this.count=0}
    process(inputs){const data=inputs[0]?.[0];if(data)for(const v of data){
-    this.chunk[this.i++]=Math.max(-32768,Math.min(32767,v*32768))
+    this.sum+=v;this.count++;this.phase+=16000
+    if(this.phase<sampleRate)continue
+    this.phase-=sampleRate
+    this.chunk[this.i++]=Math.max(-32768,Math.min(32767,this.sum/this.count*32768))
+    this.sum=0;this.count=0
     if(this.i===this.chunk.length){this.port.postMessage(this.chunk);this.i=0}
    }return true}
   }registerProcessor('pico-mic',Sender)`
@@ -2606,8 +2612,8 @@ function paymentMessage(c){
 }
 
 function shell(){
- document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Pasal Sathi')+(postgres?' · PostgreSQL':'')
- $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Pasal Sathi'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
+ document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Dokane')+(postgres?' · PostgreSQL':'')
+ $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Dokane'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
  <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoShort>${postgres?'<button onclick="shopSummary(1,&quot;all&quot;)">'+tr('All stores','सबै पसल','Sabai pasal')+'</button>':''}<button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button></div><div id=picoRecent></div>
@@ -2818,7 +2824,7 @@ function savedSettings(){
 function phoneMenu(){
  if(isCashier())return staffTools()?manageShop(1):profileSettings()
  const list=[0,5,1,2,3,6]
- pop(t('Pasal Sathi'),'<div class=phoneLinks>'+(postgres?'<button onclick="manageShop(0)">'+icon('store')+esc(db.shop?.name)+' · '+tr('Stores','पसलहरू','Pasal')+'</button><button onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button><button onclick="profileSettings()">'+icon('users')+tr('My account','मेरो खाता','Mero khata')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
+ pop(t('Dokane'),'<div class=phoneLinks>'+(postgres?'<button onclick="manageShop(0)">'+icon('store')+esc(db.shop?.name)+' · '+tr('Stores','पसलहरू','Pasal')+'</button><button onclick="manageShop(2)">'+icon('users')+tr('Staff','कर्मचारी','Karmachari')+'</button><button onclick="profileSettings()">'+icon('users')+tr('My account','मेरो खाता','Mero khata')+'</button>':'')+list.map((i,n)=>'<button class="'+(page===i?'chosen':'')+'" onclick="modal.close();go('+i+')">'+icon(['layout-dashboard','shopping-basket','package','receipt-text','chart-column','trending-up'][n])+t(pages[i])+'</button>').join('')+'<button onclick="settings()">'+icon('settings-2')+t('Shop settings')+'</button><button onclick="scan()">'+icon('camera')+t('Photo search')+'</button></div>')
 }
 function bell(){
  if(isCashier()||page===5)return ''
@@ -2849,8 +2855,8 @@ function frame(){
  lastRail=identity
  if(!rebuild)markPage($('rail'),'active')
  const link=(i,symbol)=>`<button data-nav="${i}" class="${page===i?'active':''}" onclick="go(${i})">${icon(symbol)}${t(pages[i])}</button>`
- if(rebuild)$('rail').innerHTML=`<button class=brand onclick="profileSettings()">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(account?.display_name||db.profile?.name||t('Pasal Sathi'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button data-nav="8" onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
- $('top').innerHTML=`<div><button class=phoneNav aria-controls="rail" aria-expanded="${!document.body.classList.contains('hideRail')}" onclick="toggleRail()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Pasal Sathi'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}${bell()}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div><button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
+ if(rebuild)$('rail').innerHTML=`<button class=brand onclick="profileSettings()">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.shop?.logo?'<img src="'+db.shop.logo+'" alt="">':icon('user-round')}<span>${esc(account?.display_name||db.profile?.name||t('Dokane'))}</span><small>${esc(db.shop?.name||account?.username||'')}</small></button><nav><div class=eyebrow>${t('Shop')}</div>${link(0,'layout-dashboard')}${link(5,'shopping-basket')}${link(1,'package')}${link(2,'receipt-text')}<div class=eyebrow>${t('Reports')}</div>${link(3,'chart-no-axes-combined')}${link(6,'trending-up')}<button data-nav="8" onclick="settings()">${icon('settings-2')}${t('Shop settings')}</button></nav><div class=foot><small>${icon('hard-drive')} ${t('Saved on this device')}</small></div>`
+ $('top').innerHTML=`<div><button class=phoneNav aria-controls="rail" aria-expanded="${!document.body.classList.contains('hideRail')}" onclick="toggleRail()" aria-label="${tr('Menu','मेनु','Menu')}">${icon('menu')}</button><h1>${t(pages[page])}${page===5&&mobile?'<button class=backProducts onclick="backToCatalog()">'+icon('arrow-left')+t('Back to products')+'</button>':''}</h1><div class=date>${esc(db.shop?.name||t('Dokane'))} · ${dateToday()}</div></div><div class=row>${page===5?'<button class=regMore onclick="registerOptions()" aria-label="'+tr('More','थप','Thap')+'">'+icon('ellipsis')+'</button>':''}${bell()}<div class=langwrap>${icon('languages')}<select aria-label="${t('Language')}" id=language onchange="languageChange(this.value)">${['English','नेपाली','Global Nepali'].map((n,i)=>'<option value="'+i+'" '+(i===lang?'selected':'')+'>'+n+'</option>').join('')}</select></div><button class=profileQuick onclick="profileSettings()" aria-label="${profileTitle()}" title="${profileTitle()}">${!postgres&&db.profile?.picture?'<img src="'+db.profile.picture+'" alt="">':db.profile?.name?esc(Array.from(db.profile.name)[0].toUpperCase()):icon('user-round')}</button></div>`
  $('toolbar').hidden=![0,1,5].includes(page)||page===5&&(historyMode||mobile&&matchMedia('(max-width:720px)').matches)
  $('q').placeholder=t(page===5?'Scan a barcode or find an item':'Search items, shelf or code')
  $('q').setAttribute('aria-label',$('q').placeholder)
@@ -2937,7 +2943,7 @@ function setupImage(id,old,size){
 function shopFormPage(){
  const x=db.shop||{}
  preferencePage(settingsNav(0)+`<form id=shopForm>
- <div class=shophead><svg class="shelfArt" aria-hidden="true" viewBox="0 0 240 128"><defs><linearGradient id="spine"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".23"/></linearGradient></defs><path d="M24 128V98Q24 26 96 26H240V128" fill="#d2e9cb" opacity=".48"/><g transform="translate(29 0)"><g transform="translate(0 128)"><rect y="-68" width="21" height="68" rx="2" fill="#c5b8ed"/><path d="M3 -58h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-68" width="21" height="68" rx="2" fill="url(#spine)"/></g><g transform="translate(21 128)"><rect y="-81" width="21" height="81" rx="2" fill="#fdad90"/><path d="M3 -71h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-81" width="21" height="81" rx="2" fill="url(#spine)"/></g><g transform="translate(42 128)"><rect y="-63" width="21" height="63" rx="2" fill="#f0b15f"/><path d="M3 -53h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-63" width="21" height="63" rx="2" fill="url(#spine)"/></g><g transform="translate(63 128)"><rect y="-90" width="21" height="90" rx="2" fill="#6ac3b6"/><path d="M3 -80h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-90" width="21" height="90" rx="2" fill="url(#spine)"/></g><g transform="translate(84 128)"><rect y="-107" width="21" height="107" rx="2" fill="#9981c7"/><path d="M3 -97h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-107" width="21" height="107" rx="2" fill="url(#spine)"/></g><g transform="translate(105 128)"><rect y="-96" width="21" height="96" rx="2" fill="#f7a8b7"/><path d="M3 -86h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-96" width="21" height="96" rx="2" fill="url(#spine)"/></g><g transform="translate(126 128)"><rect y="-119" width="21" height="119" rx="2" fill="#ffd0a3"/><path d="M3 -109h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-119" width="21" height="119" rx="2" fill="url(#spine)"/></g><g transform="translate(147 128)"><rect y="-75" width="21" height="75" rx="2" fill="#779ade"/><path d="M3 -65h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-75" width="21" height="75" rx="2" fill="url(#spine)"/></g><g transform="translate(168 128) rotate(17)"><rect y="-87" width="21" height="87" rx="2" fill="#eba7bf"/><path d="M3 -77h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-87" width="21" height="87" rx="2" fill="url(#spine)"/></g></g></svg>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Pasal Sathi'))}</b><small>${esc(dateToday())}</small></div></div>
+ <div class=shophead><svg class="shelfArt" aria-hidden="true" viewBox="0 0 240 128"><defs><linearGradient id="spine"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".23"/></linearGradient></defs><path d="M24 128V98Q24 26 96 26H240V128" fill="#d2e9cb" opacity=".48"/><g transform="translate(29 0)"><g transform="translate(0 128)"><rect y="-68" width="21" height="68" rx="2" fill="#c5b8ed"/><path d="M3 -58h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-68" width="21" height="68" rx="2" fill="url(#spine)"/></g><g transform="translate(21 128)"><rect y="-81" width="21" height="81" rx="2" fill="#fdad90"/><path d="M3 -71h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-81" width="21" height="81" rx="2" fill="url(#spine)"/></g><g transform="translate(42 128)"><rect y="-63" width="21" height="63" rx="2" fill="#f0b15f"/><path d="M3 -53h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-63" width="21" height="63" rx="2" fill="url(#spine)"/></g><g transform="translate(63 128)"><rect y="-90" width="21" height="90" rx="2" fill="#6ac3b6"/><path d="M3 -80h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-90" width="21" height="90" rx="2" fill="url(#spine)"/></g><g transform="translate(84 128)"><rect y="-107" width="21" height="107" rx="2" fill="#9981c7"/><path d="M3 -97h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-107" width="21" height="107" rx="2" fill="url(#spine)"/></g><g transform="translate(105 128)"><rect y="-96" width="21" height="96" rx="2" fill="#f7a8b7"/><path d="M3 -86h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-96" width="21" height="96" rx="2" fill="url(#spine)"/></g><g transform="translate(126 128)"><rect y="-119" width="21" height="119" rx="2" fill="#ffd0a3"/><path d="M3 -109h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-119" width="21" height="119" rx="2" fill="url(#spine)"/></g><g transform="translate(147 128)"><rect y="-75" width="21" height="75" rx="2" fill="#779ade"/><path d="M3 -65h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-75" width="21" height="75" rx="2" fill="url(#spine)"/></g><g transform="translate(168 128) rotate(17)"><rect y="-87" width="21" height="87" rx="2" fill="#eba7bf"/><path d="M3 -77h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-87" width="21" height="87" rx="2" fill="url(#spine)"/></g></g></svg>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Dokane'))}</b><small>${esc(dateToday())}</small></div></div>
  <div class=fields>${field('name',t('Shop name'),x.name,'maxlength=80')}${field('phone',t('Phone'),x.phone,'type=tel maxlength=30')}${field('address',t('Address'),x.address,'maxlength=140')}${field('cashier',t('Cashier'),db.cashier,'maxlength=60')}</div>
  ${field('note',tr('Receipt footer','रसिदको अन्तिम सन्देश','Rasidko antim sandesh'),x.note,'maxlength=180')}
  <div class=fields>${field('prefix',tr('Bill prefix','बिलको उपसर्ग','Bill ko upasarga'),x.prefix,'maxlength=12')}${field('minimum',t('Low-stock level'),x.minimum,'type=number min=0 step=1')}</div>
@@ -2950,7 +2956,7 @@ function shopFormPage(){
  ${imagePicker('altQR','QR 2',tr('Select at checkout','बिक्री गर्दा छान्नुहोस्','Bill banauda chhannuhos'))}</details></div>
  <div class=formbar><button type=button onclick="exportFile()">${icon('download')}${t('Export')}</button><button class=primary>${icon('check')}${t('Save')}</button></div></form>`)
  $('modal').scrollTop=0;const logo=setupImage('logo',x.logo,120),qr=setupImage('paymentQR',x.qr,720),alt=setupImage('altQR',x.qrAlt,720),form=$('shopForm')
- form.elements.namedItem('name').oninput=e=>$('shopTitle').textContent=e.target.value||t('Pasal Sathi')
+ form.elements.namedItem('name').oninput=e=>$('shopTitle').textContent=e.target.value||t('Dokane')
  form.onsubmit=async e=>{
   e.preventDefault();if(form.querySelector('[data-busy]'))return alert(tr('Please wait for the image.','तस्बिर तयार हुँदै छ।','Tasbir tayar hudai chha.'))
   const {cashier,...data}=Object.fromEntries(new FormData(form))
@@ -3075,7 +3081,7 @@ async function template(){
  if(!window.XLSX)await loadTool('sheet')
  const book=XLSX.utils.book_new()
  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([headings.map(t)]),t('Inventory'))
- XLSX.writeFile(book,'Pasal-template.xlsx')
+ XLSX.writeFile(book,'Dokane-template.xlsx')
 }
 Object.assign(messages,{'Best before':['उत्तम प्रयोग मिति','Uttam prayog miti']})
 const headings=['Item','Nepali','Price NPR','Stock','Unit','Shelf','SKU','Category','Minimum','Roman','Best before']
@@ -3622,7 +3628,7 @@ async function voidBill(i){
 function receipt(i){
  const b=db.bills[i],shop=b.shop||db.shop||{}
  const row=(key,value)=>`<div class=row><span>${t(key)}</span><b>${value}</b></div>`
- const slip=`<div class=slip>${db.shop?.logo?'<img class=shoplogo src="'+db.shop.logo+'" alt="">':''}<h2>${esc(shop.name||t('Pasal Sathi'))}</h2>
+ const slip=`<div class=slip>${db.shop?.logo?'<img class=shoplogo src="'+db.shop.logo+'" alt="">':''}<h2>${esc(shop.name||t('Dokane'))}</h2>
  <p style="text-align:center">${esc([shop.address,shop.phone].filter(Boolean).join(' · '))}</p>
  ${row('Bill',esc(billCode(b,i)))}${row('Payment',t(b.method||'Cash'))}
  ${row('Customer',esc(b.customer||t('Walk-in')))}${b.phone?row('Phone',esc(b.phone)):''}${b.cashier?row('Cashier',esc(b.cashier)):''}
@@ -3904,7 +3910,7 @@ db.bills.forEach((b,j)=>{
 a.push(['','','','','','','',t('Total NPR'),a.slice(1).reduce((s,r)=>s+cents(r[8]),0)/100])
 sheet('Bills',a);sheet('Items sold',detail)
 if(i===undefined)sheet(tr('Item log','सामान अभिलेख','Saman abhilekh'),[['Date','Bill','Item','Quantity','Rate NPR','Net NPR','Payment'],...ledger().map(({i,b,l,amount})=>[dateOf(b.time),billCode(b,i),nameOf(l),l.qty,l.price,amount/100,t(b.method||'Cash')])])
-XLSX.writeFile(w,i===undefined?'Pasal.xlsx':'Bill-'+(db.bills.length-i)+'.xlsx')}
+XLSX.writeFile(w,i===undefined?'Dokane.xlsx':'Bill-'+(db.bills.length-i)+'.xlsx')}
 const loadingTools={}
 async function loadTool(name){
  if(name==='barcode'?window.readRetailCode:name==='sheet'?window.XLSX:window.photoVector)return

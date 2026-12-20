@@ -452,7 +452,7 @@ async def rack_scan(req):
 
 def shop_pages():
     # The standalone file stays offline-capable. Defer heavy tools on the server.
-    page = (pico.ROOT/'Pasal Sathi.html').read_bytes()
+    page = (pico.ROOT/'Dokane.html').read_bytes()
     assets = {}
     for name in ('vision','sheet'):
         marker = ('/*lazy-'+name+'*/').encode()
@@ -512,7 +512,8 @@ def application(shop, *, sharing=False):
     a['code'] = os.environ['PASAL_INVITE'] if HOST and not sharing else secrets.token_hex(8)
     if HOST and len(a['code']) < 16:
         raise ValueError('Missing shop registration invitation')
-    a['busy'] = asyncio.Lock()
+    a['busy'] = asyncio.Lock()  # Rack scans have a separate budget.
+    a['voice_slots'] = asyncio.Semaphore(2)
     pages = shop_pages()
     a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/barcode.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),

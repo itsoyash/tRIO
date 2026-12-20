@@ -62,7 +62,7 @@ const assert = require('node:assert/strict')
     assert.equal(await page.evaluate(()=>typeof window.photoVector),'undefined')
     const download=page.waitForEvent('download')
     await page.evaluate(()=>exportFile())
-    assert.equal((await download).suggestedFilename(),'Pasal.xlsx')
+    assert.equal((await download).suggestedFilename(),'Dokane.xlsx')
     assert.ok(await page.evaluate(async()=>{
       const c=document.createElement('canvas')
       c.width=c.height=224

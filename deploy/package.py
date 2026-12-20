@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('account.html','Pasal Sathi.html','accounts.py','workspace.py','pilot.py',
+FILES = ('account.html','Dokane.html','accounts.py','workspace.py','pilot.py',
          'register.py','stores.py','management.js','barcode.js','manage.html','pico.py','requirements.txt')
 
 
