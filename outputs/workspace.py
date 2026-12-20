@@ -180,7 +180,7 @@ class Workspace:
 
             return self._mark_pending(conn,rows)
 
-    def report(self, days, recent):
+    def report(self, days, recent, combined=None):
         """Owner voice tool. Only aggregate figures and selected catalog fields leave the server."""
         from datetime import datetime, timedelta, timezone
         if days not in (1,7,30):
@@ -188,7 +188,7 @@ class Workspace:
         now = datetime.now(timezone(timedelta(hours=5,minutes=45)))
         start = now.replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=days-1)
         with self.connection() as conn:
-            data = conn.execute("""SELECT payload->'bills' AS bills,
+            data = conn.execute("""SELECT payload->'bills' AS bills,payload->'shop'->>'name' AS shop,
                 (SELECT jsonb_agg(jsonb_build_object('id',x->'id','name',x->'name',
                 'price',x->'price','stock',x->'stock','minimum',x->'minimum','pending',x->'stockPending'))
                 FROM jsonb_array_elements(payload->'items') x
@@ -212,10 +212,16 @@ class Workspace:
                 else:
                     cost += paisa(line['unitCost'])*qty
         sales -= discounts
-        return dict(days=days,timezone='Nepal',sales_npr=sales/100,discounts_npr=discounts/100,
+        if combined is not None:
+            combined.update(sold)
+        low = [x['name'] for x in items.values() if 0<x['stock']<=int(x['minimum'] or 0)]
+        return dict(shop=data['shop'],products=len(items),stock_units=sum(x['stock'] for x in items.values()),
+                    pending=sum(bool(x['pending']) for x in items.values()),low_count=len(low),
+                    days=days,timezone='Nepal',sales_npr=sales/100,discounts_npr=discounts/100,
                     gross_profit_npr=None if missing else (sales-cost)/100,units_missing_cost=missing,
                     bills=bills,units=units,top_sellers=sorted(sold.items(),key=lambda x:-x[1])[:5],
-                    low_stock=[x['name'] for x in items.values() if 0<x['stock']<=int(x['minimum'] or 0)][:10],
+                    low_stock=low[:10],
+                    sold_out_items=[x['name'] for x in items.values() if not x['stock'] and not x['pending']][:10],
                     out_of_stock=sum(not x['stock'] and not x['pending'] for x in items.values()),
                     recent=[items[i] for i in recent[:12] if type(i) is int and i in items])
 

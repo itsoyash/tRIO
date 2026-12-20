@@ -175,6 +175,34 @@ class Accounts:
                 raise PermissionError
             return row
 
+    def report(self, user, active, days, recent, scope='current', name=''):
+        owner = self.get(user['id'])
+        if not owner or owner['role']!='owner' or owner['credential_version']!=user['credential_version']:
+            raise PermissionError
+        if active not in [owner['store_id'], *owner['branches']]:
+            raise PermissionError
+        if scope=='current':
+            return self.workspace({'store_id':active}).report(days,recent)
+        stores = self.store_names(owner)
+        if scope=='named':
+            matches = [s for s in stores if s['name'].strip().casefold()==name.strip().casefold()]
+            if len(matches)!=1:
+                return {'error':'Choose an exact, unique shop name','stores':[s['name'] for s in stores]}
+            return self.workspace({'store_id':matches[0]['id']}).report(days,[])
+        if scope!='all':
+            raise ValueError
+        from collections import Counter
+        sold = Counter()
+        rows = []
+        for s in stores:
+            data = self.workspace({'store_id':s['id']}).report(days,[],sold)
+            rows.append({k:data[k] for k in ('shop','sales_npr','gross_profit_npr','units_missing_cost',
+                         'bills','units','out_of_stock','low_count','stock_units','products','pending','discounts_npr','top_sellers','low_stock','sold_out_items')})
+        totals = {k:sum(x[k] for x in rows) for k in ('bills','units','out_of_stock','low_count','stock_units','products','pending','units_missing_cost')}
+        for k in ('sales_npr','gross_profit_npr','discounts_npr'):
+            totals[k] = None if any(x[k] is None for x in rows) else sum(round(x[k]*100) for x in rows)/100
+        return dict(totals,days=days,scope='all',stores=rows,top_sellers=sold.most_common(5))
+
     def store_names(self, user):
         # Membership policies expose one store per transaction context.
         rows = []

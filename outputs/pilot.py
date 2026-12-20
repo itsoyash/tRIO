@@ -279,6 +279,9 @@ async def manage_api(req):
         if req.query.get('names')=='1':
             return reply(await asyncio.to_thread(service.store_names,user))
         return reply(await asyncio.to_thread(stores.overview,service,user,active,int(req.query.get('days','7'))))
+    if req.path=='/api/report':
+        return reply(await asyncio.to_thread(service.report,user,active,int(req.query.get('days','1')),
+            [],req.query.get('scope','current'),req.query.get('name','')))
     if req.path=='/api/access':
         form = await req.json() if req.method=='POST' else None
         async with req.app['hash_slots']:
@@ -513,7 +516,7 @@ def application(shop, *, sharing=False):
     pages = shop_pages()
     a.add_routes([web.get('/',pages),web.get('/vision.js',pages),web.get('/sheet.js',pages),web.get('/barcode.js',pages),web.get('/account',account_page),
                   web.get('/reset',management),web.get('/manage',management),web.get('/management.js',management),
-                  web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),web.post('/api/profile',manage_api),
+                  web.get('/api/report',manage_api),web.get('/api/stores',manage_api),web.post('/api/stores',manage_api),web.post('/api/profile',manage_api),
                   web.get('/api/access',manage_api),web.post('/api/access',manage_api),
                   web.post('/api/move',manage_api),web.post('/api/configure',manage_api),web.post('/api/password',manage_api),
                   web.get('/api/google/config',google_config),web.post('/api/google/link',link_google),

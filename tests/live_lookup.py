@@ -42,7 +42,7 @@ async def test():
 
     await pico.replies(Session(),socket,shop.lookup)
     assert stocks == [3,2]
-    report = lambda days: shop.report(days,[2])
+    report = lambda days,scope,name: shop.report(days,[2])
     cfg = pico.config('Zephyr',{},shop.lookup,True,report)
     assert 'shop_report' in [tool.name for tool in cfg.tools[0].function_declarations]
     class ReportSession:

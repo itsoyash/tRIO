@@ -75,6 +75,11 @@ async def check():
         figures=workspace.report(1,[1])
         assert figures['gross_profit_npr']==6.5 and figures['sales_npr']==22.5
         assert figures['recent'][0]['name']=='Tea'
+        both=await call('report?scope=all')
+        assert len(both['stores'])==2 and both['gross_profit_npr']==6.5
+        assert both['top_sellers']==[['Tea',2]] and both['stock_units']==10
+        assert (await call('report?scope=named&name=West'))['sales_npr']==0
+        assert 'error' in await call('report?scope=named&name=other')
         report=(await call('stores'))['stores'][0]
         assert report['sales']==2250 and report['units']==2 and report['value']==11250
         await call('team',dict(staff,preset='manager',username='lead'))
@@ -82,6 +87,7 @@ async def check():
         clerk=next(x for x in members if x['username']=='staff')
         assert await login('staff')==home
         assert [s['id'] for s in await call('stores?names=1')]==[home]
+        await call('report?scope=all',status=403)
         state=(await call('session?bootstrap=1'))['state']
         assert not state['payload']['bills']
         sale=dict(action='sale',revision=state['revision'],lines=[dict(id=1,name='Tea',unit='box',qty=1,price=12.5)],
