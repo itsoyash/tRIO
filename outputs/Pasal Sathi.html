@@ -743,6 +743,69 @@ body[data-page="3"] #content .metrics section:first-child strong{color:#ffda81}
 #top .storeSwitch svg{width:15px;flex:none}
 #top:has(.storeSwitch) .date{display:none}
 @media(max-width:720px){#top .storeSwitch{display:none}}
+@media screen{
+ :root{--paper:#eff5f2;--ink:#193934;--pine:#24564d;--muted:#506861;--line:#dae6e0;--accent:#def1e6;--gold:#daef96;--leaf:#267361}
+ #top h1{font-weight:650;letter-spacing:-.025em}
+ #content :is(.todayTotal,.balance){background:linear-gradient(119deg,#214b47 12%,#406d64 65%,#739589)}
+ #content .miniTrack i{background:#549380}
+ #content :is(.focusStat,.fastList,.catalogTable,.settingsPage){box-shadow:0 2px 5px #183f3406,0 0 0 1px #2348390a}
+ #content .focusStat, #content .todayTotal{border-radius:17px}
+ main #toolbar #actions .primary,#top .goPos,#charge,#content .tile .addline,.modes button.chosen{background:#daef96;color:#173b31;font-weight:700}
+ #top .goPos:hover,main #toolbar #actions .primary:hover,#charge:hover,#content .tile .addline:hover{background:#c8e77d}
+ #content .settingsPage{border:0;border-radius:21px;padding:clamp(14px,2vw,28px)}
+ .settingsPage .prefTabs{background:#edf4f0;border-radius:16px;padding:5px}
+ .settingsPage .prefTabs button.selected{background:white;box-shadow:0 2px 6px #24544712;border-color:#dbe9e1}
+ .settingsPage .shophead{position:relative;isolation:isolate;overflow:hidden;margin:0;min-height:116px;padding:22px 32% 22px 22px;background:linear-gradient(115deg,#224741,#426e65 60%,#aac5b6);border-radius:16px}
+ .shophead>div{min-width:0;overflow-wrap:anywhere}
+ #shopTitle{font:650 clamp(20px,2vw,30px)/1.25 var(--heading);letter-spacing:-.02em}
+ .settingsPage .shophead small{color:#e3f4eb;font-size:14px;margin-top:4px}
+ .shophead .shelfArt{position:absolute;right:0;bottom:0;width:31%;height:auto;max-height:100%;border-radius:0;z-index:-1}
+ .settingsPage label{font-weight:650;color:#284a42}
+ .settingsPage :is(input:not([type=checkbox]),select){border-radius:12px;background:#fafcfb;border:1px solid #ccddd5;font-weight:500;min-height:48px}
+ button:focus-visible{outline:3px solid #287c65;outline-offset:2px}
+}
+@media screen and (min-width:931px){
+ html:root{--edge:max(1.4vw,(100vw - 1540px)/2);--rim:clamp(10px,2vh,26px);--side:clamp(207px,18vw,252px);--pad:clamp(16px,2vw,32px);background:linear-gradient(130deg,#bbd3c4,#e2ece5 56%,#aac6bf)}
+ body{box-shadow:0 14px 36px #18382e1c;background:var(--paper)}
+ body #rail{padding:12px;gap:12px;background:linear-gradient(165deg,#345e56,#244943 58%,#193c39);scrollbar-color:#88ab9f transparent;border-radius:22px;overflow-x:hidden}
+ #rail .brand,#rail:has(.staffLink) .brand{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:2px;text-align:left;justify-items:start;background:#ffffff0c;color:white;border:1px solid #ffffff1f;border-radius:15px;padding:13px 10px;margin:0;font-size:15px;white-space:normal}
+ #rail .brand:is(:hover,:focus-visible,:active){background:#456e63;color:white}
+ #rail button:focus-visible{outline:2px solid #dcf5ab;outline-offset:2px}
+ #rail .brand :is(svg,img),#rail:has(.staffLink) .brand :is(svg,img){grid-row:1/3;width:38px;height:38px;padding:0;margin:0;outline:0;background:#d4e9d9;color:#244d42}
+ #rail .brand svg,#rail:has(.staffLink) .brand svg{padding:8px}
+ #rail .brand small{font-size:13px;color:#e0efe7;font-weight:500}
+ #rail nav{padding:0;display:grid;gap:3px}
+ #rail nav button,#rail:has(.staffLink) nav button{min-height:clamp(44px,5.25vh,52px);border-radius:12px;justify-content:flex-start;gap:12px;text-transform:none;letter-spacing:0;font-size:15px;font-weight:550;padding:8px 12px;line-height:1.35;text-align:left;white-space:normal}
+ #rail nav button svg{color:#c4ded2;flex:none;width:20px;height:20px}
+ #rail nav button:hover{background:#ffffff14}
+ #rail nav button.active{background:#dcefe0;color:#183f36;font-weight:750}
+ #rail nav button.active svg{color:#235746}
+ #rail nav .active:before,#rail nav .active:after,#rail .foot:after{display:none}
+ #rail .foot{padding:0}
+ #rail .foot .picoRail{background:#d9ef9b;color:#183f36;min-height:46px;border-radius:14px}
+ #rail .foot .picoRail:hover{background:#cae786}
+ #rail .foot small{margin:9px 8px 0;color:#c8ded7}
+ main #top,main:has(#toolbar:not([hidden])) #top{background:transparent;padding:0 2px;margin:0 0 18px}
+ main #toolbar:not([hidden]){padding:0;margin-bottom:20px;background:transparent}
+ #top h1{font-size:clamp(25px,2.25vw,36px)}
+ #top .langwrap,#top #language,#toolbar .search,#toolbar .search input,#toolbar #actions button:not(.primary),#top .stockBell{background:white}
+ #toolbar .search,#toolbar #actions button,#top .langwrap,#top .goPos{border-radius:15px}
+ #top .langwrap{overflow:hidden}
+ #content .ticket{background:#274e47}
+}
+@media screen and (max-width:720px){
+ body #phoneBar{background:#224942;box-shadow:0 -4px 18px #18382e12}
+ #phoneBar button.current{background:#dcefe0;color:#163c35}
+ .settingsPage .shophead{padding:16px;gap:10px;min-height:100px}
+ .settingsPage .shophead>div{padding-right:12%}
+ .shophead .shelfArt{width:22%}
+ .settingsPage .shophead small{font-size:12px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #content.arrive{animation:navEnter .19s cubic-bezier(.16,.85,.28,1)}
+ #rail .brand,#rail nav button,#rail .picoRail,#phoneBar button,.prefTabs button{transition:background-color .16s ease,color .16s ease}
+ .shophead .shelfArt{animation:settleIn .32s ease-out}
+}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -2406,7 +2469,7 @@ function setupImage(id,old,size){
 function shopFormPage(){
  const x=db.shop||{}
  preferencePage(settingsNav(0)+`<form id=shopForm>
- <div class=shophead>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Pasal Sathi'))}</b><small>${esc(dateToday())}</small></div></div>
+ <div class=shophead><svg class="shelfArt" aria-hidden="true" viewBox="0 0 240 128"><defs><linearGradient id="spine"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".23"/></linearGradient></defs><path d="M24 128V98Q24 26 96 26H240V128" fill="#d2e9cb" opacity=".48"/><g transform="translate(29 0)"><g transform="translate(0 128)"><rect y="-68" width="21" height="68" rx="2" fill="#c5b8ed"/><path d="M3 -58h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-68" width="21" height="68" rx="2" fill="url(#spine)"/></g><g transform="translate(21 128)"><rect y="-81" width="21" height="81" rx="2" fill="#fdad90"/><path d="M3 -71h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-81" width="21" height="81" rx="2" fill="url(#spine)"/></g><g transform="translate(42 128)"><rect y="-63" width="21" height="63" rx="2" fill="#f0b15f"/><path d="M3 -53h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-63" width="21" height="63" rx="2" fill="url(#spine)"/></g><g transform="translate(63 128)"><rect y="-90" width="21" height="90" rx="2" fill="#6ac3b6"/><path d="M3 -80h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-90" width="21" height="90" rx="2" fill="url(#spine)"/></g><g transform="translate(84 128)"><rect y="-107" width="21" height="107" rx="2" fill="#9981c7"/><path d="M3 -97h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-107" width="21" height="107" rx="2" fill="url(#spine)"/></g><g transform="translate(105 128)"><rect y="-96" width="21" height="96" rx="2" fill="#f7a8b7"/><path d="M3 -86h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-96" width="21" height="96" rx="2" fill="url(#spine)"/></g><g transform="translate(126 128)"><rect y="-119" width="21" height="119" rx="2" fill="#ffd0a3"/><path d="M3 -109h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-119" width="21" height="119" rx="2" fill="url(#spine)"/></g><g transform="translate(147 128)"><rect y="-75" width="21" height="75" rx="2" fill="#779ade"/><path d="M3 -65h15v7H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-75" width="21" height="75" rx="2" fill="url(#spine)"/></g><g transform="translate(168 128) rotate(17)"><rect y="-87" width="21" height="87" rx="2" fill="#eba7bf"/><path d="M3 -77h15v17H3zM0 -14h21v4H0z" fill="#fff" opacity=".36"/><rect y="-87" width="21" height="87" rx="2" fill="url(#spine)"/></g></g></svg>${mark}<div><b id=shopTitle data-user>${esc(x.name||t('Pasal Sathi'))}</b><small>${esc(dateToday())}</small></div></div>
  <div class=fields>${field('name',t('Shop name'),x.name,'maxlength=80')}${field('phone',t('Phone'),x.phone,'type=tel maxlength=30')}${field('address',t('Address'),x.address,'maxlength=140')}${field('cashier',t('Cashier'),db.cashier,'maxlength=60')}</div>
  ${field('note',tr('Receipt footer','रसिदको अन्तिम सन्देश','Rasidko antim sandesh'),x.note,'maxlength=180')}
  <div class=fields>${field('prefix',tr('Bill prefix','बिलको उपसर्ग','Bill ko upasarga'),x.prefix,'maxlength=12')}${field('minimum',t('Low-stock level'),x.minimum,'type=number min=0 step=1')}</div>
@@ -2910,7 +2973,7 @@ function card(x){
  <div class=visual>${picture(x,'heroPic')}<small class="${left<=Number(x.minimum||0)?'low':''}">${tr('Left','बाँकी','Baki')} ${digits(left)}</small>${n?'<b class=qtyBadge>× '+digits(n)+'</b>':''}</div>
  <b data-user>${isCashier()?esc(nameOf(x)):'<button class="productName" onclick="detailsFor('+x.id+')">'+esc(nameOf(x))+'</button>'}</b>${dateBadge(x)}<small data-user>${esc([x.sku,x.shelf].filter(Boolean).join(' · '))}</small>
  <span class=row>${money(x.price)} <small>/ ${esc(measure(x.unit))}</small></span><small class="remaining ${left<=Number(x.minimum||0)?'warn':''}">${pending(x)?unspecified():left?tr('Left','बाँकी','Baki')+' '+digits(left):tr('Out of stock','सकियो','Sakiyo')}</small></div>
- ${pending(x)?`<button class=addline onclick="enterStock(${x.id},true)">${tr('Set quantity','परिमाण भर्नुहोस्','Stock bharnuhos')}</button>`:n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline aria-label="${esc(t('Add to bill')+' · '+nameOf(x))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
+ ${pending(x)?`<button class=addline onclick="enterStock(${x.id},true)">${icon('pencil')+tr('Set quantity','परिमाण भर्नुहोस्','Stock bharnuhos')}</button>`:n?`<div class=quantity><button aria-label="${t('Decrease quantity')}" onclick="setCount(${index},${n-1})">−</button><b>${digits(n)}<span> ${tr('in cart','कार्टमा','cart ma')}</span></b><button aria-label="${t('Increase quantity')}" onclick="addCart(${x.id})" ${left?'':'disabled'}>+</button></div>`:`<button class=addline aria-label="${esc(t('Add to bill')+' · '+nameOf(x))}" onclick="addCart(${x.id})" ${left?'':'disabled'}>${left?icon('plus')+t('Add to bill'):tr('Out of stock','सकियो','Sakiyo')}</button>`}</article>`
 }
 function showQR(){
  const qr=db.shop?.qr
