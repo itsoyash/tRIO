@@ -1,0 +1,54 @@
+﻿1
+00:00:00,000 --> 00:00:04,900
+A minute per item?
+Take a photo, type a name, then enter the price and quantity.
+
+2
+00:00:05,000 --> 00:00:09,900
+Show the product to Pico.
+No separate photo upload needed.
+
+3
+00:00:10,000 --> 00:00:14,900
+“Add this tea.
+One hundred forty rupees, twelve packets.”
+
+4
+00:00:15,000 --> 00:00:19,900
+Pico asks for missing details.
+Review the draft and tap Save.
+
+5
+00:00:20,000 --> 00:00:24,900
+Find the photo, price and stock in one record.
+Twelve packets on shelf B2.
+
+6
+00:00:25,000 --> 00:00:29,900
+“Ilam tea costs one hundred forty rupees.”
+
+7
+00:00:30,000 --> 00:00:34,900
+Save another view of an unlabelled product. Ask Pico where it is.
+
+8
+00:00:35,000 --> 00:00:39,900
+Scan a barcode or tap an item.
+Checkout updates stock.
+
+9
+00:00:40,000 --> 00:00:44,900
+Find a receipt and download an Excel file to email.
+
+10
+00:00:45,000 --> 00:00:49,900
+Track sales, gross profit, top sellers and low stock.
+
+11
+00:00:50,000 --> 00:00:54,900
+Switch stores and choose who can change prices or give discounts.
+
+12
+00:00:55,000 --> 00:00:59,900
+Dokane.
+Show it. Say it. Stock it.

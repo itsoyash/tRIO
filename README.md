@@ -44,6 +44,6 @@ The browser runs HTML, CSS and JavaScript. React powers management and reset scr
 | Protect customer data or report a problem | [Security](SECURITY.md) |
 | Move a shop or set up another computer | [Handoff and encrypted exports](LOCAL-HANDOFF.md) |
 | Change code or run checks | [Contributing](CONTRIBUTING.md) · [Tests](tests/README.md) · [Agent instructions](AGENTS.md) |
-| Present the project | [Project slides](Presentation/Dokane-Shop.pptx) |
+| Present the project | [One-minute video](Presentation/Dokane-60s.mp4) · [Slides](Presentation/Dokane-Shop.pptx) · [English subtitles](Presentation/Dokane-60s.en.srt) · [नेपाली](Presentation/Dokane-60s.ne.srt) · [ChatCut source](Presentation/Dokane-ChatCut-source.zip) |
 
 Dokane is a pilot. A temporary tunnel can change address, restarting signs users out, and selecting QR or card records a payment method without verifying settlement.
