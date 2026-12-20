@@ -1,3 +1,10 @@
 *.pasal
 rack-usage.sqlite3*
 management/node_modules/
+/work/
+/.venv/
+.env
+.env.*
+!.env.example
+*.pem
+/dokane-release.zip

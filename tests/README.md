@@ -15,6 +15,7 @@ Install outputs/backup-requirements.txt, which includes the app dependencies. Se
 
     python tests/workspace_test.py
     python tests/accounts_test.py
+    python tests/branches.py
     python tests/backup_test.py
     python tests/hosted_test.py
     python tests/sharing_test.py

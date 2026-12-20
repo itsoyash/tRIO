@@ -1,4 +1,6 @@
-# Azure pilot
+# Optional Azure pilot
+
+For the existing deployment use [EC2](EC2.md).
 
 This deploys a new, separate store installation. It does not upload the contents of the local PostgreSQL cluster, browser profiles, private ZIPs or Gemini configuration.
 

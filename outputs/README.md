@@ -4,7 +4,7 @@
 
 For local backup, preview and restore, see [Encrypted shop backups](../LOCAL-HANDOFF.md#encrypted-postgresql-shop-backups).
 
-Open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:8766 for the multi-user pilot. The original HTML and port 8765 still use independent browser storage and have no account system.
+On a new machine, follow [database setup](../db/README.md) first. On a configured machine, open **Start PostgreSQL.cmd** and leave its terminal open. Use http://127.0.0.1:8766 for the multi-user pilot. The original HTML and port 8765 still use independent browser storage and have no account system.
 
 ### Temporary phone access
 
@@ -22,31 +22,31 @@ Use **Stop Sharing.cmd** when finished. The local shop keeps running. The link a
 
 ### Optional Google sign-in
 
-The welcome page also works without Google. The Google button stays disabled until the server has a web client ID. For existing installations through migration 006, apply db/007_google.sql once and install the updated requirements.
+Choose [Supabase Google onboarding](../deploy/EC2.md#google-sign-in-through-supabase) or the direct Google Identity Services flow below. For a schema upgrade, see [migrations](../db/README.md#existing-installations).
 
 1. Create a Google Identity Services **Web application** client. Add the exact origin of the shop under Authorized JavaScript origins, including the local port where applicable. See [Google's setup guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 2. Set GOOGLE_CLIENT_ID in the server environment or in the private outputs/.env file. Use the web client ID ending in .apps.googleusercontent.com. No client secret or Gemini key is needed. Restart the app.
 3. Sign in normally first. In My account, enter the shop password and choose the Google account to link. The app signs you out after linking. Use Continue with Google on the welcome page to sign back in.
 4. To disconnect, confirm your shop password in My account and choose Disconnect Google. Password recovery also disconnects Google.
 
-Each Google identity can link to one enabled login per installation. Google cannot register a new shop, bypass a registration invitation, or change a staff role. The server verifies the Google ID token, audience and browser nonce and stores only the Google subject ID for linking.
+Each Google identity can link to one enabled login per installation. Direct Google linking cannot register a new shop, bypass a registration invitation, or change a staff role. The server verifies the Google ID token, audience and browser nonce and stores only the Google subject ID for linking.
 
 ### Staff on a shared register
 
-Owners open **Account & staff** in the sidebar or mobile menu to create a cashier username and password. Use **Disable** to block a cashier on the next server request. Disabling keeps the original sales and reserves the username. Sign out before the next person uses the register. Use separate browser profiles for simultaneous sessions. Sessions last up to eight hours and end when the server restarts.
+Owners can assign staff access by branch. Use separate logins for each person. Disable departed staff to block future requests while retaining receipts. Sessions last up to eight hours and end on a server restart.
 
-| Action | Owner | Cashier |
-| --- | --- | --- |
-| Search active stock and scan products | Yes | Yes |
-| Complete sales and print the new receipt | Yes | Yes |
-| Change inventory, prices or shop settings | Yes | No |
-| View past bills, reports and customer history | Yes | No |
-| Void a sale or manage staff | Yes | No |
-| Use Gemini Live | Yes | No |
+| Access | Default behavior |
+| --- | --- |
+| Owner | Manages branches, staff, inventory, reports, Pico, receipts and settings |
+| Cashier preset | Searches stock, sells and prints the new receipt |
+| Stock preset | Handles stock movements without register access |
+| Manager preset | Includes sales, stock, price changes, discounts and rate configuration. Voiding is separate. |
+
+Presets initialize permissions. Review each person's actual grants. Staff discounts require permission and a configured rate. Changing a price and editing the permitted rates are separate grants. Owner-only tools remain restricted.
 
 The server records the signed-in operator on new sales. If a payment response is uncertain, ask the owner to check bill history before repeating a sale.
 
-Local Pico questions refresh the workspace. In **Pico & API**, opt into catalog sharing to let Gemini Live request up to five matching products at a time. Only product names, SKU, price, unit, stock, shelf and best-before fields are returned. Changes to sharing take effect on a new call.
+Enable inventory sharing for live product lookups and owner reports. See [Pico](../docs/PICO.md) for data sharing and limits.
 
 ### Password recovery
 
@@ -54,21 +54,17 @@ While signed in, open **Account & staff** or **My account**, expand **Password r
 
 ### Shared shop updates
 
-Signed-in screens poll for a new revision every ten seconds when visible and idle. They refresh when the device reconnects or returns to the tab. Finish the current cart or close dialogs and clear search to resume automatic refresh. A conflicting save still requires reviewing the latest stock. A server connection is required to complete sales. For remote devices use the [Azure deployment guide](../deploy/README.md).
+Signed-in screens poll for a new revision every ten seconds when visible and idle. They refresh when the device reconnects or returns to the tab. Finish the current cart or close dialogs and clear search to resume automatic refresh. A conflicting save still requires reviewing the latest stock. A server connection is required to complete sales. For the hosted pilot see [EC2](../deploy/EC2.md).
 
 ### Checkout and upgrades
 
-For existing Phase 3 installations, apply **db/006_recovery.sql** once before starting the new code. For installations upgrading from Phase 2, install the updated requirements and apply **db/005_accounts.sql** and **db/006_recovery.sql** in order as the database administrator. Earlier pilots also need **db/004_register.sql** first. Restart the launcher after upgrades. Keep .env.pg and the local work/postgres directory private and backed up.
+Follow the [database upgrade guide](../db/README.md#existing-installations) before starting a newer release.
 
 Checkout and voids use POST /api/register. The server locks the shop workspace, checks its revision, validates quantities and prices, and calculates totals in paisa. It saves the receipt and changed product stock in the same transaction. A void restores the original quantities once. Generic workspace saves cannot replace receipts.
 
 If the response is lost, the browser automatically retries once using the same request ID. If confirmation still fails, check bill history before starting a fresh checkout. A new checkout has a new ID. If another register changed the shop, reload and review the new stock before rebuilding the cart. QR and card selections record the payment method only. Confirm payment with the provider before completing the sale.
 
-### Provision another pilot
-
-1. Install Python dependencies with `python -m pip install -r requirements.txt`. Prepare an empty, dedicated PostgreSQL database. Run the numbered SQL files in ../db in ascending order as an administrator.
-2. Supply the admin connection string through the temporary PASAL_ADMIN_DSN environment variable in a private shell. Run `python create_store.py` once, then clear that variable. Provisioning needs permission to create a login. Keep the generated .env.pg private. The runtime uses the newly created role.
-3. Start the pilot. Keep the server on loopback. Registration is available to anyone with local browser access. For catalog and profile edits the browser still submits the complete workspace, limited to 16 MiB, and the transaction rebuilds its active products projection. Receipts remain in the versioned workspace JSON. Do not write to that projection separately. Shared hosting still needs HTTPS, shared session storage, a separate sales ledger, incremental catalog writes and separate media storage.
+See [PostgreSQL setup](../db/README.md) for another installation.
 
 ## Browser storage mode on Windows
 
@@ -94,10 +90,10 @@ In **Shop settings → Pico & API**, choose **Test connection**. This opens a Ge
 
 Pico replies in spoken Nepali by default, even when the interface or question is in English. Set **Shop settings → Pico & API → Pico reply language** to change the reply language for new sessions. Choose **Talk to Pico** for a Gemini conversation. Two simultaneous calls are supported independently of rack scans.
 
-- **My profile** saves your display name, optional email, photo, cashier preference and interface language in this browser. It is a local profile without account login.
-- **Pico → Start Nepali voice** asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
+- In browser-only mode, **My profile** saves your display name, optional email, photo, cashier preference and interface language in this browser. It is a local profile without account login.
+- Starting a Pico call asks for microphone access. The live session sends microphone audio and typed messages to Gemini. Usage may incur charges. Mute pauses the microphone. The camera is separate and off by default. Enabling it shares periodic frames. Avoid pointing it at private information.
 - In browser storage mode, enable catalog sharing in **Pico & API** to share a snapshot of product names, codes, prices, units, quantities, shelves and best-before dates at the beginning of a session. Start a new session after changing inventory. The automatic snapshot excludes profile information, bills, customer data and product photos. Very large catalogs may exceed the service limit.
-- **End** stops media capture and closes the session. Closing Pico or hiding the page also ends the session. Sessions are limited to 15 minutes, and the provider may end them sooner. Reconnect as needed. The app clears live transcript text when a session ends. Gemini’s own data policies apply to information sent to the service.
+- **End** stops media capture and closes the session. Closing Pico or hiding the page also ends the session. Choose a session limit of 1, 3, 5, 10 or 15 minutes, and the provider may end them sooner. Reconnect as needed. The app clears live transcript text when a session ends. Gemini’s own data policies apply to information sent to the service.
 - During **Talk to Pico**, ask to list a new inventory item in your own words. Use the camera or name it, then give the price in rupees. For example, “यो चिया पसलमा राखिदिनु, मूल्य १४० रुपैयाँ” or “Database mein isko daal do, price 140.” Review the product and tap **Save to inventory**. Pico asks for a missing name, selling price or quantity one at a time. Follow-up answers update the same draft and keep the photo. Enter zero for an empty shelf. Save before ending the call.
 - The PostgreSQL pilot requires an owner login. On port 8765 the confirmation saves only in the current browser. Catalog sharing is optional for drafting. Existing product names and SKUs are checked before saving. Use Inventory for changes to an existing item. Pico cannot take payment or complete sales.
 

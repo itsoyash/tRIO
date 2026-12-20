@@ -1,0 +1,29 @@
+# Pico voice and camera
+
+[Setup](../outputs/README.md#configure-gemini) · [Live protocol](API.md#live-protocol) · [Python bridge](../outputs/pico.py)
+
+## Try it
+
+Sign in as the shop owner, choose the correct branch and enable inventory sharing for the call. Use HTTPS or loopback. Allow microphone access and turn on the camera when needed. Choose Nepali or English for speech. Start a new call after changing preferences.
+
+| Request | Expected behavior |
+| --- | --- |
+| Show a saved product and ask “यो कति हो?” | Look up the active store's product and read its saved name and price. |
+| “चिया कहाँ छ?” | Read the stored shelf when available. |
+| “आज सबै पसलको बिक्री र नाफा कति भयो?” | Request an authorized report. Missing costs can make gross profit incomplete. |
+| “यो सामान खातामा थपिदेऊ।” | Start a draft. Supply missing name, selling price and quantity across turns. Review the photo and tap Save to inventory. |
+
+## Connection and trust
+
+The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-3.1-flash-live-preview` and voice `Zephyr`. These are configurable defaults.
+
+- `lookup_product` asks Python for shop facts. A confident browser photo or barcode match can use `readPrice` directly. The server resolves the ID against the active workspace and returns the database answer for display and speech. Visual identification can be wrong even when the returned price is correct for that ID.
+- `shop_report` supports current, named or all authorized stores and periods of 1, 7 or 30 days. Recent item IDs come from the client. Live lookup and reports require sharing in the PostgreSQL pilot.
+- `propose_product` merges partial details into one call-scoped draft. Manual corrections update the draft. A spoken suggestion alone does not commit inventory. After saving, reload and verify the item in the same shop. For existing products, edit Inventory.
+- Browser-only mode can share a catalog snapshot. Restart the call to pick up changes. There is no PostgreSQL connection in this mode.
+
+## Limits and cost
+
+The server permits two simultaneous voice sessions per process. Choose 1, 3, 5, 10 or 15 minutes. End the call when finished. Test connection also opens a provider session. Use [simulated tests](../tests/README.md) during development.
+
+Rack scanning is separate from Live. The server sends a JPEG and a catalog of up to 200 active items to the configured rack model (default `gemini-3.1-flash-lite`). SQLite tracks up to ten reservations per UTC day per quota file across shops. A failed provider call can consume a reservation. This limit does not cap voice spending. Check suggested locations before relying on them.
