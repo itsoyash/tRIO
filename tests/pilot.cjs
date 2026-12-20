@@ -8,6 +8,8 @@ const assert = require('node:assert/strict')
     const page=await context.newPage()
     page.setDefaultTimeout(6500)
     page.on('pageerror',err=>console.error(err.message))
+    const bootstrap=[]
+    page.on('request',r=>{if(r.url().includes('/api/session?bootstrap'))bootstrap.push(r.url())})
     await page.goto(home)
     const password=require('node:crypto').randomUUID()
     async function fill(p,username){
@@ -21,14 +23,16 @@ const assert = require('node:assert/strict')
     await fill(page,'owner')
     const ready=p=>p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)
     await ready(page)
+    assert.equal(bootstrap.length,0)
     await page.evaluate(async()=>{
-      db.items.push({id:1,name:'Rice',np:'चामल',unit:'kg',stock:3,sku:'A',shelf:'S',price:90})
+      db.items.push({id:1,name:'Rice',np:'चामल',unit:'kg',stock:3,sku:'A',shelf:'S</script><span>नमस्ते',price:90})
       await save()
     })
     const second=await context.newPage()
     await second.goto(home)
     await ready(second)
     assert.equal(await second.evaluate(()=>get(1).stock),3)
+    assert.equal(await second.evaluate(()=>get(1).shelf),'S</script><span>नमस्ते')
     const posts=[]
     await page.route('**/api/register',async route=>{
       posts.push(route.request().postDataJSON())

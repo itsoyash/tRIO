@@ -175,7 +175,9 @@ function App(){
    const current=embedded?parent.shopSession():await api('session')
    if(me&&current.context!==me.context){returnToShop();return}
    me=current
-   const [result,staff]=await Promise.all([api('stores?days='+n),me.role==='owner'?api('access'):[]])
+   const initial=window.frameElement?.initialData
+   if(initial)delete window.frameElement.initialData
+   const [result,staff]=(await initial)??await Promise.all([api('stores?days='+n),me.role==='owner'?api('access'):[]])
    setTeam(staff)
    period(n);load(result);open(old=>old??(me.role==='owner'?([1,2].includes(requestedTab)?requestedTab:0):tools()?1:me.branches.length?0:3))
   }catch(e){fail(e.message)}finally{set(false)}
