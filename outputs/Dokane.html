@@ -2128,7 +2128,7 @@ function tickLive(c){
  if(seconds<=0)return dockPico()
  $('timeLeft').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
 }
-async function cameraItem(src,candidates){
+async function cameraItem(src,candidates,hint){
  if(!src)return null
  const items=active()
  if(items.some(x=>x.sku)){
@@ -2142,7 +2142,7 @@ async function cameraItem(src,candidates){
    }
   }catch{}
  }
- return matchPhoto(src,items,candidates)
+ return matchPhoto(src,items,candidates,hint)
 }
 async function shopSummary(days,scope,topic='sales'){
  try{
@@ -2225,7 +2225,7 @@ function nearPhoto(a,b){
  }
  return false
 }
-async function matchPhoto(src,items=active(),candidates=[]){
+async function matchPhoto(src,items=active(),candidates=[],hint={}){
  if(!src)return null
  const query=await descriptor(src),rank=[]
  for(const x of items){
@@ -2258,7 +2258,11 @@ async function matchPhoto(src,items=active(),candidates=[]){
  }
  short.sort((a,b)=>b.sim-a.sim)
  candidates.splice(0,candidates.length,...short.slice(0,3).map(r=>r.x))
- return short[0].sim>.88&&(!short[1]||short[0].sim-short[1].sim>.06)?short[0].x.id:null
+ const margin=short[1]?short[0].sim-short[1].sim:Infinity
+ if(short[0].sim>.88&&margin>.06)return short[0].x.id
+ // Suggest a distinct runner-up confidence band without recording a confirmed hit.
+ if(short[0].sim>.72&&margin>.035)hint.candidate=short[0].x.id
+ return null
 }
 function resetPhotoCheck(c){
  clearTimeout(c.photoTimer)
@@ -2279,22 +2283,22 @@ async function checkCamera(c,speak=false,selected=null){
  const job=c.photoJob={speak}
  const current=()=>c===call&&cam===c.cam&&c.photoJob===job
  job.promise=(async()=>{
-  const src=draftPhoto(c),candidates=[]
+  const src=draftPhoto(c),candidates=[],hint={}
   showShopAnswer(tr('Checking inventory…','मौज्दात जाँच्दै…','Stock janchdai…'))
   try{
-   const id=selected??await cameraItem(src,candidates)
+   const id=selected??await cameraItem(src,candidates,hint)
    if(!current())return null
    if(id==null){
-    const readLabel=job.speak&&src&&c.share&&c.ws.readyState===1
-    if(readLabel)c.ws.send(JSON.stringify({readLabel:true}))
-    showShopAnswer(readLabel?tr('Reading label…','लेबल पढ्दै…','Label padhdai…'):tr('Show the label closer or choose a product.','लेबल नजिकबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Label dekhau wa saman chhannu.'))
+    const ask=job.speak&&src&&c.share&&c.ws.readyState===1
+    if(ask)c.ws.send(JSON.stringify(hint.candidate!=null?{readPrice:hint.candidate,possible:true}:{readLabel:true}))
+    showShopAnswer(ask?tr('Checking the product…','सामान जाँच्दै…','Saman janchdai…'):tr('Try another angle or choose a product.','अर्को कोणबाट देखाउनुहोस् वा सामान छान्नुहोस्।','Arko kon bata dekhaunu hos wa saman chhannuhos.'))
     for(const x of candidates){
      const b=document.createElement('button')
-     b.type='button';b.textContent=nameOf(x)+(x.sku?' · '+x.sku:'')
+     b.type='button';b.textContent=nameOf(x)+(x.sku?' · '+x.sku:'')+' · '+money(x.price)
      b.onclick=()=>checkCamera(c,true,x.id)
      $('shopAnswer').append(b)
     }
-    return null
+    return hint.candidate!=null?hint:null
    }
    if(job.speak&&c.share&&c.ws.readyState===1){
     c.ws.send(JSON.stringify({readPrice:id}))

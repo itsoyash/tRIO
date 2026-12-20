@@ -13,6 +13,10 @@ Sign in as the shop owner, choose the correct branch and enable inventory sharin
 | “आज सबै पसलको बिक्री र नाफा कति भयो?” | Request an authorized report. Missing costs can make gross profit incomplete. |
 | “यो सामान खातामा थपिदेऊ।” | Start a draft. Supply missing name, selling price and quantity across turns. Review the photo and tap Save to inventory. |
 
+## Products without labels
+
+Save a clear photo of the entire object in Inventory. Show it from a similar angle. Pico compares the photo and can use the object's shape and design even without printed text. A weaker but distinct visual match prompts a question with the candidate's database price. Tap the correct suggestion to verify it. Similar-looking variants may need another angle. Suggested buttons use the loaded catalog while a selection checks the current database.
+
 ## Connection and trust
 
 The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-3.1-flash-live-preview` and voice `Zephyr`. These are configurable defaults.

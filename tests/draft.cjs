@@ -20,6 +20,10 @@ const assert=require('node:assert/strict')
     if(raw[0]===2)videoBytes=raw.length-1
     if(typeof raw==='string'&&JSON.parse(raw).text)liveText=JSON.parse(raw).text
     if(typeof raw==='string'&&JSON.parse(raw).readPrice){
+     if(JSON.parse(raw).possible){
+      ws.send(JSON.stringify({shopAnswer:'Is this Sample Tea? 140 rupees.',matched:false}))
+      return
+     }
      readPrice=JSON.parse(raw).readPrice
      ws.send(JSON.stringify({shopAnswer:'Sample Tea · Rs. 140',matched:true}))
     }
@@ -131,6 +135,23 @@ const assert=require('node:assert/strict')
     return result===null&&choices.length===2
   }),true)
   assert.equal(readPrice,id,'Camera should request spoken price without a button tap')
+  // Simulate an inconclusive object match, then confirm the suggestion.
+  await p.evaluate(async()=>{
+    const original=cameraItem
+    try{
+      cameraItem=async(src,choices,hint)=>{
+        choices.push(active()[0])
+        hint.candidate=active()[0].id
+        return null
+      }
+      await checkCamera(call,true)
+    }finally{cameraItem=original}
+  })
+  await p.locator('#shopAnswer').filter({hasText:/Is this Sample Tea/}).waitFor()
+  const option=p.locator('#shopAnswer button')
+  assert.match(await option.textContent(),/Sample Tea.*140/)
+  await option.click()
+  await p.waitForFunction(()=>!$('shopAnswer').querySelector('button')&&$('shopAnswer').textContent.includes('140'))
   assert.equal(await p.evaluate(()=>call.limit),1)
   await p.click('#photoPrice')
   await p.waitForFunction(()=>!call.photoJob)

@@ -98,6 +98,12 @@ async def test():
     reply=await pico.product_response(fc,shop.lookup,camera)
     assert reply.response['matches'][0]['price_npr']==1000
     assert reply.response['answer']=='Chromart Glasses को मूल्य 1000 रुपैयाँ हो।'
+    fc.args={'term':'Uno','camera':True}
+    maybe = lambda term: [dict(shop.product(4)[0],name='Uno',possible_match=True)]
+    guess = await pico.product_response(fc,maybe)
+    assert 'Uno हो?' in guess.response['answer'] and '1000 रुपैयाँ' in guess.response['answer']
+    missing = await pico.product_response(fc,lambda term: [])
+    assert 'अर्को कोण' in missing.response['answer']
     fc.args={'term':'unrecognized','intent':'price'}
     assert (await pico.product_response(fc,shop.lookup,camera)).response['answer']==reply.response['answer']
     fc.args={'term':'Rice','intent':'stock'}
@@ -124,6 +130,16 @@ async def test():
     assert len(spoken)==1
     await pico.relay(Read(),unreadable(),product=shop.product)
     assert len(spoken)==2 and 'lookup_product' in spoken[-1]
+    class Candidate:
+        async def __aiter__(self):
+            yield SimpleNamespace(type=pico.WSMsgType.TEXT,data='{"readPrice":4,"possible":true,"price":1}')
+
+        async def send_json(self,message):
+            assert not message['matched'] and 'हो?' in message['shopAnswer']
+            assert '1000 रुपैयाँ' in message['shopAnswer']
+
+    await pico.relay(Read(),Candidate(),product=shop.product)
+    assert 'हो?' in spoken[-1]
     data['items'][1].update(stock=0,stockPending=True)
     shop.write(3,data)
     assert shop.lookup('glasses')[0]['stockPending']
