@@ -25,7 +25,7 @@ Save a clear photo of the entire object in Inventory. Show it from a similar ang
 
 ## Connection and trust
 
-The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-3.1-flash-live-preview` and voice `Sulafat`. These are configurable defaults. MOON_VOICE_NAME overrides the server voice. Restart the service and reconnect after a change. Nepali product replies spell out rupees, paisa and stock counts for speech while keeping digits on screen. For example, a price of Rs 140 is read as “एक सय चालीस रुपैयाँ पर्छ।” Product codes keep their original spelling.
+The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-live-1` and voice `Sulafat`. These are configurable defaults. MOON_VOICE_NAME overrides the server voice. Restart the service and reconnect after a change. Nepali product replies spell out rupees, paisa and stock counts for speech while keeping digits on screen. For example, a price of Rs 140 is read as “एक सय चालीस रुपैयाँ पर्छ।” Product codes keep their original spelling.
 
 - `lookup_product` asks Python for shop facts. A confident browser photo or barcode match can use `readPrice` directly. The server resolves the ID against the active workspace and returns the database answer for display and speech. Visual identification can be wrong even when the returned price is correct for that ID.
 - `shop_report` supports current, named or all authorized stores and periods of 1, 7 or 30 days. Recent item IDs come from the client. Live lookup and reports require sharing in the PostgreSQL pilot.
@@ -41,3 +41,9 @@ Rack scanning is separate from Live. The server sends a JPEG and a catalog of up
 ## Repeat camera checks
 
 Pico checks the current store price on each scan. During a call it may replay up to six recent price readings when the transcript matched the verified answer and the newly checked answer is unchanged. Audio stays in memory for that call only. A changed price, an uncertain match or a different session needs fresh speech. Network speed and the voice provider still affect latency.
+
+## Interrupting a reply
+
+With the microphone on, speak over Pico or tap the interruption button. During playback the browser listens locally for three consecutive loud 32 ms frames and forwards up to 192 ms of buffered audio when triggered. Loud background noise can trigger this too. Muting clears that buffer. The server can discard interrupted product and report lookups while keeping draft review and note saving ordered. Camera tool requests send a match ID directly for server verification.
+
+If Gemini rejects the default model during setup with a model error, the server tries `models/gemini-3.1-flash-live-preview` once. Quota and authentication errors end setup. There is no automatic replay after a call starts. Set `GEMINI_MODEL` to the previous model and restart to roll back the model choice.

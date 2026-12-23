@@ -49,6 +49,31 @@ const assert=require('node:assert/strict')
   await p.click('#yieldVoice')
   await p.waitForFunction(()=>!call.audio.size&&!call.listenAt)
   socket.send('{"complete":true}')
+  await p.waitForFunction(()=>call.turnDone)
+  for(const width of [1280,390]){
+   await p.setViewportSize({width,height:844})
+   assert.deepEqual(await p.evaluate(()=>{
+    const c=call, packets=[], original=c.ws.send
+    c.ws.send=data=>packets.push(data.byteLength)
+    try{
+     const frame=n=>sendMic(c,new Int16Array(512).fill(n))
+     playPcm(c,new Int16Array(24000).buffer)
+     frame(20);frame(5000);frame(20)
+     const quiet=c.audio.size===1&&!packets.length
+     frame(4000);frame(4000);frame(4000)
+     const cut=!c.audio.size&&c.skipReply
+     playPcm(c,new Int16Array(512).buffer)
+     return [quiet,cut,c.audio.size,packets]
+    }finally{c.ws.send=original}
+   }),[true,true,0,Array(6).fill(1025)])
+   socket.send('{"interrupted":true}')
+   await p.waitForFunction(()=>!call.skipReply)
+   socket.send(Buffer.alloc(24000))
+   socket.send('{"complete":true}')
+   await p.waitForFunction(()=>call.turnDone&&call.audio.size)
+   await p.evaluate(()=>yieldVoice())
+   assert.equal(await p.evaluate(()=>call.skipReply),false)
+  }
   const draft=()=>socket.send(JSON.stringify({draft:{name:'Sample Tea',price:140}}))
   draft()
   const box=p.locator('#draftReview')

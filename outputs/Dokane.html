@@ -2329,14 +2329,15 @@ function resetPhotoCheck(c){
 function showShopAnswer(text){
  $('shopAnswer').textContent=text
 }
-async function checkCamera(c,speak=false,selected=null){
+async function checkCamera(c,speak=false,selected=null,idOnly=false){
  if(!c||call!==c||!c.cam||!postgres)return null
  const cam=c.cam
  if(c.photoJob&&selected==null){
   if(speak)c.photoJob.speak=true
+  if(idOnly)c.photoJob.idOnly=true
   return c.photoJob.promise
  }
- const job=c.photoJob={speak}
+ const job=c.photoJob={speak,idOnly}
  const current=()=>c===call&&cam===c.cam&&c.photoJob===job
  job.promise=(async()=>{
   const src=draftPhoto(c),candidates=[],hint={}
@@ -2362,6 +2363,7 @@ async function checkCamera(c,speak=false,selected=null){
     recentItems(id)
     return id
    }
+   if(job.idOnly)return id
    const res=await shopFetch('/api/product/'+id,{cache:'no-store',signal:AbortSignal.timeout(5000)})
    if(!res.ok)throw Error()
    const row=await res.json()
@@ -2385,7 +2387,7 @@ async function checkCamera(c,speak=false,selected=null){
 }
 async function answerPhoto(c,matchId){
  clearTimeout(c.photoTimer)
- const item=c.share?await checkCamera(c):null
+ const item=c.share?await checkCamera(c,false,null,true):null
  if(call===c&&c.ws.readyState===1)c.ws.send(JSON.stringify({matchId,item:item??null}))
 }
 function showDraft(c,draft,photo=draftPhoto(c)){
@@ -2493,6 +2495,31 @@ function showDraft(c,draft,photo=draftPhoto(c)){
 
 let call=null
 const streamStop=stream=>stream?.getTracks().forEach(track=>track.stop())
+// Keep the start of a word locally while rejecting short clicks during playback.
+function sendMic(c,frame){
+ const ws=c.ws
+ if(call!==c||!c.ready||c.muted||ws.readyState!==1||ws.bufferedAmount>24000){
+  c.lead=[];c.voiced=0;return
+ }
+ const send=data=>{
+  const packet=new Uint8Array(1+data.byteLength)
+  packet[0]=1;packet.set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength),1);ws.send(packet)
+ }
+ if(c.ctx.currentTime<c.listenAt){
+  const lead=c.lead??=[]
+  lead.push(frame)
+  if(lead.length>6)lead.shift()
+  let power=0
+  for(const sample of frame)power+=sample*sample
+  c.voiced=power>frame.length*1050*1050?(c.voiced||0)+1:0
+  if(c.voiced<3)return
+  yieldVoice()
+  lead.forEach(send)
+ }else{
+  c.lead=null;c.voiced=0
+  send(frame)
+ }
+}
 function yieldVoice(){
  const c=call
  if(!c?.ready)return
@@ -2502,7 +2529,7 @@ function yieldVoice(){
 }
 function stopPlayback(c){
  if($('yieldVoice'))$('yieldVoice').hidden=true
- c.listenAt=0
+ c.listenAt=0;c.lead=null;c.voiced=0
  for(const src of c.audio){try{src.stop()}catch{}}
  c.audio.clear();c.next=0
 }
@@ -2588,10 +2615,7 @@ async function startLive(){
    ws.send(JSON.stringify({limitMinutes:c.limit,replyLanguage:picoLanguage(),share:c.share,memory:c.share&&!!$('callMemory')?.checked,productDrafts:!isCashier(),recentIds:c.share?recentItems().map(x=>x.id):[],catalog}))
   }
   ws.onclose=()=>{if(call===c)stopLive(liveError())}
-  c.sender.port.onmessage=e=>{
-   if(call!==c||!c.ready||c.muted||c.ctx.currentTime<c.listenAt||ws.readyState!==1||ws.bufferedAmount>24000)return
-   const packet=new Uint8Array(1+e.data.byteLength);packet[0]=1;packet.set(new Uint8Array(e.data.buffer),1);ws.send(packet)
-  }
+  c.sender.port.onmessage=e=>sendMic(c,e.data)
   ws.onmessage=e=>{
    if(call!==c)return
    if(typeof e.data!=='string'){playPcm(c,e.data);return}
@@ -2631,7 +2655,7 @@ async function startLive(){
 }
 function toggleMic(){
  const c=call;if(!c?.ready)return
- c.muted=!c.muted;c.mic.getAudioTracks()[0].enabled=!c.muted
+ c.lead=null;c.voiced=0;c.muted=!c.muted;c.mic.getAudioTracks()[0].enabled=!c.muted
  if(c.muted&&c.ws.readyState===1)c.ws.send(JSON.stringify({endAudio:true}))
  $('muteMic').innerHTML=icon(c.muted?'mic-off':'mic')+(c.muted?tr('Unmute','खोल्नुहोस्','Kholnuhos'):tr('Mute','मौन','Mute'))
  $('liveStatus').textContent=c.muted?tr('Live · microphone muted','प्रत्यक्ष · माइक्रोफोन बन्द','Live · mic banda'):tr('Live · microphone on','प्रत्यक्ष · माइक्रोफोन खुला','Live · mic khula')
