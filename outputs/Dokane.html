@@ -2363,7 +2363,7 @@ async function checkCamera(c,speak=false,selected=null){
    if(job.speak&&!c.share&&window.speechSynthesis){
     const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(picoLanguage()))
     if(voice){
-     const u=new SpeechSynthesisUtterance(picoLanguage()==='ne'?row.name+' को मूल्य '+row.price_paisa/100+' रुपैयाँ हो।':row.name+', '+row.price_paisa/100+' rupees.')
+     const u=new SpeechSynthesisUtterance(picoLanguage()==='ne'?(row.nepali||row.name)+', '+row.price_paisa/100+' रुपैयाँ पर्छ।':row.name+', '+row.price_paisa/100+' rupees.')
      u.voice=voice;speechSynthesis.speak(u)
     }
    }
@@ -3184,7 +3184,7 @@ function explain(x){
  picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),stockText(x))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
- if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?(x.np||x.name)+' को मूल्य '+x.price+' रुपैयाँ।':x.name+', '+x.price+' rupees.');u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+ if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?(x.np||x.name)+', '+x.price+' रुपैयाँ पर्छ।':x.name+', '+x.price+' rupees.');u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
 }
 Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
 function columnKey(h){
