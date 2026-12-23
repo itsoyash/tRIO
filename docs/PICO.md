@@ -37,3 +37,7 @@ The browser opens a WebSocket to Python. Python opens a Gemini Live session with
 The server permits two simultaneous voice sessions per process. Choose 1, 3, 5, 10 or 15 minutes. End the call when finished. Test connection also opens a provider session. Use [simulated tests](../tests/README.md) during development.
 
 Rack scanning is separate from Live. The server sends a JPEG and a catalog of up to 200 active items to the configured rack model (default `gemini-3.1-flash-lite`). SQLite tracks up to ten reservations per UTC day per quota file across shops. A failed provider call can consume a reservation. This limit does not cap voice spending. Check suggested locations before relying on them.
+
+## Repeat camera checks
+
+Pico checks the current store price on each scan. During a call it may replay up to six recent price readings when the transcript matched the verified answer and the newly checked answer is unchanged. Audio stays in memory for that call only. A changed price, an uncertain match or a different session needs fresh speech. Network speed and the voice provider still affect latency.

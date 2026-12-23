@@ -168,6 +168,27 @@ async def test():
 
     await pico.relay(Read(),Candidate(),product=shop.product)
     assert 'हो?' in spoken[-1]
+    # Reuse only complete matching speech after a fresh price check.
+    sent=[]
+    class Replay(Commands):
+        async def send_json(self,message):
+            sent.append(message)
+        async def send_bytes(self,chunk):
+            sent.append(chunk)
+    prices=pico.PriceAudio()
+    await pico.relay(Read(),Replay(),product=shop.product,prices=prices)
+    prices.text="wrong price"
+    prices.audio.extend(b"bad")
+    prices.finish()
+    assert not prices.saved
+    await pico.relay(Read(),Replay(),product=shop.product,prices=prices)
+    prices.text=prices.line
+    prices.audio.extend(b"pcm")
+    prices.finish()
+    await pico.relay(Read(),Replay(),product=shop.product,prices=prices)
+    assert sent[-2:]==[b"pcm",{"complete":True}]
+    await pico.relay(Read(),Replay(),product=lambda i:[dict(shop.product(i)[0],price_paisa=30100)],prices=prices)
+    assert '301 रुपैयाँ' in sent[-1]['shopAnswer'] and 'तीन सय एक' in spoken[-1]
     data['items'][1].update(stock=0,stockPending=True)
     shop.write(3,data)
     assert shop.lookup('glasses')[0]['stockPending']
