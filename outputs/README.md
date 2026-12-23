@@ -79,7 +79,7 @@ This installation reads an existing private configuration using an ignored file 
 ```dotenv
 GEMINI_API_KEY=
 GEMINI_MODEL=models/gemini-3.1-flash-live-preview
-MOON_VOICE_NAME=Zephyr
+MOON_VOICE_NAME=Sulafat
 ```
 
 Fill in the key locally. Process environment variables override the local file, which overrides the linked configuration. Keep keys and personal paths out of source control.

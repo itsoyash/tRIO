@@ -25,7 +25,7 @@ Save a clear photo of the entire object in Inventory. Show it from a similar ang
 
 ## Connection and trust
 
-The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-3.1-flash-live-preview` and voice `Zephyr`. These are configurable defaults.
+The browser opens a WebSocket to Python. Python opens a Gemini Live session with the server key. Audio, typed messages, enabled camera frames and relevant tool results may reach Google. Model defaults are `models/gemini-3.1-flash-live-preview` and voice `Sulafat`. These are configurable defaults. MOON_VOICE_NAME overrides the server voice. Restart the service and reconnect after a change. Nepali product replies spell out rupees, paisa and stock counts for speech while keeping digits on screen. For example, a price of Rs 140 is read as “एक सय चालीस रुपैयाँ पर्छ।” Product codes keep their original spelling.
 
 - `lookup_product` asks Python for shop facts. A confident browser photo or barcode match can use `readPrice` directly. The server resolves the ID against the active workspace and returns the database answer for display and speech. Visual identification can be wrong even when the returned price is correct for that ID.
 - `shop_report` supports current, named or all authorized stores and periods of 1, 7 or 30 days. Recent item IDs come from the client. Live lookup and reports require sharing in the PostgreSQL pilot.

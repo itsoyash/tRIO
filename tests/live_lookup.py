@@ -42,6 +42,13 @@ async def test():
     assert note['information'] in reconnect.system_instruction
     assert note['information'] not in pico.config('Zephyr',{},shop.lookup,True,shop.report).system_instruction
     socket = SimpleNamespace(closed=False)
+    assert len(pico._NE_SMALL)==100
+    assert pico.nepali_number(101140)=='एक लाख एक हजार एक सय चालीस'
+    item=dict(name='Tea 24',nepali='चिया 24',price_paisa=14050,unit='packet',stock=12)
+    assert pico.shop_answer(item,'price',spoken=True)=='चिया 24, एक सय चालीस रुपैयाँ पचास पैसा पर्छ।'
+    assert pico.shop_answer(item,'price',True)=='Tea 24, 140.5 rupees.'
+    assert pico.shop_answer(item,'stock',spoken=True)=='चिया 24 बाह्र प्याकेट बाँकी छ।'
+    assert pico.shop_answer(dict(item,stock=0),'stock')=='चिया 24 सकियो।'
     stocks = []
 
     class Session:
@@ -118,17 +125,17 @@ async def test():
     fc=types.FunctionCall(id='pic',name='lookup_product',args={'term':'camera','camera':True})
     reply=await pico.product_response(fc,shop.lookup,camera)
     assert reply.response['matches'][0]['price_npr']==1000
-    assert reply.response['answer']=='Chromart Glasses को मूल्य 1000 रुपैयाँ हो।'
+    assert reply.response['answer']=='Chromart Glasses, 1000 रुपैयाँ पर्छ।'
     fc.args={'term':'Uno','camera':True}
     maybe = lambda term: [dict(shop.product(4)[0],name='Uno',possible_match=True)]
     guess = await pico.product_response(fc,maybe)
     assert 'Uno हो?' in guess.response['answer'] and '1000 रुपैयाँ' in guess.response['answer']
     missing = await pico.product_response(fc,lambda term: [])
-    assert 'अर्को कोण' in missing.response['answer']
+    assert 'घुमाएर' in missing.response['answer']
     fc.args={'term':'unrecognized','intent':'price'}
     assert (await pico.product_response(fc,shop.lookup,camera)).response['answer']==reply.response['answer']
     fc.args={'term':'Rice','intent':'stock'}
-    assert '2 kg' in (await pico.product_response(fc,shop.lookup)).response['answer']
+    assert '2 किलो' in (await pico.product_response(fc,shop.lookup)).response['answer']
     assert 'A3' in pico.shop_answer(dict(rice,shelf='A3'),'location')
     class Read:
         async def send_realtime_input(self, **kw):
@@ -142,7 +149,7 @@ async def test():
 
     spoken=[]
     await pico.relay(Read(),Commands(),product=shop.product)
-    assert len(spoken)==1 and '1000 रुपैयाँ' in spoken[0]
+    assert len(spoken)==1 and 'एक हजार रुपैयाँ' in spoken[0]
     await pico.relay(Read(),Commands())
     assert len(spoken)==1
     async def unreadable():
