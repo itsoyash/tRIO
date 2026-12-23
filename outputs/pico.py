@@ -1,5 +1,6 @@
 """Loopback-only Gemini Live bridge. No static directory or credential endpoint."""
 import argparse
+from contextlib import AsyncExitStack
 import asyncio
 import json
 import logging
@@ -19,6 +20,10 @@ PORT = 8765
 ORIGIN = f"http://127.0.0.1:{PORT}"
 # Third-party debug output can contain connection URLs. Never log request data.
 logging.disable(logging.CRITICAL)
+
+
+LIVE_MODEL = "models/gemini-live-1"
+PREVIOUS_MODEL = "models/gemini-3.1-flash-live-preview"
 
 
 def settings(usage=None):
@@ -45,7 +50,7 @@ def settings(usage=None):
                     usage["slot"] = int(slot)
         except (OSError, ValueError, KeyError):
             pass
-    return (key, value("GEMINI_MODEL", "models/gemini-3.1-flash-live-preview"),
+    return (key, value("GEMINI_MODEL", LIVE_MODEL),
             value("MOON_VOICE_NAME", "Sulafat"))
 
 
@@ -159,6 +164,7 @@ def config(voice, prefs, lookup=None, drafts=False, report=None, notes=None):
     return types.LiveConnectConfig(
         response_modalities=["AUDIO"], tools=tools,
         realtime_input_config=types.RealtimeInputConfig(
+            activity_handling="START_OF_ACTIVITY_INTERRUPTS",
             automatic_activity_detection=types.AutomaticActivityDetection(
                 start_of_speech_sensitivity="START_SENSITIVITY_LOW",
                 end_of_speech_sensitivity="END_SENSITIVITY_LOW",
@@ -364,96 +370,127 @@ def draft_fields(args):
 async def replies(session, socket, lookup=None, drafts=False, visual=None, english=False, report=None, draft=None, memory=None, usage=None, prices=None):
     if draft is None:
         draft = {}
-    while not socket.closed:
-        received = False
-        async for msg in session.receive():
-            received = True
-            meta = getattr(msg, "usage_metadata", None)
-            if usage is not None and meta:
-                usage["peak_context_tokens"] = max(usage.get("peak_context_tokens",0), meta.total_token_count or 0)
-            if msg.tool_call and msg.tool_call.function_calls:
-                responses = []
-                for fc in msg.tool_call.function_calls:
-                    if memory and fc.name == "save_note":
-                        try:
-                            args = fc.args or {}
-                            note = {k:args.get(k) for k in ("subject","information")}
-                            await asyncio.to_thread(memory,note)
-                            result = {"saved":True}
-                            await socket.send_json({"savedNote":note["subject"]})
-                        except Exception:
-                            result = {"saved":False,"error":"Check note length or remove a saved note."}
-                        responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
-                    elif report and fc.name == "shop_report":
-                        try:
-                            days = int((fc.args or {}).get("days",1))
-                            scope = (fc.args or {}).get('scope','current')
-                            name = (fc.args or {}).get('name','')
-                            result = await asyncio.wait_for(asyncio.to_thread(report,days,scope,name),10)
-                        except Exception:
-                            result = {"error":"Report unavailable. Do not guess."}
-                        responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
-                    elif drafts and fc.name == "propose_product":
-                        if (fc.args or {}).get("cancel") is True:
-                            draft.clear()
-                            await socket.send_json({"cancelDraft":True})
-                            result = {"status":"cancelled"}
-                        else:
-                            patch = draft_fields(fc.args) or {}
-                            draft.update(patch)
-                            missing = next((key for key in ("name","price","stock") if key not in draft),None)
-                            result = {"status":"collecting" if missing else "pending_owner_review",
-                                      "item":dict(draft),"next_field":missing}
-                            await socket.send_json({"draft":patch})
-                        responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
+
+    async def respond(calls):
+        responses = []
+        for fc in calls:
+            if memory and fc.name == "save_note":
+                try:
+                    args = fc.args or {}
+                    note = {k:args.get(k) for k in ("subject","information")}
+                    await asyncio.to_thread(memory,note)
+                    result = {"saved":True}
+                    await socket.send_json({"savedNote":note["subject"]})
+                except Exception:
+                    result = {"saved":False,"error":"Check note length or remove a saved note."}
+                responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
+            elif report and fc.name == "shop_report":
+                try:
+                    days = int((fc.args or {}).get("days",1))
+                    scope = (fc.args or {}).get('scope','current')
+                    name = (fc.args or {}).get('name','')
+                    result = await asyncio.wait_for(asyncio.to_thread(report,days,scope,name),10)
+                except Exception:
+                    result = {"error":"Report unavailable. Do not guess."}
+                responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
+            elif drafts and fc.name == "propose_product":
+                if (fc.args or {}).get("cancel") is True:
+                    draft.clear()
+                    await socket.send_json({"cancelDraft":True})
+                    result = {"status":"cancelled"}
+                else:
+                    patch = draft_fields(fc.args) or {}
+                    draft.update(patch)
+                    missing = next((key for key in ("name","price","stock") if key not in draft),None)
+                    result = {"status":"collecting" if missing else "pending_owner_review",
+                              "item":dict(draft),"next_field":missing}
+                    await socket.send_json({"draft":patch})
+                responses.append(types.FunctionResponse(id=fc.id,name=fc.name,response=result))
+            else:
+                response = await product_response(fc, lookup, visual, english)
+                responses.append(response)
+                matches = response.response.get('matches',[])
+                if report and len(matches)==1 and not matches[0].get('possible_match'):
+                    await socket.send_json({'recentName':matches[0]['name']})
+                if visual and response.response.get('answer'):
+                    await socket.send_json({'shopAnswer':response.response['answer'],
+                                            'matched':len(matches)==1 and not matches[0].get('possible_match')})
+                if len(matches)==1 and not english:
+                    line = shop_answer(matches[0],(fc.args or {}).get("intent"),spoken=True)
+                    response.response["answer"] = suggestion(matches[0],line) if matches[0].get("possible_match") else line
+        await session.send_tool_response(function_responses=responses)
+
+    # Keep listening for interruptions during read-only tools. Never replay writes.
+    reads = {}
+    async with asyncio.TaskGroup() as group:
+        while not socket.closed:
+            received = False
+            async for msg in session.receive():
+                received = True
+                meta = getattr(msg, "usage_metadata", None)
+                if usage is not None and meta:
+                    usage["peak_context_tokens"] = max(usage.get("peak_context_tokens",0), meta.total_token_count or 0)
+                cancel = getattr(msg, "tool_call_cancellation", None)
+                content = msg.server_content
+                for key, task in list(reads.items()):
+                    if task.done():
+                        del reads[key]
+                    elif (content and content.interrupted) or (cancel and key in (cancel.ids or [])):
+                        task.cancel()
+                if msg.tool_call and msg.tool_call.function_calls:
+                    calls = msg.tool_call.function_calls
+                    fc = calls[0]
+                    if (len(calls) == 1 and fc.id and fc.name in ("lookup_product", "shop_report")
+                            and fc.id not in reads and len(reads) < 4):
+                        reads[fc.id] = group.create_task(respond(calls))
                     else:
-                        response = await product_response(fc, lookup, visual, english)
-                        responses.append(response)
-                        matches = response.response.get('matches',[])
-                        if report and len(matches)==1 and not matches[0].get('possible_match'):
-                            await socket.send_json({'recentName':matches[0]['name']})
-                        if visual and response.response.get('answer'):
-                            await socket.send_json({'shopAnswer':response.response['answer'],
-                                                    'matched':len(matches)==1 and not matches[0].get('possible_match')})
-                        if len(matches)==1 and not english:
-                            line = shop_answer(matches[0],(fc.args or {}).get("intent"),spoken=True)
-                            response.response["answer"] = suggestion(matches[0],line) if matches[0].get("possible_match") else line
-                await session.send_tool_response(function_responses=responses)
-            c = msg.server_content
-            if not c:
-                continue
-            if prices and (c.interrupted or c.input_transcription):
-                prices.reset()
-            if c.interrupted:
-                await socket.send_json({"interrupted": True})
-            if c.input_transcription and c.input_transcription.text:
-                await socket.send_json({"user": c.input_transcription.text})
-            if c.output_transcription and c.output_transcription.text:
-                if prices and prices.line:
-                    prices.text += c.output_transcription.text
-                await socket.send_json({"reply": c.output_transcription.text})
-            if c.model_turn:
-                for part in c.model_turn.parts or []:
-                    blob = part.inline_data
-                    if blob and blob.data and (blob.mime_type or "").startswith("audio/"):
-                        if prices and prices.line:
-                            if len(prices.audio) + len(blob.data) > 240000:
-                                prices.reset()
-                            else:
-                                prices.audio.extend(blob.data)
-                        await socket.send_bytes(blob.data)
-            if c.turn_complete:
-                if prices:
-                    prices.finish()
-                await socket.send_json({"complete": True})
-        if not received:
-            return
+                        await respond(calls)
+                c = msg.server_content
+                if not c:
+                    continue
+                if prices and (c.interrupted or c.input_transcription):
+                    prices.reset()
+                if c.interrupted:
+                    await socket.send_json({"interrupted": True})
+                if c.input_transcription and c.input_transcription.text:
+                    await socket.send_json({"user": c.input_transcription.text})
+                if c.output_transcription and c.output_transcription.text:
+                    if prices and prices.line:
+                        prices.text += c.output_transcription.text
+                    await socket.send_json({"reply": c.output_transcription.text})
+                if c.model_turn:
+                    for part in c.model_turn.parts or []:
+                        blob = part.inline_data
+                        if blob and blob.data and (blob.mime_type or "").startswith("audio/"):
+                            if prices and prices.line:
+                                if len(prices.audio) + len(blob.data) > 240000:
+                                    prices.reset()
+                                else:
+                                    prices.audio.extend(blob.data)
+                            await socket.send_bytes(blob.data)
+                if c.turn_complete:
+                    if prices:
+                        prices.finish()
+                    await socket.send_json({"complete": True})
+            if not received:
+                return
+
+
+async def connect_live(stack, client, model, cfg):
+    try:
+        return await stack.enter_async_context(client.live.connect(model=model, config=cfg))
+    except Exception as exc:
+        # Only retry setup for an unavailable model. Never replay input or writes.
+        if model != LIVE_MODEL or reason(exc) != "model" or "model" not in str(exc).lower():
+            raise
+        return await stack.enter_async_context(client.live.connect(model=PREVIOUS_MODEL, config=cfg))
 
 
 async def bridge(ws, prefs, api_key, model, voice, lookup=None, drafts=False, product=None, report=None, memory=None, usage=None):
     notes = await asyncio.to_thread(memory) if memory else None
     async with genai.Client(api_key=api_key, http_options={"api_version": "v1beta"}).aio as client:
-        async with client.live.connect(model=model, config=config(voice, prefs, lookup, drafts, report, notes)) as session:
+        async with AsyncExitStack() as stack:
+            session = await connect_live(stack, client, model, config(voice, prefs, lookup, drafts, report, notes))
             await ws.send_json({"ready": True})
             pending = {}
             english = prefs.get("replyLanguage")=="en"
@@ -487,6 +524,8 @@ async def bridge(ws, prefs, api_key, model, voice, lookup=None, drafts=False, pr
 
 
 def reason(exc):
+    if isinstance(exc, ExceptionGroup):
+        return reason(exc.exceptions[0])
     code = getattr(exc, "code", None)
     msg = str(exc).lower()
     if code == 429 or "quota" in msg or "resource_exhausted" in msg:

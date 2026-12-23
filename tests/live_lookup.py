@@ -1,5 +1,6 @@
 """Simulated Gemini Live requests against a real, disposable PostgreSQL store."""
 import asyncio
+from contextlib import AsyncExitStack, asynccontextmanager
 import os
 from pathlib import Path
 import sys
@@ -13,6 +14,21 @@ from create_store import provision
 
 
 async def test():
+    attempts = []
+    @asynccontextmanager
+    async def connect(model, config):
+        attempts.append(model)
+        if model == pico.LIVE_MODEL:
+            raise ValueError(config)
+        yield model
+    client = SimpleNamespace(live=SimpleNamespace(connect=connect))
+    async with AsyncExitStack() as stack:
+        assert await pico.connect_live(stack,client,pico.LIVE_MODEL,'model unavailable') == pico.PREVIOUS_MODEL
+        try:
+            await pico.connect_live(stack,client,pico.LIVE_MODEL,'model quota exhausted')
+        except ValueError:
+            pass
+        assert attempts == [pico.LIVE_MODEL,pico.PREVIOUS_MODEL,pico.LIVE_MODEL]
     shop = Workspace(**provision(os.environ['PASAL_TEST_DSN'],'Live test'))
     rice = dict(id=2, name='Rice', np='चामल', price=90, stock=3, unit='kg', photo='private')
     data = dict(items=[rice], bills=[], requests=[], recent=[], profile={'name':'private'})
@@ -50,11 +66,13 @@ async def test():
     assert pico.shop_answer(item,'stock',spoken=True)=='चिया 24 बाह्र प्याकेट बाँकी छ।'
     assert pico.shop_answer(dict(item,stock=0),'stock')=='चिया 24 सकियो।'
     stocks = []
+    answered = asyncio.Event()
 
     class Session:
         async def receive(self):
             for i in range(2):
                 if i:
+                    await asyncio.wait_for(answered.wait(), 5)
                     rice['stock'] -= 1
                     shop.write(1,data)
                 yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
@@ -67,9 +85,37 @@ async def test():
             assert answer.id == str(len(stocks))
             assert 'private' not in str(answer.response)
             stocks.append(answer.response['matches'][0]['stock'])
+            answered.set()
 
     await pico.replies(Session(),socket,shop.lookup)
     assert stocks == [3,2]
+    for by_id in (True, False):
+        started, stopped = asyncio.Event(), asyncio.Event()
+        async def slow_camera():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+        class Interrupted:
+            async def receive(self):
+                yield types.LiveServerMessage(tool_call=types.LiveServerToolCall(
+                    function_calls=[types.FunctionCall(id='photo',name='lookup_product',
+                                                      args={'term':'','camera':True})]))
+                await started.wait()
+                if by_id:
+                    yield types.LiveServerMessage(tool_call_cancellation=types.LiveServerToolCallCancellation(ids=['photo']))
+                else:
+                    yield types.LiveServerMessage(server_content=types.LiveServerContent(interrupted=True))
+                await stopped.wait()
+                self.closed=True
+            async def send_json(self, message):
+                assert message == {'interrupted':True}
+            async def send_tool_response(self, **kwargs):
+                raise AssertionError('Sent stale photo')
+        stream=Interrupted()
+        stream.closed=False
+        await asyncio.wait_for(pico.replies(stream,stream,shop.lookup,visual=slow_camera),2)
     report = lambda days,scope,name: shop.report(days,[2])
     cfg = pico.config('Zephyr',{},shop.lookup,True,report)
     assert 'shop_report' in [tool.name for tool in cfg.tools[0].function_declarations]

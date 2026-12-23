@@ -78,7 +78,7 @@ This installation reads an existing private configuration using an ignored file 
 
 ```dotenv
 GEMINI_API_KEY=
-GEMINI_MODEL=models/gemini-3.1-flash-live-preview
+GEMINI_MODEL=models/gemini-live-1
 MOON_VOICE_NAME=Sulafat
 ```
 
