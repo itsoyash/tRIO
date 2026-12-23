@@ -183,10 +183,10 @@ async def test():
     assert not prices.saved
     await pico.relay(Read(),Replay(),product=shop.product,prices=prices)
     prices.text=prices.line
-    prices.audio.extend(b"pcm")
+    prices.audio.extend(b"ab"*3200)
     prices.finish()
     await pico.relay(Read(),Replay(),product=shop.product,prices=prices)
-    assert sent[-2:]==[b"pcm",{"complete":True}]
+    assert sent[-3:]==[b"ab"*2400,b"ab"*800,{"complete":True}]
     await pico.relay(Read(),Replay(),product=lambda i:[dict(shop.product(i)[0],price_paisa=30100)],prices=prices)
     assert '301 रुपैयाँ' in sent[-1]['shopAnswer'] and 'तीन सय एक' in spoken[-1]
     data['items'][1].update(stock=0,stockPending=True)

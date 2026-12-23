@@ -232,7 +232,11 @@ async def relay(session, socket, pending=None, product=None, english=False, draf
                     if prices is not None:
                         if not possible and not prices.line and answer in prices.saved:
                             await socket.send_json({"reply":answer})
-                            await socket.send_bytes(prices.saved[answer])
+                            # 100 ms of 24 kHz PCM per WebSocket message so playback
+                            # can start before the full recording reaches the browser.
+                            clip = prices.saved[answer]
+                            for offset in range(0, len(clip), 4800):
+                                await socket.send_bytes(clip[offset:offset + 4800])
                             await socket.send_json({"complete":True})
                             continue
                         prices.reset(None if possible or prices.line else answer)
