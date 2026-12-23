@@ -2320,8 +2320,7 @@ async function matchPhoto(src,items=active(),candidates=[],hint={}){
  if(short[0].sim>.72&&margin>.035)hint.candidate=short[0].x.id
  return null
 }
-function offerView(x,src){
- const box=$('learnView')
+function offerView(x,src,box=$('learnView')){
  if(!src||src===x.photo||x.views?.includes(src)||isCashier())return
  const img=document.createElement('img'),b=document.createElement('button')
  img.width=60;img.alt=nameOf(x);img.src=src
@@ -2790,7 +2789,7 @@ function paymentMessage(c){
 function shell(){
  document.documentElement.lang=['en','ne','ne-Latn'][lang];document.title=t('Dokane')+(postgres?' · PostgreSQL':'')
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Dokane'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
- <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
+ <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan(true)" aria-label="${t('Photo search')}">${icon('camera')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
  <div class=picoShort>${postgres?'<button onclick="shopSummary(1,&quot;all&quot;)">'+tr('All stores','सबै पसल','Sabai pasal')+'</button>':''}<button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button><button onclick="buyPlan()">${buyTitle()}</button></div><div id=picoRecent></div>
 `
@@ -3932,11 +3931,30 @@ function receipt(i){
  pop(t('Receipt'),slip+`<div class="row actions"><button class=primary onclick="window.print()">${icon('printer')} ${t('Print receipt')}</button><button onclick="exportFile(${i})">${t('Excel')}</button>${b.voided||isCashier()?'':'<button class=warning onclick="voidBill('+i+')">'+t('Void bill')+'</button>'}</div>`)
 }
 
-function readCode(){
+async function reviewScan(id,src){
+ if(isCashier()||writing)return
+ const source=$('modal').lastElementChild
+ try{if(postgres)await readWorkspace()}catch{
+  $('modal').close()
+  return tell(tr('Cannot check current stock.','मौज्दात जाँच्न सकिएन।','Stock jaanchna sakiena.'))
+ }
+ if(!$('modal').open||!source.isConnected)return
+ $('modal').close()
+ const x=get(id)
+ if(!x||x.archived)return tell(t('No matching item. Try a shorter name.'))
+ explain(x)
+ if(src){
+  const box=document.createElement('div')
+  box.className='row'
+  offerView(x,src,box)
+  if(box.childElementCount)$('answer').append(box)
+ }
+}
+function readCode(fromPico=false){
  pop('Scan barcode','<p>Scan with a USB reader or enter the SKU.</p><form id=codeForm><label>SKU / barcode<input required autofocus id=codeText></label><button class=primary>Add to bill</button> <button type=button id=cam>Use camera</button></form><label class=codePhoto>' + tr('Barcode photo','बारकोडको फोटो','Barcode photo') + '<input type=file id=codePhoto accept="image/*"></label><video playsinline muted style="width:100%"></video><p id=feedback></p>')
  const feedback=$('feedback'),v=$('modal').querySelector('video')
  v.hidden=true
- if(page!==5)$('codeForm').querySelector('button').textContent=tr('Find item','सामान खोज्नुहोस्','Saman khojnu')
+ if(page!==5||fromPico)$('codeForm').querySelector('button').textContent=tr('Find item','सामान खोज्नुहोस्','Saman khojnu')
  let stream
  const stop=()=>stream?.getTracks().forEach(t=>t.stop())
  $('modal').addEventListener('close',stop,{once:true})
@@ -3950,7 +3968,8 @@ function readCode(){
   return false
  }
  stop()
- if(page===5){$('modal').close();addCart(x.id)}else detailsFor(x.id)
+ if(fromPico)reviewScan(x.id)
+ else if(page===5){$('modal').close();addCart(x.id)}else detailsFor(x.id)
  return true}
  $('codePhoto').onchange=async e=>{
   const file=e.target.files[0]
@@ -4221,7 +4240,7 @@ async function vector(c){
  canvas.getContext('2d').drawImage(c,0,0,224,224)
  return window.photoVector(canvas)
 }
-function scan(){
+function scan(fromPico=false){
  if(isCashier())return readCode()
  const camera=tr('Camera','क्यामेरा','Camera')
  pop(camera,`<div class=scanOptions><button id=takePhoto class=primary>${icon('camera')}${tr('Take photo','फोटो खिच्नुहोस्','Photo khichnu')}</button>
@@ -4239,7 +4258,7 @@ function scan(){
   out.textContent=t('Matching on this device…')
   const candidates=[]
   try{
-   const id=await matchPhoto(src,active(),candidates)
+   const id=fromPico?await cameraItem(src,candidates,{}):await matchPhoto(src,active(),candidates)
    if(step!==sequence||!out.isConnected)return
    if(id!=null)candidates.splice(0,candidates.length,get(id))
    out.replaceChildren()
@@ -4247,8 +4266,8 @@ function scan(){
    out.append(img,document.createTextNode(candidates.length?tr('Select a match','मिल्ने सामान छान्नुहोस्','Milne saman chhannu'):tr('No saved photo matched','मिल्ने फोटो छैन','Milne photo chhaina')))
    for(const x of candidates){
     const b=document.createElement('button')
-    b.innerHTML=picture(x)+'<span>'+esc(nameOf(x))+'</span><b>'+money(x.price)+'</b>'
-    b.onclick=()=>{if(page===5){modal.close();showItem(x.id)}else detailsFor(x.id)}
+    b.innerHTML=picture(x)+'<span>'+esc(nameOf(x))+'</span><b>'+(fromPico&&postgres?esc(x.sku||''):money(x.price))+'</b>'
+    b.onclick=()=>{if(fromPico)reviewScan(x.id,src);else if(page===5){modal.close();showItem(x.id)}else detailsFor(x.id)}
     out.append(b)
    }
    const add=document.createElement('button')
@@ -4282,7 +4301,7 @@ function scan(){
  upload.onchange=()=>choose(upload.files[0])
  drop.ondragover=e=>e.preventDefault()
  drop.ondrop=e=>{e.preventDefault();choose(e.dataTransfer.files[0])}
- modal.querySelector('.scanOptions button:last-child').onclick=()=>{stop();readCode()}
+ modal.querySelector('.scanOptions button:last-child').onclick=()=>{stop();readCode(fromPico)}
 }
 $('pico').addEventListener('cancel',()=>{stopLive();window.speechSynthesis?.cancel()})
 $('pico').addEventListener('click',e=>{if(e.target===$('pico')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePico()}})

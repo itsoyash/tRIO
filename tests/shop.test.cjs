@@ -86,6 +86,17 @@ test('Shopping list combines demand with minimums, labels missing costs and expo
   assert.deepEqual(await page.evaluate(()=>[get(1).stock,cart.length,db.bills.length]),[3,0,2])
 })
 
+test('Scanning from Pico on the POS screen shows a quote before touching the bill', async t=>{
+  const page=await shop(t)
+  await page.evaluate(()=>{go(5);openPico()})
+  await page.click('#assistant button[type=button]')
+  await page.click('.scanOptions button:last-child')
+  await page.fill('#codeText','A')
+  await page.press('#codeText','Enter')
+  await page.locator('.picoQuote').waitFor()
+  assert.deepEqual(await page.evaluate(()=>[cart.length,!!call,get(1).stock]),[0,false,3])
+})
+
 test('sales and unmet demand protect units in forms and imports', async t => {
   const page = await shop(t)
   assert.equal(await page.evaluate(() => {

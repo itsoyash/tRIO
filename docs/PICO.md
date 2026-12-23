@@ -10,6 +10,12 @@ Open Shopping list in Pico or Restock recommendations, or type “के कि�
 
 Change quantities for this download only. Zero skips a row. The estimate uses saved unit costs, with missing costs flagged and left blank in Excel. Closing the list discards edits. The download does not place an order or update inventory.
 
+## Camera quotes without a call
+
+Open the camera beside Pico's question field. Choose a photo, take one or scan a barcode. Image matching runs on the device. Select a candidate to see the product, price and quantity controls. Hosted shops refresh their inventory before displaying the quote. Even from POS, this path requires Add to bill. Scanning directly from POS keeps its existing one-step behavior.
+
+Remember this view optionally saves the selected image as an extra product photo. Verify the match before choosing it. The shop keeps the two most recent extra views per product.
+
 [Setup](../outputs/README.md#configure-gemini) · [Live protocol](API.md#live-protocol) · [Python bridge](../outputs/pico.py)
 
 ## Try it
