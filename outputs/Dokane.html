@@ -2543,12 +2543,21 @@ function stopLive(message=''){
  $('liveStatus').textContent=message;$('pico').classList.remove('onair');$('talk').disabled=false;$('liveSales').hidden=true
  $('question').placeholder=shortSearch()
 }
+// One continuous filter chain per call, including verified price replays.
+function picoOutput(ctx){
+ const presence=ctx.createBiquadFilter(),rolloff=ctx.createBiquadFilter(),level=ctx.createGain()
+ presence.type='highshelf';presence.frequency.value=5000;presence.gain.value=-5
+ rolloff.type='lowpass';rolloff.frequency.value=8500;rolloff.Q.value=-3
+ level.gain.value=.87
+ presence.connect(rolloff).connect(level).connect(ctx.destination)
+ return presence
+}
 function playPcm(c,bytes){
  if(c.skipReply||pref().voice===false)return
  c.turnDone=false
  const a=new Int16Array(bytes),buf=c.ctx.createBuffer(1,a.length,24000)
  buf.copyToChannel(Float32Array.from(a,x=>x/32768),0)
- const source=c.ctx.createBufferSource();source.buffer=buf;source.connect(c.ctx.destination)
+ const source=c.ctx.createBufferSource();source.buffer=buf;source.connect(c.output??=picoOutput(c.ctx))
  c.audio.add(source)
  $('yieldVoice').hidden=false
  source.onended=()=>{
@@ -2582,7 +2591,7 @@ async function startLive(){
  $('liveCam').innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw()
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
-  try{c.ctx=new Audio({sampleRate:16000,latencyHint:'interactive'})}catch{c.ctx=new Audio()}
+  try{c.ctx=new Audio({latencyHint:'interactive'})}catch{c.ctx=new Audio()}
   await c.ctx.resume()
   if(call!==c)return
   const mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})

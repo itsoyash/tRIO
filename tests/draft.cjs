@@ -43,6 +43,19 @@ const assert=require('node:assert/strict')
   await p.selectOption('#limitMinutes','1')
   await p.click('#talk')
   await p.waitForFunction(()=>call?.ready)
+  const gains=await p.evaluate(async()=>{
+   const levels=[]
+   for(const frequency of [1000,8000]){
+    const ctx=new OfflineAudioContext(1,4800,48000)
+    const tone=ctx.createOscillator()
+    tone.frequency.value=frequency
+    tone.connect(picoOutput(ctx))
+    tone.start()
+    levels.push(Math.max(...(await ctx.startRendering()).getChannelData(0).slice(480)))
+   }
+   return levels
+  })
+  assert.ok(gains[0]>.8&&gains[0]<.94&&gains[1]<.45)
   await p.click('#liveSales')
   socket.send(Buffer.alloc(24000))
   await p.locator('#yieldVoice').waitFor()

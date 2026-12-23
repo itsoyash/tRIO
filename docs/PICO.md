@@ -47,3 +47,5 @@ Pico checks the current store price on each scan. During a call it may replay up
 With the microphone on, speak over Pico or tap the interruption button. During playback the browser listens locally for three consecutive loud 32 ms frames and forwards up to 192 ms of buffered audio when triggered. Loud background noise can trigger this too. Muting clears that buffer. The server can discard interrupted product and report lookups while keeping draft review and note saving ordered. Camera tool requests send a match ID directly for server verification.
 
 If Gemini rejects the default model during setup with a model error, the server tries `models/gemini-3.1-flash-live-preview` once. Quota and authentication errors end setup. There is no automatic replay after a call starts. Set `GEMINI_MODEL` to the previous model and restart to roll back the model choice.
+
+Playback uses the device audio rate with a gentle high-frequency reduction and extra headroom for sharp consonants. The microphone worklet still sends 16 kHz audio. Reload the shop after a browser update.
