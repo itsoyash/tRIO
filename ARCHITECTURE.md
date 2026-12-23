@@ -14,8 +14,10 @@ flowchart LR
     E --> F
     C <-->|live session| G["pico.py"]
     G <-->|audio, frames and tools| H["Gemini Live"]
-    G -->|scoped lookup and reports| E
-    G -->|owner reports| D
+    G -->|authenticated capabilities| L["pico_tools.py"]
+    L -->|scoped inventory and saved notes| E
+    L -->|owner reports| D
+    G -->|camera price by ID| E
     C -. optional Google auth .-> I["Supabase Auth or Google"]
     C -->|rack image and catalog| J["Gemini rack scan"]
     C --> K[("SQLite · scan counter only")]
@@ -35,7 +37,7 @@ The hosted pilot runs one Python service on Ubuntu under systemd. Cloudflare for
 | Identity | [accounts.py](outputs/accounts.py), argon2-cffi, optional Google token verification | Credentials, single-use recovery, membership, staff rights, reports and Google onboarding. |
 | Business logic | [workspace.py](outputs/workspace.py), [register.py](outputs/register.py), [stores.py](outputs/stores.py) | Scoped reads and writes, checkout calculations, stock movements and store summaries. |
 | Persistence | PostgreSQL, psycopg 3, SQL migrations | Versioned JSONB workspace, searchable product rows and relational accounts. |
-| AI | [pico.py](outputs/pico.py), Google Gen AI Python SDK | Live audio, vision, text, tool calls and product drafts. Rack scans use a separate request in pilot.py. |
+| AI | [pico.py](outputs/pico.py), [pico_tools.py](outputs/pico_tools.py), Google Gen AI Python SDK | Live audio, vision, text, tool calls and product drafts. Rack scans use a separate request in pilot.py. |
 
 ## From a sale to a report
 

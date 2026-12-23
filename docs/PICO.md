@@ -49,3 +49,11 @@ With the microphone on, speak over Pico or tap the interruption button. During p
 If Gemini rejects the default model during setup with a model error, the server tries `models/gemini-3.1-flash-live-preview` once. Quota and authentication errors end setup. There is no automatic replay after a call starts. Set `GEMINI_MODEL` to the previous model and restart to roll back the model choice.
 
 Playback uses the device audio rate with a gentle high-frequency reduction and extra headroom for sharp consonants. The microphone worklet still sends 16 kHz audio. Reload the shop after a browser update.
+
+## Tool execution and audit
+
+The gateway passes only enabled services to [Pico handlers](../outputs/pico_tools.py). The first four distinct reads at the start of a tool batch can run concurrently. Identical calls in that group share a result, with a separate response ID for each request. No price or report result carries over to a later batch. Draft changes and saved notes run in order. Product creation still requires review in Dokane.
+
+The hosted service writes one `pico_tool` JSON event per executed operation to the service log, including camera price checks. Fields are store and actor IDs, random call ID, tool, outcome and elapsed milliseconds. An accepted draft is not a completed sale or stock update. Logs exclude arguments, replies, notes, audio and images. Restrict access to operators. Retention follows the host journal. There is no transcript archive.
+
+Deploy both Python files together and restart the service. To roll back, restore the previous gateway and its matching handlers if present. No schema or provider change is required.
