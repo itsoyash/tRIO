@@ -8,6 +8,9 @@ from types import SimpleNamespace
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'outputs'))
 import pico
+import pico_tools
+from contextlib import redirect_stdout
+from io import StringIO
 from pico import types
 from workspace import Workspace
 from create_store import provision
@@ -58,13 +61,13 @@ async def test():
     assert note['information'] in reconnect.system_instruction
     assert note['information'] not in pico.config('Zephyr',{},shop.lookup,True,shop.report).system_instruction
     socket = SimpleNamespace(closed=False)
-    assert len(pico._NE_SMALL)==100
-    assert pico.nepali_number(101140)=='एक लाख एक हजार एक सय चालीस'
+    assert len(pico_tools._NE_SMALL)==100
+    assert pico_tools.nepali_number(101140)=='एक लाख एक हजार एक सय चालीस'
     item=dict(name='Tea 24',nepali='चिया 24',price_paisa=14050,unit='packet',stock=12)
-    assert pico.shop_answer(item,'price',spoken=True)=='चिया 24, एक सय चालीस रुपैयाँ पचास पैसा पर्छ।'
-    assert pico.shop_answer(item,'price',True)=='Tea 24, 140.5 rupees.'
-    assert pico.shop_answer(item,'stock',spoken=True)=='चिया 24 बाह्र प्याकेट बाँकी छ।'
-    assert pico.shop_answer(dict(item,stock=0),'stock')=='चिया 24 सकियो।'
+    assert pico_tools.shop_answer(item,'price',spoken=True)=='चिया 24, एक सय चालीस रुपैयाँ पचास पैसा पर्छ।'
+    assert pico_tools.shop_answer(item,'price',True)=='Tea 24, 140.5 rupees.'
+    assert pico_tools.shop_answer(item,'stock',spoken=True)=='चिया 24 बाह्र प्याकेट बाँकी छ।'
+    assert pico_tools.shop_answer(dict(item,stock=0),'stock')=='चिया 24 सकियो।'
     stocks = []
     answered = asyncio.Event()
 
@@ -89,6 +92,37 @@ async def test():
 
     await pico.replies(Session(),socket,shop.lookup)
     assert stocks == [3,2]
+    reads = []
+    def lookup(term):
+        reads.append(term)
+        return shop.lookup(term)
+    run = pico_tools.handlers(socket,lookup,False,None,True,None,{},None,{"store":"test"})
+    calls = [types.FunctionCall(id=str(i),name="lookup_product",args={"term":"Rice"}) for i in range(2)]
+    log = StringIO()
+    with redirect_stdout(log):
+        pair = await run(calls)
+        assert [r.id for r in pair] == ["0","1"] and reads == ["Rice"]
+        assert pair[0].response["matches"][0]["price_paisa"] == 9000
+        rice["price"] = 91
+        shop.write(2,data)
+        assert (await run(calls))[0].response["matches"][0]["price_paisa"] == 9100
+        for name in ("save_note","propose_product","shop_report","private_term"):
+            denied, = await run([types.FunctionCall(id="deny",name=name,args={"term":"Rice"})])
+            assert "error" in denied.response
+    assert "Rice" not in log.getvalue() and "private_term" not in log.getvalue()
+    assert log.getvalue().count("denied") == 4
+    from threading import Barrier
+    both = Barrier(2,timeout=3)
+    def concurrent_lookup(term):
+        both.wait()
+        return []
+    def concurrent_report(*args):
+        both.wait()
+        return {"days":1}
+    parallel = pico_tools.handlers(socket,concurrent_lookup,False,None,True,concurrent_report,{},None,None)
+    summary = types.FunctionCall(id="report",name="shop_report",args={"days":1})
+    answers = await parallel([calls[0],summary])
+    assert answers[0].response["matches"] == [] and answers[1].response == {"days":1}
     for by_id in (True, False):
         started, stopped = asyncio.Event(), asyncio.Event()
         async def slow_camera():
@@ -135,8 +169,8 @@ async def test():
     assert pico.config('Zephyr',{},drafts=True).tools[0].function_declarations[0].name=='propose_product'
     combined = pico.config('Zephyr',{},shop.lookup,True)
     assert len(combined.tools[0].function_declarations)==2
-    assert pico.draft_fields({'price':140}) == {'price':140}
-    assert pico.draft_fields({'name':'चीनी','stock':-1,'price':True})=={'name':'चीनी'}
+    assert pico_tools.draft_fields({'price':140}) == {'price':140}
+    assert pico_tools.draft_fields({'name':'चीनी','stock':-1,'price':True})=={'name':'चीनी'}
     messages = []
     turns=[]
     class DraftSession:
@@ -164,25 +198,25 @@ async def test():
     assert turns[4]['next_field']=='name' and turns[4]['item']=={'stock':2}
     assert not shop.lookup('Sample Tea')
     data['items'].append(dict(id=4,name='Chromart Glasses',price=1000,unit='piece',stock=1))
-    shop.write(2,data)
+    shop.write(3,data)
     assert shop.lookup('Chrome smart glasses')[0]['price_paisa']==100000
     async def camera():
         return shop.product(4)
     fc=types.FunctionCall(id='pic',name='lookup_product',args={'term':'camera','camera':True})
-    reply=await pico.product_response(fc,shop.lookup,camera)
+    reply=await pico_tools.product_response(fc,shop.lookup,camera)
     assert reply.response['matches'][0]['price_npr']==1000
     assert reply.response['answer']=='Chromart Glasses, 1000 रुपैयाँ पर्छ।'
     fc.args={'term':'Uno','camera':True}
     maybe = lambda term: [dict(shop.product(4)[0],name='Uno',possible_match=True)]
-    guess = await pico.product_response(fc,maybe)
+    guess = await pico_tools.product_response(fc,maybe)
     assert 'Uno हो?' in guess.response['answer'] and '1000 रुपैयाँ' in guess.response['answer']
-    missing = await pico.product_response(fc,lambda term: [])
+    missing = await pico_tools.product_response(fc,lambda term: [])
     assert 'घुमाएर' in missing.response['answer']
     fc.args={'term':'unrecognized','intent':'price'}
-    assert (await pico.product_response(fc,shop.lookup,camera)).response['answer']==reply.response['answer']
+    assert (await pico_tools.product_response(fc,shop.lookup,camera)).response['answer']==reply.response['answer']
     fc.args={'term':'Rice','intent':'stock'}
-    assert '2 किलो' in (await pico.product_response(fc,shop.lookup)).response['answer']
-    assert 'A3' in pico.shop_answer(dict(rice,shelf='A3'),'location')
+    assert '2 किलो' in (await pico_tools.product_response(fc,shop.lookup)).response['answer']
+    assert 'A3' in pico_tools.shop_answer(dict(rice,shelf='A3'),'location')
     class Read:
         async def send_realtime_input(self, **kw):
             spoken.append(kw['text'])
@@ -236,11 +270,11 @@ async def test():
     await pico.relay(Read(),Replay(),product=lambda i:[dict(shop.product(i)[0],price_paisa=30100)],prices=prices)
     assert '301 रुपैयाँ' in sent[-1]['shopAnswer'] and 'तीन सय एक' in spoken[-1]
     data['items'][1].update(stock=0,stockPending=True)
-    shop.write(3,data)
-    assert shop.lookup('glasses')[0]['stockPending']
-    assert 'unspecified' in pico.shop_answer(shop.product(4)[0],'stock',True)
-    data['items'][1].update(stock=3)
     shop.write(4,data)
+    assert shop.lookup('glasses')[0]['stockPending']
+    assert 'unspecified' in pico_tools.shop_answer(shop.product(4)[0],'stock',True)
+    data['items'][1].update(stock=3)
+    shop.write(5,data)
     assert not shop.product(4)[0].get('stockPending')
     print('Pico proposal produced a review card without writing inventory')
     print('Live lookup refreshed across turns without sharing private fields')
