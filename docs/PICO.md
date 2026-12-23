@@ -4,6 +4,12 @@
 
 Outside a live call, type “price for 2 rice”, “२ चामलको कति पर्छ?” or “2 chamal kati parcha” using a saved name. For a unique match, Pico shows the quantity and total before discounts. You can also look up a single item and edit the quantity. Select Add to bill to transfer the line to POS. The hosted shop checks the workspace again before handoff. Stock changes only at checkout. These typed quotes use no Gemini tokens.
 
+## Shopping list
+
+Open Shopping list in Pico or Restock recommendations, or type “के किन्ने?” outside a call. The target is the larger of the product minimum and seven days of projected demand. Demand includes completed sales and unmet requests over the selected 7 or 30 days. Subtract stock on hand from the rounded-up target. Archived items and uncounted stock are excluded.
+
+Change quantities for this download only. Zero skips a row. The estimate uses saved unit costs, with missing costs flagged and left blank in Excel. Closing the list discards edits. The download does not place an order or update inventory.
+
 [Setup](../outputs/README.md#configure-gemini) · [Live protocol](API.md#live-protocol) · [Python bridge](../outputs/pico.py)
 
 ## Try it

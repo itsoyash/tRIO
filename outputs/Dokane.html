@@ -1103,11 +1103,22 @@ body[data-page="3"] #content .metrics section:first-child strong{color:white}
  #phoneBar button.picoCenter span{font-size:14px;line-height:1.2}
 }
 @media screen and (max-width:350px){#phoneBar button:not(.picoCenter) span{font-size:10px;padding-inline:0}}
+ #pico #answer:has(.picoQuote){max-height:none;background:#f5f8ff}
+ #pico #answer .picoQuote button.primary{background:#171c28;color:white;border:0}
+ #pico #answer .picoQuote button:disabled{opacity:.5}
  #pico .picoQuote{display:grid;grid-template-columns:minmax(84px,2fr) minmax(0,3fr);align-items:end;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px solid #cbd5e1}
  #pico .picoQuote input{width:100%;min-width:0;min-height:44px;margin-top:4px}
  #pico .picoQuote output{font-size:20px;font-weight:600;text-align:right;padding:8px 0;overflow-wrap:anywhere}
  #pico .picoQuote :is(button,small){grid-column:1/-1;margin:0}
  #pico .picoQuote small:empty{display:none}
+ #buyPlan .buyLine{display:grid;grid-template-columns:minmax(0,1fr) 94px;gap:8px;align-items:center;border-bottom:1px solid #dae1ed;padding:12px 0}
+ #buyPlan .buyLine :is(b,small){display:block;overflow-wrap:anywhere}
+ #buyPlan .buyLine small{margin-top:4px;line-height:1.45}
+ #buyPlan .buyLine input{width:100%;min-width:0;min-height:44px;text-align:right;font-size:16px}
+ #buyPlan footer{position:sticky;bottom:0;background:white;padding:12px 0 4px;display:grid;gap:6px}
+ #buyPlan footer strong{font-size:20px;overflow-wrap:anywhere}
+ #buyPlan footer button{width:100%}
+ #buyPlan footer small:empty{display:none}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -1472,9 +1483,9 @@ const messages={
   "थप्नुपर्ने सामान",
   "Thapnuparne saman"
  ],
- "One week of expected demand, less stock on hand.": [
-  "एक साताको अनुमानित मागबाट बाँकी मौज्दात घटाएर।",
-  "Ek satako anumanit maag bata baki maujdat ghataera."
+ "Cover seven days of demand or the minimum stock, whichever is higher.": [
+  "सात दिनको माग र न्यूनतम मौज्दातमध्ये जुन बढी छ, त्यसअनुसार।",
+  "Saat dinko maag ra minimum stock madhye jun badhi chha, tyas anusar."
  ],
  "No projected shortage based on recorded demand.": [
   "दर्ता भएको मागअनुसार सामान पुग्ने देखिन्छ।",
@@ -2781,7 +2792,7 @@ function shell(){
  $('pico').innerHTML=`<div class=phead>${picoSymbol}<div><h2>${picoName()}</h2><small>${tr('Shop assistant','पसल सहायक','Pasal sahayak')} · ${esc(db.shop?.name||t('Dokane'))}</small></div><button class=flat onclick="closePico()" aria-label="${t('Close')}">${icon('x')}</button></div>
  <form id=assistant><input id=question autocomplete=off aria-label="${t('Ask')}" placeholder="${shortSearch()}"><button type=button class=flat onclick="closePico();scan()" aria-label="${t('Photo search')}">${icon('camera')}</button><button class=primary aria-label="${t('Ask')}">${icon('arrow-up')}</button></form>
  <div id=answer role=status></div>${liveUI()}<div class=picoTools>${[t('Today’s sales'),t('Low stock'),bestDate(),t('Most demanded')].map((v,i)=>`<button onclick="quickAnswer(${i})">${icon(['chart-column','package-minus','calendar-clock','trending-up'][i])}<span>${v}</span>${icon('chevron-right')}</button>`).join('')}</div>
- <div class=picoShort>${postgres?'<button onclick="shopSummary(1,&quot;all&quot;)">'+tr('All stores','सबै पसल','Sabai pasal')+'</button>':''}<button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button></div><div id=picoRecent></div>
+ <div class=picoShort>${postgres?'<button onclick="shopSummary(1,&quot;all&quot;)">'+tr('All stores','सबै पसल','Sabai pasal')+'</button>':''}<button onclick="ask('profit today')">${profitLabel()}</button><button onclick="ask('recent items')">${t('Recent')}</button><button onclick="buyPlan()">${buyTitle()}</button></div><div id=picoRecent></div>
 `
  $('assistant').onsubmit=async e=>{e.preventDefault();ask($('question').value)}
  $('photoSearch').title=t('Photo search')
@@ -3203,10 +3214,13 @@ async function ask(q){
  const named=term=>items.filter(x=>[x.name,x.np,x.roman,x.sku].some(v=>v&&norm(v)===term))
  const full=named(s)
  if(full.length===1)return explain(full[0])
+ if(/\b(restock|reorder|shopping list|buying list|what (?:should|do) (?:i|we) (?:buy|order)|ke kinne|ke lyaune)\b|किनमेल सूची|के किन्ने|के ल्याउने|के मगाउने/.test(s))return buyPlan(true)
  const quote=s.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[?।!]+$/,'').match(/^(?:(?:price (?:of|for)|how much (?:for|is|are))\s+)?(\d+)\s+(?:वटा\s+|wata\s+)?(.+?)(?:\s+(?:को )?(?:कति(?: पर्छ)?|kati(?: parcha)?|price))?$/)
  if(quote){
-  const choices=named(quote[2].replace(/को$/,''))
+  let choices=named(quote[2])
+  if(!choices.length)choices=named(quote[2].replace(/को$/,''))
   if(choices.length===1)return explain(choices[0],Number(quote[1]))
+  if(choices.length>1&&Number.isSafeInteger(+quote[1]))return picoResult(t('Search results'),choices.map(x=>`<button class=picoRow onclick="explain(get(${x.id}),${+quote[1]})">${picture(x)}<span>${esc(nameOf(x))} · ${esc(x.sku||x.shelf||'')}</span><b>${money(x.price)}</b></button>`).join(''))
  }
  if(postgres&&/sales?|sold|selling|seller|profit|margin|stock report|inventory report|बिक्री|बिक्यो|बिके|नाफा|फाइदा|bikri|bikyo|nafa|faida|karobar|कारोबार|मुनाफा/i.test(s)){
   const days=/30|३०|month|महिना/.test(s)?30:/week|हप्ता|साता|7|७/.test(s)?7:1
@@ -3279,7 +3293,7 @@ function explain(x,qty=1){
    }
    historyMode=false;go(5);addCart(x.id,input.valueAsNumber)
   }
-  $('answer').append(form);update()
+  $('answer').lastElementChild.before(form);update()
  }
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
@@ -3455,7 +3469,7 @@ function stats(){
  const rows=[...map.values()].filter(x=>!x.archived||x.sold||x.missed)
  for(const r of rows){
   r.demand=r.sold+r.missed
-  r.order=r.archived||pending(r)?0:Math.max(0,Math.ceil(r.demand*7/period)-r.stock)
+  r.order=r.archived||pending(r)?0:Math.max(0,Math.ceil(Math.max(r.demand*7/period,Number(r.minimum)||0))-r.stock)
  }
  rows.sort((a,b)=>b.demand-a.demand||b.missed-a.missed)
  return {rows,sales,daily,sold:rows.filter(x=>x.sold).sort((a,b)=>b.sold-a.sold),orders:rows.filter(x=>x.order).sort((a,b)=>b.order-a.order)}
@@ -3472,8 +3486,65 @@ function leaders(d){
 function chart(d){
  return `<section><div class=row><h3>Top sellers</h3>${picker()}</div><p class=note>Quantity sold by product</p>${d.sold.slice(0,5).map((x,i)=>`<div class=row><b>${esc(nameOf(x))}</b>${digits(x.sold)} ${esc(measure(x.unit))}</div><div class=bar><div style="background:${colors[i]};width:${100*x.sold/d.sold[0].sold}%"></div></div>`).join('')||'No sales recorded.'}<div class=row><small>Period sales</small><b>${money(d.sales)}</b></div></section>`
 }
+function buyTitle(){return tr('Shopping list','किनमेल सूची','Kinmel suchi')}
+async function buyPlan(fresh=false){
+ if(isCashier()||writing)return
+ if(postgres&&!fresh){
+  try{await readWorkspace()}catch{return tell(tr('Cannot check stock.','मौज्दात जाँच्न सकिएन।','Stock janchna sakiena.'))}
+ }
+ const {orders}=stats(),uncounted=active().filter(pending).length
+ const basis=t('Last '+period+' days'),shop=db.shop?.name||'Dokane'
+ const estimate=tr('Estimated cost','अनुमानित लागत','Anumanit lagat')
+ const missing=tr('Items without a cost','लागत नखुलेका सामान','Lagat nakhuleka saman')
+ const subtotal=tr('Known costs only','खुलेको लागत मात्र','Khuleko lagat matra')
+ const hint=tr('Set a quantity to 0 to skip it. Stock stays unchanged.','छोड्न ० राख्नुहोस्। मौज्दात बदलिँदैन।','Chhodna 0 rakhnuhos. Stock badlidaina.')
+ pop(buyTitle(),`<form id=buyPlan>
+  <b data-user>${esc(shop)}</b> · ${basis}
+  <p class=note>${t('Cover seven days of demand or the minimum stock, whichever is higher.')}</p>
+  ${uncounted?'<p>'+unspecified()+' · '+digits(uncounted)+' '+tr('excluded','छुटाइयो','chhutaiyo')+'</p>':''}
+  ${orders.length?'<small>'+hint+'</small>':t('No projected shortage based on recorded demand.')}
+  ${orders.map(r=>`<div class=buyLine>
+   <div><b data-user>${esc(nameOf(r))}</b>
+    <small>${t('Stock')} ${digits(r.stock)} · ${t('Demand')} ${digits(r.demand)} · ${t('Minimum')} ${digits(r.minimum||0)}</small>
+    <small>${r.unitCost==null?costLabel():money(r.unitCost)+' / '+esc(measure(r.unit))+' ·'} <b style="display:inline"></b></small>
+   </div><label>${esc(measure(r.unit))}<input type=number required step=1 min=0 inputmode=numeric value="${r.order}" aria-label="${esc(t('Order')+' '+nameOf(r))}"></label>
+  </div>`).join('')}
+  ${orders.length?`<footer><output aria-live=polite></output><button class=primary>${icon('download')}${t('Download Excel')}</button></footer>`:''}
+ </form>`)
+ if(!orders.length)return
+ const form=$('buyPlan'),inputs=[...form.querySelectorAll('input')],summary=form.querySelector('output')
+ const lines=[...form.querySelectorAll('.buyLine small b')]
+ function update(){
+  let sum=0,unknown=0,valid=true
+  const selection=[]
+  orders.forEach((r,i)=>{
+   const qty=inputs[i].valueAsNumber,amount=r.unitCost==null?null:cents(r.unitCost)*qty
+   if(!Number.isSafeInteger(qty)||qty<0||amount!=null&&!Number.isSafeInteger(amount))valid=false
+   lines[i].textContent=amount==null||!Number.isSafeInteger(amount)||qty<0?'—':money(amount/100)
+   if(!(qty>0))return
+   if(amount==null)unknown++
+   else sum+=amount
+   selection.push([nameOf(r),r.sku||'',qty,measure(r.unit),r.unitCost??null,amount==null?null:amount/100])
+  })
+  valid=valid&&Number.isSafeInteger(sum)
+  form.querySelector('button').disabled=!valid||!selection.length
+  summary.innerHTML=valid?`<small>${unknown?subtotal:estimate} · ${digits(selection.length)} ${tr('products','सामान','saman')}</small><strong style="display:block">${unknown&&unknown===selection.length?'—':money(sum/100)}</strong>${unknown?'<small>'+missing+' · '+digits(unknown)+'</small>':''}`:tr('Check quantities','परिमाण जाँच्नुहोस्','Pariman janch garnuhos')
+  return valid?selection:[]
+ }
+ form.oninput=update;update()
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const selected=update()
+  if(!selected.length||isCashier())return
+  if(!window.XLSX)await loadTool('sheet')
+  const book=XLSX.utils.book_new()
+  const rows=[[shop,buyTitle(),dateOf(Date.now()),basis],['Item','SKU','Quantity','Unit',costLabel(),estimate].map(t),...selected]
+  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),buyTitle())
+  XLSX.writeFile(book,'Dokane-shopping-list.xlsx')
+ }
+}
 function recommendations(d){
- return `<section><h3>Restock recommendations</h3><p class=note>One week of expected demand, less stock on hand.</p>${d.orders.slice(0,demandLimit).map(r=>`<div class="row entry"><div><b>${esc(nameOf(r))}</b><small>${t('Stock')} ${digits(r.stock)} · ${t('Unfilled')} ${digits(r.missed)}</small></div><span class="stock low">${t('Order')} ${digits(r.order)} ${esc(measure(r.unit))}</span></div>`).join('')||'No projected shortage based on recorded demand.'}${d.orders.length>demandLimit?moreRows('demandLimit+=30'):''}</section>`
+ return `<section><h3>Restock recommendations</h3><p class=note>Cover seven days of demand or the minimum stock, whichever is higher.</p>${d.orders.length?'<button class=wide onclick="buyPlan()">'+icon('clipboard-list')+buyTitle()+'</button>':''}${d.orders.slice(0,demandLimit).map(r=>`<div class="row entry"><div><b>${esc(nameOf(r))}</b><small>${t('Stock')} ${digits(r.stock)} · ${t('Unfilled')} ${digits(r.missed)}</small></div><span class="stock low">${t('Order')} ${digits(r.order)} ${esc(measure(r.unit))}</span></div>`).join('')||'No projected shortage based on recorded demand.'}${d.orders.length>demandLimit?moreRows('demandLimit+=30'):''}</section>`
 }
 let stockFilter='all',catalogPage=0,stockSort='recent'
 const noneLeft=()=>tr('Out of stock','सकियो','Sakiyo')

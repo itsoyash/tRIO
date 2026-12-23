@@ -51,6 +51,41 @@ test('Pico quotes exact quantities and hands off only reviewed lines to POS', as
   assert.equal(await page.evaluate(()=>cart[0].qty),3)
 })
 
+test('Shopping list combines demand with minimums, labels missing costs and exports only selected lines',async t=>{
+  const page=await shop(t)
+  await page.evaluate(()=>{
+    get(1).unitCost=70.15
+    const time=Date.now(),lines=[{...get(1),qty:4}]
+    db.bills=[{time,lines},{time,lines,voided:true}]
+    db.requests=[{time,id:1,qty:2}]
+    db.items.push({id:2,name:'Tea',stock:1,minimum:3,unit:'packet',price:500},
+      {id:3,name:'Old',stock:0,minimum:5,archived:true},
+      {id:4,name:'Unknown',stock:0,minimum:8,stockPending:true})
+  })
+  for(const [width,locale,phrase] of [[320,1,'के किन्ने?'],[390,2,'ke lyaune'],[1280,0,'what should I buy?']]){
+    await page.setViewportSize({width,height:760})
+    await page.evaluate(async ([l,q])=>{language(l);openPico();await ask(q)},[locale,phrase])
+    assert.deepEqual(await page.locator('#buyPlan input').evaluateAll(nodes=>nodes.map(x=>x.value)),['3','2'])
+    assert.equal(await page.evaluate(()=>$('modal').scrollWidth<=$('modal').clientWidth),true)
+    assert.equal(await page.locator('#buyPlan output strong').textContent(),await page.evaluate(()=>money(210.45)))
+    if(locale)await page.evaluate(()=>$('modal').close())
+  }
+  assert.match(await page.locator('#buyPlan output').textContent(),/Known costs only/)
+  await page.locator('#buyPlan input').last().fill('0')
+  await page.locator('#buyPlan input').first().fill('2.5')
+  assert.ok(await page.locator('#buyPlan button').isDisabled())
+  await page.locator('#buyPlan input').first().fill('2')
+  const rows=await page.evaluate(async()=>{
+    await loadTool('sheet')
+    let result
+    XLSX.writeFile=book=>{result=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1})}
+    $('buyPlan').requestSubmit()
+    return result.slice(2)
+  })
+  assert.deepEqual(rows,[['Rice','A',2,'kg',70.15,140.3]])
+  assert.deepEqual(await page.evaluate(()=>[get(1).stock,cart.length,db.bills.length]),[3,0,2])
+})
+
 test('sales and unmet demand protect units in forms and imports', async t => {
   const page = await shop(t)
   assert.equal(await page.evaluate(() => {

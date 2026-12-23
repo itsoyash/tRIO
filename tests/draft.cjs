@@ -125,6 +125,18 @@ const assert=require('node:assert/strict')
   await p.waitForFunction(()=>document.title.includes('PostgreSQL')&&!document.body.inert)
   assert.ok(await p.evaluate(()=>active()[0].photo.startsWith('data:image/jpeg;base64,')))
   assert.equal(await p.evaluate(()=>!!pending(active()[0])),false)
+  // Simulate a stale price on the open quote. The handoff must recheck PostgreSQL.
+  await p.evaluate(()=>{
+   revision--
+   explain({...active()[0],price:99},2)
+  })
+  await p.click('.picoQuote button')
+  await p.getByText('Item updated. Check again.').waitFor()
+  assert.deepEqual(await p.evaluate(()=>[cart.length,document.querySelector('.picoQuote output').textContent]),[0,'Rs. 280.00'])
+  await p.click('.picoQuote button')
+  await p.waitForFunction(()=>cart.length===1)
+  assert.deepEqual(await p.evaluate(()=>[cart[0].qty,cart[0].price,active()[0].stock]),[2,140,4])
+  await p.evaluate(()=>{cart=[]})
   await p.evaluate(()=>go(5))
   await p.locator('.tile .addline').click()
   await p.waitForFunction(()=>cart.length===1&&!document.body.inert)
