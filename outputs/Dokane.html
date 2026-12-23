@@ -2254,22 +2254,30 @@ function nearPhoto(a,b){
  }
  return false
 }
+// Share pending decodes across camera setup and the first lookup.
+function savedPhoto(x){
+ const cached=photoCache.get(x)
+ if(cached?.src===x.photo)return cached.ready
+ const src=x.photo
+ const ready=descriptor(src).catch(()=>null)
+ photoCache.set(x,{src,ready})
+ return ready
+}
 async function matchPhoto(src,items=active(),candidates=[],hint={}){
  if(!src)return null
  const query=await descriptor(src),ranked=[]
  const views=items.flatMap(productViews)
- for(const x of views){
+ const same=[...new Set(views.filter(y=>y.photo===src).map(y=>y.original||y))]
+ if(same.length){
+  candidates.push(...same.slice(0,3))
+  return same.length===1?same[0].id:null
+ }
+ for(let i=0;i<views.length;i++){
+  const x=views[i]
   if(!x.photo)continue
-  if(x.photo===src){
-   const same=[...new Set(views.filter(y=>y.photo===src).map(y=>y.original||y))]
-   candidates.push(...same.slice(0,3))
-   return same.length===1?x.id:null
-  }
-  let d=photoCache.get(x)
-  if(!d||d.src!==x.photo){
-   try{d=await descriptor(x.photo)}catch{continue}
-   d.src=x.photo;photoCache.set(x,d)
-  }
+  for(let j=i+1;j<Math.min(i+4,views.length);j++)if(views[j].photo)savedPhoto(views[j])
+  const d=await savedPhoto(x)
+  if(!d)continue
   let error=0
   for(let i=0;i<query.colors.length;i++)error+=Math.abs(query.colors[i]-d.colors[i])
   ranked.push({x:x.original||x,d,error:error/768})
@@ -2521,7 +2529,7 @@ function playPcm(c,bytes){
   if(c===call&&!c.audio.size)$('yieldVoice').hidden=true
  }
  // Leave a small cushion for network jitter only at the start or after a gap.
- if(c.next<=c.ctx.currentTime)c.next=c.ctx.currentTime+(c.next ? .035 : .12)
+ if(c.next<=c.ctx.currentTime)c.next=c.ctx.currentTime+(c.next ? .035 : .06)
  source.start(c.next);c.next+=buf.duration;c.listenAt=c.next+.14
 }
 function transcript(c,who,text){
@@ -2547,7 +2555,7 @@ async function startLive(){
  $('liveCam').innerHTML=icon('video')+tr('Camera','क्यामेरा','Camera');draw()
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
-  try{c.ctx=new Audio({sampleRate:16000})}catch{c.ctx=new Audio()}
+  try{c.ctx=new Audio({sampleRate:16000,latencyHint:'interactive'})}catch{c.ctx=new Audio()}
   await c.ctx.resume()
   if(call!==c)return
   const mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
@@ -2638,7 +2646,11 @@ async function toggleCam(){
  }
  button.disabled=true
  try{
-  if(postgres&&active().some(x=>x.sku))loadTool('barcode').catch(()=>{})
+  if(postgres){
+   const items=active()
+   if(items.some(x=>x.sku))loadTool('barcode').catch(()=>{})
+   for(const x of items.filter(x=>x.photo).slice(0,4))savedPhoto(x)
+  }
   const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}},audio:false})
   if(call!==c){streamStop(cam);return}
   c.cam=cam;video.srcObject=cam;video.hidden=false;await video.play()
@@ -2658,7 +2670,7 @@ async function toggleCam(){
   frame();c.frames=setInterval(frame,1050)
   if(postgres){
    $('photoPrice').hidden=false
-   if(!$('draftReview').querySelector('form'))c.photoTimer=setTimeout(()=>checkCamera(c,true),180)
+   if(!$('draftReview').querySelector('form'))checkCamera(c,true)
   }
   cam.getVideoTracks()[0].onended=()=>{if(call===c&&c.cam===cam)toggleCam()}
  }catch{if(call===c){streamStop(c.cam);c.cam=null;video.hidden=true;video.srcObject=null;$('liveStatus').textContent=tr('Camera unavailable. Voice session still active.','क्यामेरा उपलब्ध छैन। आवाज चालु छ।','Camera chalena. Aawaj chalu chha.')}}
