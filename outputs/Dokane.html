@@ -1103,6 +1103,11 @@ body[data-page="3"] #content .metrics section:first-child strong{color:white}
  #phoneBar button.picoCenter span{font-size:14px;line-height:1.2}
 }
 @media screen and (max-width:350px){#phoneBar button:not(.picoCenter) span{font-size:10px;padding-inline:0}}
+ #pico .picoQuote{display:grid;grid-template-columns:minmax(84px,2fr) minmax(0,3fr);align-items:end;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px solid #cbd5e1}
+ #pico .picoQuote input{width:100%;min-width:0;min-height:44px;margin-top:4px}
+ #pico .picoQuote output{font-size:20px;font-weight:600;text-align:right;padding:8px 0;overflow-wrap:anywhere}
+ #pico .picoQuote :is(button,small){grid-column:1/-1;margin:0}
+ #pico .picoQuote small:empty{display:none}
 </style></head>
 <body>
 <a href="#content" id=skip></a><div id=announce class=visuallyHidden role=status aria-atomic=true></div><aside id=rail></aside>
@@ -3192,6 +3197,17 @@ async function ask(q){
   try{await readWorkspace()}catch{return tell(tr('Cannot check current stock.','मौज्दात जाँच्न सकिएन।','Stock jaanchna sakiena.'))}
  }
  const s=norm(q);if(!s)return $('question').focus()
+ // A full product code or name wins over words such as "sales" or "stock".
+ const items=active(),exact=items.find(x=>x.sku&&norm(x.sku)===s)
+ if(exact)return explain(exact)
+ const named=term=>items.filter(x=>[x.name,x.np,x.roman,x.sku].some(v=>v&&norm(v)===term))
+ const full=named(s)
+ if(full.length===1)return explain(full[0])
+ const quote=s.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[?।!]+$/,'').match(/^(?:(?:price (?:of|for)|how much (?:for|is|are))\s+)?(\d+)\s+(?:वटा\s+|wata\s+)?(.+?)(?:\s+(?:को )?(?:कति(?: पर्छ)?|kati(?: parcha)?|price))?$/)
+ if(quote){
+  const choices=named(quote[2].replace(/को$/,''))
+  if(choices.length===1)return explain(choices[0],Number(quote[1]))
+ }
  if(postgres&&/sales?|sold|selling|seller|profit|margin|stock report|inventory report|बिक्री|बिक्यो|बिके|नाफा|फाइदा|bikri|bikyo|nafa|faida|karobar|कारोबार|मुनाफा/i.test(s)){
   const days=/30|३०|month|महिना/.test(s)?30:/week|हप्ता|साता|7|७/.test(s)?7:1
   const all=/all (?:the |my )?(?:stores|shops|branches)|overall|सबै पसल|सबै शाखा|sabai (?:pasal|store|shop)/i.test(s)
@@ -3211,8 +3227,6 @@ async function ask(q){
  const intent=intents.findIndex(re=>re.test(s))
  if(intent!==-1)return quickAnswer(intent)
  const tokens=new Set(s.split(/[\s?।,!]+/).map(w=>w.replace(/\.$/,'')))
- const items=active(),exact=items.find(x=>norm(x.sku)===s)
- if(exact)return explain(exact)
  const matches=items.filter(x=>(x.sku&&tokens.has(norm(x.sku)))||[x.name,x.np,x.roman].some(w=>w&&(s.includes(norm(w))||norm(w).includes(s))))
  if(matches.length===1)return explain(matches[0])
  if(!matches.length){
@@ -3223,13 +3237,59 @@ async function ask(q){
  if(!matches.length)return tell(t('No matching item. Try a shorter name.'))
  pop(t('Search results'),matches.map(x=>'<button data-user onclick="modal.close();explain(get('+x.id+'))">'+esc(nameOf(x))+'</button>').join(' '))
 }
-function explain(x){
+function explain(x,qty=1){
  recentItems(x.id)
  const row=(label,value)=>'<div class=row><span>'+label+'</span><b>'+esc(value)+'</b></div>'
  picoResult(nameOf(x),'<div class=pResult>'+picture(x)+'<strong>'+money(x.price)+' <small>/ '+esc(measure(x.unit))+'</small></strong></div>'+row(t('Stock'),stockText(x))+row(t('Shelf'),x.shelf)+rackView(x)+(x.bestBefore?row(bestDate(),digits(x.bestBefore)):'')+'<button class=wide onclick="edit('+x.id+')">'+icon('pencil')+t('Edit item')+'</button>')
+ if(!isCashier()&&!pending(x)){
+  const form=document.createElement('form')
+  form.className='picoQuote'
+  form.innerHTML=`<label>${t('Quantity')} · ${esc(measure(x.unit))}<input type=number min=1 step=1 required inputmode=numeric></label><output aria-live=polite></output><button class=primary>${icon('shopping-basket')}${tr('Add to bill','बिलमा थप्नुहोस्','Bill ma thapnu')}</button><small role=status></small>`
+  const input=form.querySelector('input'),button=form.querySelector('button'),note=form.querySelector('small')
+  input.value=qty
+  function update(){
+   const n=input.valueAsNumber,amount=n*cents(x.price)
+   const valid=Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(amount)
+   const left=Math.max(0,x.stock-(cart.find(l=>l.id===x.id)?.qty||0))
+   form.querySelector('output').textContent=valid?money(amount/100):'—'
+   button.disabled=!valid||n>left
+   note.textContent=!valid?t('Enter a whole quantity within available stock.'):n>left?tr('Available to add','थप्न मिल्ने','Thapna milne')+' · '+digits(left):''
+  }
+  input.oninput=update
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(button.disabled||writing)return
+   button.disabled=true;input.disabled=true
+   try{if(postgres)await readWorkspace()}catch{
+    input.disabled=false;button.disabled=false
+    note.textContent=tr('Could not verify stock. Try again.','मौज्दात जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।','Stock janchna sakiena. Feri prayas garnuhos.')
+    return
+   }
+   if(!form.isConnected||!$('pico').open||isCashier())return
+   const current=get(x.id),line=cart.find(l=>l.id===x.id)
+   if(!current||current.archived||pending(current))return tell(t('No further stock available.'))
+   if(line&&(line.price!==current.price||line.unit!==current.unit)){
+    note.textContent=tr('Price or unit changed. Review the bill in POS.','मूल्य वा एकाइ फेरियो। बिल जाँच्नुहोस्।','Mulya wa unit feriyo. Bill janch garnuhos.')
+    return
+   }
+   if(['price','stock','unit','name'].some(k=>current[k]!==x[k])){
+    explain(current,input.valueAsNumber)
+    $('answer').querySelector('small[role=status]').textContent=tr('Item updated. Check again.','सामानको विवरण फेरियो। फेरि जाँच्नुहोस्।','Bibaran feriyo. Feri janch garnuhos.')
+    return
+   }
+   historyMode=false;go(5);addCart(x.id,input.valueAsNumber)
+  }
+  $('answer').append(form);update()
+ }
  frame();draw()
  const voiceLang=picoLanguage(),v=window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith(voiceLang))
- if(v&&pref().voice!==false){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(voiceLang==='ne'?(x.np||x.name)+', '+x.price+' रुपैयाँ पर्छ।':x.name+', '+x.price+' rupees.');u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+ const amount=cents(x.price)*qty
+ if(v&&pref().voice!==false&&qty>0&&Number.isSafeInteger(amount)){
+  speechSynthesis.cancel()
+  const count=qty===1?'':qty+' '+(voiceLang==='ne'?measure(x.unit):x.unit)+' '
+  const u=new SpeechSynthesisUtterance(count+(voiceLang==='ne'?(x.np||x.name)+', '+amount/100+' रुपैयाँ पर्छ।':x.name+', '+amount/100+' rupees.'))
+  u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)
+ }
 }
 Object.assign(messages,{"Nepali":["नेपाली नाम","Nepali naam"],"Price NPR":["मूल्य (रु.)","Mulya (Rs.)"],"SKU":["सामान सङ्केत","Saman code"],"Minimum":["न्यूनतम मौज्दात","Nyunatam maujdat"],"Roman":["रोमन नाम","Roman naam"],"Suggested order":["मगाउनुपर्ने","Magaunuparne"],"Request log":["मागको अभिलेख","Maag abhilekh"],"Date":["मिति","Miti"],"Status":["स्थिति","Awastha"],"Subtotal NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Discount NPR":["छुट (रु.)","Chhut (Rs.)"],"Net NPR":["खुद रकम (रु.)","Khud rakam (Rs.)"],"Received NPR":["प्राप्त रकम (रु.)","Prapta rakam (Rs.)"],"Change NPR":["फिर्ता रकम (रु.)","Phirta rakam (Rs.)"],"Rate NPR":["दर (रु.)","Dar (Rs.)"],"Gross NPR":["जम्मा (रु.)","Jamma (Rs.)"],"Total NPR":["कुल रकम (रु.)","Kul rakam (Rs.)"],"Items sold":["बिक्री विवरण","Bikri bibaran"],"Void":["रद्द","Radda"],"Completed":["पूरा","Pura"],"Includes sample products, sales and requests.":["नमुना सामान, बिक्री र माग समावेश छन्।","Namuna saman, bikri ra maag samawesh chhan."],"Remove sample data":["नमुना हटाउनुहोस्","Namuna hataunuhos"],"Remove sample bills and unused sample products? Edited or sold products will stay.":["नमुना बिल र प्रयोग नभएका नमुना सामान हटाउने हो? सच्याएका वा बेचेका सामान रहन्छन्।","Namuna bill ra prayog nabhaeka namuna saman hataune ho? Sachyaeka wa becheka saman rahanchhan."]})
 function columnKey(h){
@@ -3706,11 +3766,11 @@ function posView(){
  return tabs+`<div class=register><div class=catalog><div class=chips ${cats.length?"":"hidden"}><button class="${!category?'chosen':''}" onclick="chooseCategory(-1)">All</button>${cats.map((x,i)=>`<button class="user ${category===x?'chosen':''}" onclick="chooseCategory(${i})">${esc(x)}</button>`).join('')}</div>
  ${!active().length?catalogEmpty():`<div class=products>${items.slice(0,posLimit).map(card).join('')||'<p>No matching products.</p>'}</div>${items.length>posLimit?moreRows('posLimit+=36'):''}`}</div>${ticketPanel()}</div><button class=mobileBill ${!cart.length&&!mobile?"hidden":""} onclick="mobile=!mobile;render();document.querySelector('main').scrollTo(0,0)">${mobile?t('Back to products'):'<b>'+icon('shopping-basket')+digits(cartCount())+'</b><span>'+t('View bill')+'</span><b>'+money(calculate().due/100)+'</b>'}</button>`
 }
-function addCart(id){
+function addCart(id,qty=1){
  const x=get(id),l=cart.find(a=>a.id===id)
  if(x&&pending(x))return enterStock(id,true)
- if(!x||x.archived||(l?.qty||0)>=x.stock)return alert(t('No further stock available.'))
- if(x.category!==category)category='';if(l)l.qty++;else cart.push({id,name:x.name,np:x.np,roman:x.roman,price:x.price,unit:x.unit,qty:1})
+ if(!x||x.archived||!Number.isSafeInteger(qty)||qty<1||(l?.qty||0)+qty>x.stock)return alert(t('No further stock available.'))
+ if(x.category!==category)category='';if(l)l.qty+=qty;else cart.push({id,name:x.name,np:x.np,roman:x.roman,price:x.price,unit:x.unit,qty})
  $('q').value='';results=null;render();cartMotion(id)
 }
 function setCount(i,n){

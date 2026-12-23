@@ -1,5 +1,9 @@
 # Pico voice and camera
 
+## Quick quotes
+
+Outside a live call, type “price for 2 rice”, “२ चामलको कति पर्छ?” or “2 chamal kati parcha” using a saved name. For a unique match, Pico shows the quantity and total before discounts. You can also look up a single item and edit the quantity. Select Add to bill to transfer the line to POS. The hosted shop checks the workspace again before handoff. Stock changes only at checkout. These typed quotes use no Gemini tokens.
+
 [Setup](../outputs/README.md#configure-gemini) · [Live protocol](API.md#live-protocol) · [Python bridge](../outputs/pico.py)
 
 ## Try it
