@@ -2195,6 +2195,7 @@ async function listNotes(box,subject){
  }catch{out.textContent=t('Please try again.')}
 }
 function liveUI(){
+ if(account?.localOnly)return `<div class=localHint><b>${tr('Pico on this network','स्थानीय पिको','Local Pico')}</b><p>${tr('Type a question or tap the camera. Live voice and cloud scans are off.','प्रश्न लेख्नुहोस् वा क्यामेरा थिच्नुहोस्। प्रत्यक्ष आवाज र क्लाउड स्क्यान बन्द छन्।','Prashna lekhnuhos wa camera thichnuhos. Live voice ra cloud scan banda chhan.')}</p></div>`
  if(!served)return localHint()
  const live=tr('Talk to Pico','पिकोसँग बोल्नुहोस्','Pico sanga bolnuhos')
  return `<div id=liveBox>

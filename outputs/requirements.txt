@@ -4,3 +4,4 @@ python-dotenv>=1,<2
 psycopg[binary]>=3.2,<4
 argon2-cffi>=25.1,<26
 google-auth[requests]>=2.35,<3
+cryptography>=42

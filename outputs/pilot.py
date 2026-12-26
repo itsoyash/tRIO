@@ -42,7 +42,10 @@ def script_value(value):
 
 
 def session_info(req):
-    return dict(req['user'],store_id=req['active'],context=req['context'])
+    user = dict(req['user'],store_id=req['active'],context=req['context'])
+    if req.app.get('local_only'):
+        user['localOnly'] = True
+    return user
 
 
 async def account_page(req):

@@ -15,6 +15,16 @@ Changing the URL, browser profile or active store can change which inventory you
 
 ## Run a demo
 
+### Host a local shop on Windows Wi-Fi
+
+With an existing local PostgreSQL shop and password account, run [Start Dokane WiFi.cmd](<outputs/Start Dokane WiFi.cmd>) on the laptop. It starts the bundled database if configured and serves HTTPS on the Wi-Fi IPv4 address, port 8443. Keep the laptop awake and use the printed URL on the same trusted subnet. Stop the web host with Ctrl+C. If the laptop address changes, restart the launcher and use the new URL.
+
+The certificate is self-signed. Only use a client that can verify the printed SHA-256 fingerprint or trust that specific public certificate from the laptop. Never share the private host.pem file or ignore certificate warnings. Guest network isolation and Windows Firewall can prevent access. The launcher leaves firewall rules and system trust settings unchanged.
+
+Existing shop accounts share one PostgreSQL inventory. Registration, Google sign-in, Gemini calls and cloud rack scans are disabled on this listener. Pico supports typed questions, on-device image matching and price quotes. Run `python tests/lan_test.py` to check the network restrictions.
+
+### Single-device demo
+
 From a fresh clone in Windows PowerShell with Python 3.12+ installed, run
 
 ```powershell
